@@ -205,7 +205,7 @@ Use this to read ecoMain through **enecess cloud**. ecoMain must already be link
 2. Select ecoMain, then any ecoSub devices you want to include.
 3. Choose **Measurement Types**, configure **Extra Entities** if needed, then select **Finish**.
 
-Cloud data updates about every **60 seconds**, compared with **5 seconds** locally.
+Cloud data updates about every **60 seconds**. The default local polling interval is **5 seconds**.
 
 > ![ecoMain: Select Account Login (Cloud)](docs/images/ecomain-cloud-login-1.png)
 
@@ -281,6 +281,7 @@ Data updates about every **60 seconds**. After a successful switch command, the 
 Open **Settings → Devices & services → enecess → Configure**.
 
 - For ecoMain, adjust selected ecoSub/ecoSolarMonitor devices, measurements, extra entities and local installation settings.
+- For local ecoMain, open **Adjust ecoMain → Modbus polling interval (seconds)** and choose **1, 5, 10, 30 or 60 seconds**. The default is **5 seconds**. Choose **Finish** under **Next Action** to apply the change.
 - For ecoPlug, change the selected plugs.
 - To change device type, connection method or the main ecoMain device, remove the entry and add it again.
 
@@ -587,7 +588,7 @@ Per-phase measurements are local only. Cloud mode provides the ecoMain total and
 
 ### Q13: How often does data update?
 
-About **5 seconds** locally and **60 seconds** through the cloud. Cloud power and energy are themselves minute-based, so changes appear more slowly.
+Local ecoMain polls every **5 seconds** by default. You can change the interval under **Adjust ecoMain**. Cloud data updates about every **60 seconds**. Cloud power and energy are themselves minute-based, so changes appear more slowly.
 
 ### Q14: How are cloud credentials stored?
 

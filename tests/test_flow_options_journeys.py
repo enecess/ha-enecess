@@ -4,6 +4,8 @@ import types
 import unittest
 from unittest.mock import AsyncMock, Mock, patch
 
+import voluptuous as vol
+
 from flow_test_support import load_flow, submit_values
 
 
@@ -11,12 +13,16 @@ class OptionsJourneyTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         self.module = load_flow(self)
 
-    def options_flow(self, *, selected=(1,), mode="manual"):
+    def options_flow(self, *, selected=(1,), mode="manual", firmware=139, interval=None):
         entry = types.SimpleNamespace(
-            data={"device_type": "ecomain", "mode": mode,
-                  "ecomain_serial": "TEST-OPTIONS-JOURNEY", "ecomain_firmware_version": 139},
+            data={"device_type": "ecomain", "mode": mode, "ecomain_host": "192.0.2.1",
+                  "ecomain_serial": "TEST-OPTIONS-JOURNEY", "ecomain_firmware_version": firmware},
             options={"ecomain_selected_slaves": list(selected),
                      "measurement_types": ["power", "energy_forward"]}, entry_id="offline-options")
+        if mode is None:
+            del entry.data["mode"]
+        if interval is not None:
+            entry.options["local_update_interval"] = interval
         flow = self.module.EnecessOptionsFlow(entry)
         flow._available_slaves = ["1", "2"]
         flow._async_refresh_available_slaves = AsyncMock(return_value=None)
@@ -26,6 +32,80 @@ class OptionsJourneyTests(unittest.IsolatedAsyncioTestCase):
 
     async def submit(self, flow, result, **values):
         return await getattr(flow, "async_step_" + result["step_id"])(submit_values(result, values))
+
+    async def test_local_options_offer_polling_intervals_in_auto_manual_and_legacy_entries(self):
+        for mode in ("auto", "manual", None):
+            with self.subTest(mode=mode):
+                flow = self.options_flow(mode=mode)
+                result = await flow.async_step_init()
+                fields = {str(key): control for key, control in result["data_schema"].schema.items()}
+                self.assertIn("local_update_interval", fields)
+                self.assertLess(
+                    list(fields).index("local_update_interval"),
+                    list(fields).index("extra_action"),
+                )
+                interval = fields["local_update_interval"]
+                self.assertEqual(["1", "5", "10", "30", "60"], interval.config["options"])
+                self.assertEqual("dropdown", interval.config["mode"])
+                self.assertEqual("5", result["data_schema"]({})["local_update_interval"])
+
+    async def test_local_polling_interval_rejects_unoffered_value(self):
+        flow = self.options_flow()
+        result = await flow.async_step_init()
+        self.assertIn("local_update_interval", result["data_schema"]({}))
+        with self.assertRaises(vol.Invalid) as error:
+            await self.submit(flow, result, local_update_interval="2")
+        self.assertEqual(["local_update_interval"], error.exception.path)
+
+    async def test_local_polling_intervals_save_integer_seconds(self):
+        for choice in ("1", "5", "10", "30", "60"):
+            with self.subTest(choice=choice):
+                flow = self.options_flow(interval=10 if choice == "30" else 30)
+                result = await flow.async_step_init()
+                self.assertIn("local_update_interval", result["data_schema"]({}))
+                result = await self.submit(flow, result, local_update_interval=choice)
+                self.assertEqual("create_entry", result["type"])
+                saved = result["data"]["local_update_interval"]
+                self.assertIs(type(saved), int)
+                self.assertEqual(int(choice), saved)
+
+    async def test_default_local_polling_interval_can_remain_implicit(self):
+        flow = self.options_flow()
+        result = await flow.async_step_init()
+        self.assertEqual("5", result["data_schema"]({}).get("local_update_interval"))
+        result = await self.submit(flow, result)
+        self.assertEqual("create_entry", result["type"])
+        self.assertNotIn("local_update_interval", result["data"])
+
+    async def test_offline_legacy_firmware_can_save_polling_interval(self):
+        flow = self.options_flow(firmware=136)
+        del flow._async_refresh_available_slaves
+        with patch.object(
+            self.module.EnecessModbusClient, "read_holding_registers", AsyncMock(side_effect=OSError)
+        ):
+            result = await flow.async_step_init()
+        self.assertEqual({"base": "cannot_connect_local"}, result["errors"])
+        self.assertEqual("5", result["data_schema"]({}).get("local_update_interval"))
+        result = await self.submit(flow, result, local_update_interval="10")
+        self.assertEqual("create_entry", result["type"])
+        self.assertEqual(10, result["data"]["local_update_interval"])
+
+    async def test_cancel_from_options_menu_discards_polling_interval_draft(self):
+        flow = self.options_flow(interval=30)
+        result = await flow.async_step_init()
+        self.assertEqual("30", result["data_schema"]({}).get("local_update_interval"))
+        result = await self.submit(
+            flow, result, local_update_interval="60", extra_action="measurement_types"
+        )
+        self.assertEqual("measurement_types_local", result["step_id"])
+        result = await self.submit(flow, result, measurement_types=["power"])
+        self.assertEqual("init", result["step_id"])
+        self.assertEqual("60", result["data_schema"]({})["local_update_interval"])
+        result = await self.submit(flow, result, extra_action="cancel")
+        self.assertEqual("abort", result["type"])
+        self.assertEqual("user_cancelled", result["reason"])
+        self.assertEqual(30, flow._entry.options["local_update_interval"])
+        flow._update_entry_data.assert_not_called()
 
     async def test_ecoplug_options_save_and_cancel_from_actual_init(self):
         devices = [{"hardware_number": "TEST-PLUG-A", "name": "Plug A"},
@@ -45,6 +125,7 @@ class OptionsJourneyTests(unittest.IsolatedAsyncioTestCase):
                 ) as cleanup:
                     result = await flow.async_step_init()
                     self.assertEqual("ecoplug_select", result["step_id"])
+                    self.assertNotIn("local_update_interval", result["data_schema"]({}))
                     self.assertEqual(["TEST-PLUG-A"], result["data_schema"]({})["ecoplug_selected"])
                     api.generate_token.assert_awaited_once_with("test@example.invalid", "fake-password")
                     api.get_hardware_list.assert_awaited_once_with("fake-new-token", hardware_type=2)
@@ -227,6 +308,7 @@ class OptionsJourneyTests(unittest.IsolatedAsyncioTestCase):
         with patch.object(self.module, "EnecessApi", return_value=api):
             result = await flow.async_step_init()
         self.assertEqual(["1"], flow._available_slaves)
+        self.assertNotIn("local_update_interval", result["data_schema"]({}))
         result = await self.submit(flow, result, extra_action="finish")
         self.assertEqual([1, 2], result["data"]["ecomain_selected_slaves"])
         self.assertEqual({1: "TEST-OPTIONS-JOURNEY_1", 2: "TEST-OPTIONS-JOURNEY_2"},

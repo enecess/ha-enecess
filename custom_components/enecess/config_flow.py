@@ -30,6 +30,8 @@ from .const import (
     CONF_ECOMAIN_SLAVE_ONLINE_REGISTER_START,
     CONF_ECOMAIN_SOLAR_FIRMWARE_VERSION,
     CONF_LOCAL_MDNS_SCAN_INTERVAL,
+    CONF_LOCAL_UPDATE_INTERVAL,
+    CONF_LOCAL_UPDATE_INTERVAL_CHOICES,
     CONST_ADD_MODE,
     CONST_ADD_MODE_CLOUD,
     CONST_ADD_MODE_LOCAL,
@@ -66,6 +68,7 @@ from .const import (
     CONST_EXTRA_ENTITY_SOURCE,
     CONST_EXTRA_ENTITY_SOURCE_KIND,
     CONST_EXTRA_ENTITY_SOURCES,
+    CONST_LOCAL_UPDATE_INTERVAL,
     CONST_MDNS_IP,
     CONST_MEASUREMENT_TYPES,
     CONST_SOLAR_MEASUREMENT_TYPES,
@@ -1623,6 +1626,12 @@ class EnecessOptionsFlow(
                     {"base": "no_measurements_selected"}
                 )
             self._options[CONST_ECOMAIN_SELECTED_SLAVES] = selected
+        if CONST_LOCAL_UPDATE_INTERVAL in user_input:
+            interval = int(user_input[CONST_LOCAL_UPDATE_INTERVAL])
+            if interval != self._options.get(
+                CONST_LOCAL_UPDATE_INTERVAL, CONF_LOCAL_UPDATE_INTERVAL
+            ):
+                self._options[CONST_LOCAL_UPDATE_INTERVAL] = interval
         action = user_input[CONST_EXTRA_ACTION]
         if action == "add_formula":
             self._reset_formula()
@@ -2100,6 +2109,24 @@ class EnecessOptionsFlow(
                     multiple=True,
                     translation_key=CONST_ECOMAIN_SELECTED_SLAVES,
                     mode=SelectSelectorMode.LIST,
+                )
+            )
+        if self._entry.data.get(CONST_ADD_MODE) != CONST_ADD_MODE_CLOUD:
+            schema_fields[
+                vol.Optional(
+                    CONST_LOCAL_UPDATE_INTERVAL,
+                    default=str(
+                        self._options.get(
+                            CONST_LOCAL_UPDATE_INTERVAL, CONF_LOCAL_UPDATE_INTERVAL
+                        )
+                    ),
+                )
+            ] = selector.SelectSelector(
+                selector.SelectSelectorConfig(
+                    options=[
+                        str(interval) for interval in CONF_LOCAL_UPDATE_INTERVAL_CHOICES
+                    ],
+                    mode=SelectSelectorMode.DROPDOWN,
                 )
             )
         schema_fields[

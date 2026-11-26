@@ -252,6 +252,7 @@
         "description": "- Typ urządzenia: {device_type}\n- Metoda dodawania: {mode}\n- Numer seryjny ecoMain: {ecomain_serial}\n- Skonfigurowane dodatkowe encje: {extra_entities}",
         "data": {
           "ecomain_selected_slaves": "Wybierz urządzenia podrzędne do dodania",
+          "local_update_interval": "Interwał odpytywania Modbus (sekundy)",
           "extra_action": "Następna akcja",
           "flow_action": "Działanie"
         }

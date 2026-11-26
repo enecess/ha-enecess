@@ -6,6 +6,7 @@ registries, selectors, coordinators and entity classes are real HA objects.
 These tests do not exercise full platform registration or recorder restore.
 """
 
+from datetime import timedelta
 import importlib
 from pathlib import Path
 import tempfile
@@ -232,6 +233,52 @@ class RealHARuntimeTests(RealHARuntimeFixture):
         self.assertEqual(measurement["step_id"], "measurement_types_local")
         self.assertTrue(measurement["data_schema"]({})[c.CONST_MEASUREMENT_TYPES])
 
+    async def test_local_polling_interval_persists_and_applies_after_reload(self):
+        entry = self.make_entry("local")
+        token = current_entry.set(entry)
+        self.addCleanup(current_entry.reset, token)
+        config_entries = self.hass.config_entries
+        options = config_entries.options
+
+        with (
+            patch(
+                "homeassistant.config_entries._async_get_flow_handler",
+                AsyncMock(return_value=ConfigFlow),
+            ),
+            patch.object(config_entries, "async_forward_entry_setups", AsyncMock()),
+            patch.object(
+                config_entries, "async_unload_platforms", AsyncMock(return_value=True)
+            ),
+            patch.object(config_entries, "async_reload", AsyncMock()) as reload_entry,
+        ):
+            self.assertTrue(await enecess.async_setup_entry(self.hass, entry))
+            self.assertEqual(
+                entry.runtime_data.coordinator.update_interval, timedelta(seconds=5)
+            )
+
+            form = await options.async_init(entry.entry_id)
+            self.assertEqual(form["step_id"], "init")
+            self.assertEqual(form["data_schema"]({}).get("local_update_interval"), "5")
+            result = await options.async_configure(
+                form["flow_id"], {"local_update_interval": "30"}
+            )
+            self.assertEqual(result["type"], "create_entry")
+            self.assertIs(type(entry.options["local_update_interval"]), int)
+            self.assertEqual(entry.options["local_update_interval"], 30)
+            await self.hass.async_block_till_done()
+            reload_entry.assert_awaited_once_with(entry.entry_id)
+
+            self.assertTrue(await enecess.async_unload_entry(self.hass, entry))
+            await entry._async_process_on_unload(self.hass)
+            self.assertTrue(await enecess.async_setup_entry(self.hass, entry))
+            self.assertEqual(
+                entry.runtime_data.coordinator.update_interval, timedelta(seconds=30)
+            )
+            form = await options.async_init(entry.entry_id)
+            self.assertEqual(form["data_schema"]({}).get("local_update_interval"), "30")
+            options.async_abort(form["flow_id"])
+            self.assertTrue(await enecess.async_unload_entry(self.hass, entry))
+
     async def test_options_flow_plug_schema(self):
         flow = ConfigFlow.async_get_options_flow(self.make_entry("plug"))
         flow.hass = self.hass
@@ -277,6 +324,7 @@ class RealHARuntimeTests(RealHARuntimeFixture):
                 self.assertTrue(entity.device_info["identifiers"])
                 self.assertIsInstance(entity, (SensorEntity, SwitchEntity))
             if kind == "plug":
+                self.assertEqual(coordinator.update_interval, timedelta(seconds=60))
                 self.assertEqual(len(entities), 3)
                 self.assertEqual(
                     [entity.native_value for entity in entities[:2]], [42.0, 12.5]
@@ -296,6 +344,7 @@ class RealHARuntimeTests(RealHARuntimeFixture):
                 )
                 self.assertTrue(all(entity.available for entity in entities))
             else:
+                self.assertEqual(coordinator.update_interval, timedelta(seconds=60))
                 self.assertEqual(coordinator.data["main_all_power_avg_1m"], 120.0)
             self.assertTrue(await enecess.async_unload_entry(self.hass, entry))
             unload.assert_awaited_once_with(entry, enecess.PLATFORMS)

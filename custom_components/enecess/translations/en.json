@@ -252,6 +252,7 @@
         "description": "- Device type: {device_type}\n- Add method: {mode}\n- ecoMain serial number: {ecomain_serial}\n- Configured extra entities: {extra_entities}",
         "data": {
           "ecomain_selected_slaves": "Select Slaves to Add",
+          "local_update_interval": "Modbus polling interval (seconds)",
           "extra_action": "Next Action",
           "flow_action": "Action"
         }

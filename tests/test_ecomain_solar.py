@@ -215,7 +215,7 @@ class SolarPollingTests(unittest.IsolatedAsyncioTestCase):
 
         client = Client()
         client.calls = []
-        entry = SimpleNamespace(data=local_data())
+        entry = SimpleNamespace(data=local_data(), options={})
         coordinator = runtime.EcoMainModbusCoordinator(None, entry, client, specs)
         values = await coordinator._async_update_data()
         self.assertTrue(set(SOLAR).issubset(values))
@@ -312,7 +312,7 @@ class SolarPollingTests(unittest.IsolatedAsyncioTestCase):
                 client = Client()
                 client.calls = []
                 coordinator = runtime.EcoMainModbusCoordinator(
-                    None, SimpleNamespace(data=local_data()), client,
+                    None, SimpleNamespace(data=local_data(), options={}), client,
                     model.build_specs_local([4], [], selected))
                 self.assertEqual(await coordinator._async_update_data(), expected)
                 self.assertEqual([call for call in client.calls if call[0] >= 4000], blocks)

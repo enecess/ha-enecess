@@ -252,6 +252,7 @@
         "description": "- Tipo di dispositivo: {device_type}\n- Metodo di aggiunta: {mode}\n- Numero di serie ecoMain: {ecomain_serial}\n- Entità aggiuntive configurate: {extra_entities}",
         "data": {
           "ecomain_selected_slaves": "Seleziona i dispositivi secondari da aggiungere",
+          "local_update_interval": "Intervallo di polling Modbus (secondi)",
           "extra_action": "Azione successiva",
           "flow_action": "Azione"
         }

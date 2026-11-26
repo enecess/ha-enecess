@@ -252,6 +252,7 @@
         "description": "- Gerätetyp: {device_type}\n- Hinzufügungsmethode: {mode}\n- ecoMain-Seriennummer: {ecomain_serial}\n- Konfigurierte zusätzliche Entitäten: {extra_entities}",
         "data": {
           "ecomain_selected_slaves": "Hinzuzufügende Slaves auswählen",
+          "local_update_interval": "Modbus-Abfrageintervall (Sekunden)",
           "extra_action": "Nächste Aktion",
           "flow_action": "Aktion"
         }

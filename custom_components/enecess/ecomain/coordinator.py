@@ -37,6 +37,7 @@ from ..const import (
     CONST_ECOMAIN_HOST,
     CONST_ECOMAIN_PORT,
     CONST_ECOMAIN_SERIAL,
+    CONST_LOCAL_UPDATE_INTERVAL,
 )
 from ..extra import build_entry_specs
 from .energy import CloudEnergyStore
@@ -127,7 +128,11 @@ class EcoMainModbusCoordinator(DataUpdateCoordinator[dict[str, float]]):
             logger=_LOGGER,
             config_entry=entry,
             name="enecess ecoMain Local Coordinator",
-            update_interval=timedelta(seconds=CONF_LOCAL_UPDATE_INTERVAL),
+            update_interval=timedelta(
+                seconds=entry.options.get(
+                    CONST_LOCAL_UPDATE_INTERVAL, CONF_LOCAL_UPDATE_INTERVAL
+                )
+            ),
             always_update=False,
         )
         self._entry = entry

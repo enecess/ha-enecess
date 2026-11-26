@@ -252,6 +252,7 @@
         "description": "- 设备类型：{device_type}\n- 添加方式：{mode}\n- ecoMain 序列号：{ecomain_serial}\n- 已配置额外实体：{extra_entities}",
         "data": {
           "ecomain_selected_slaves": "选择要添加的从机",
+          "local_update_interval": "Modbus 轮询间隔（秒）",
           "extra_action": "下一步操作",
           "flow_action": "操作"
         }

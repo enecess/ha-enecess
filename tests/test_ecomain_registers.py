@@ -207,7 +207,7 @@ class PollingTests(unittest.IsolatedAsyncioTestCase):
     async def test_steady_meter_poll_request_counts(self):
         model, coordinator = load_runtime()
         slave_combinations = ((), (1,), (2,), (3,), (1, 2), (1, 3), (2, 3), (1, 2, 3))
-        entry = SimpleNamespace(data={"ecomain_host": "offline"})
+        entry = SimpleNamespace(data={"ecomain_host": "offline"}, options={})
         for measurements, expected_counts in (
             (None, [3, 4, 5, 5, 5, 5, 5, 5]),
             (model.LOCAL_MEASUREMENTS, [10, 11, 14, 15, 14, 15, 15, 15]),
@@ -239,7 +239,7 @@ class PollingTests(unittest.IsolatedAsyncioTestCase):
         model, coordinator = load_runtime()
         specs = model.build_specs_local([], ["voltage", "power_factor", "frequency"])
         client = MeterPollClient(139, registers={1200: 50000, 1202: 0xFFA6, 1400: 5000})
-        entry = SimpleNamespace(data={"ecomain_host": "offline"})
+        entry = SimpleNamespace(data={"ecomain_host": "offline"}, options={})
         poller = coordinator.EcoMainModbusCoordinator(None, entry, client, specs)
         values = await poller._async_update_data()
         self.assertEqual(values["main_l1_voltage_rt"], 500)
@@ -250,7 +250,7 @@ class PollingTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_partial_meter_selections_plan_only_needed_reads(self):
         model, coordinator = load_runtime()
-        entry = SimpleNamespace(data={"ecomain_host": "offline"})
+        entry = SimpleNamespace(data={"ecomain_host": "offline"}, options={})
         for slaves, measurements, online, expected in (
             ([3], ["voltage"], (0, 0, 1, 0), [(3101, 4), (1200, 37), (1299, 28)]),
             ([1, 2, 3], ["frequency"], (1, 1, 1, 0), [(1400, 1)]),
@@ -268,7 +268,7 @@ class PollingTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_older_firmware_reads_default_meter_registers_for_selected_sub(self):
         model, coordinator = load_runtime()
-        entry = SimpleNamespace(data={"ecomain_host": "offline"})
+        entry = SimpleNamespace(data={"ecomain_host": "offline"}, options={})
         specs = model.build_specs_local([2], model.LOCAL_MEASUREMENTS)
         default_keys = {spec.key for spec in model.build_specs_local([2])}
         for firmware in (136, 138):
@@ -321,7 +321,7 @@ class PollingTests(unittest.IsolatedAsyncioTestCase):
                     raise OSError(f"Read crosses energy region: ({start}, {count})")
                 return SimpleNamespace(registers=[registers.get(i, 0) for i in range(start, start + count)])
 
-        poller = coordinator.EcoMainModbusCoordinator(None, SimpleNamespace(data={"ecomain_host": "offline"}), Client(), specs)
+        poller = coordinator.EcoMainModbusCoordinator(None, SimpleNamespace(data={"ecomain_host": "offline"}, options={}), Client(), specs)
         values = await poller._async_update_data()
         self.assertEqual(set(values), {spec.key for spec in specs})
         for key, expected in (
@@ -349,7 +349,7 @@ class PollingTests(unittest.IsolatedAsyncioTestCase):
                         registers = [] if firmware is None else [firmware]
                         return SimpleNamespace(registers=registers if start == 3009 else [0] * count)
 
-                entry = SimpleNamespace(data={"ecomain_host": "offline"})
+                entry = SimpleNamespace(data={"ecomain_host": "offline"}, options={})
                 requested = model.build_specs_local([], ["power", "energy_forward", "frequency", "voltage"])
                 poller = coordinator.EcoMainModbusCoordinator(None, entry, Client(), requested)
                 if type(firmware) is int and firmware >= 136:
