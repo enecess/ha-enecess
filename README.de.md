@@ -205,7 +205,7 @@ Zum Lesen über die **enecess-Cloud** muss ecoMain bereits mit deinem Konto in d
 2. Wähle ecoMain und bei Bedarf ecoSub aus.
 3. Wähle **Messgrößen**, konfiguriere bei Bedarf **Zusätzliche Entitäten** und wähle **Fertigstellen**.
 
-Cloud-Daten aktualisieren sich etwa alle **60 Sekunden**, lokale Daten alle **5 Sekunden**.
+Cloud-Daten aktualisieren sich etwa alle **60 Sekunden**. Das Standardintervall für lokale Modbus-Abfragen beträgt **5 Sekunden**.
 
 > ![ecoMain: Select Account Login (Cloud)](docs/images/ecomain-cloud-login-1.png)
 
@@ -281,6 +281,7 @@ Die Daten aktualisieren sich etwa alle **60 Sekunden**. Nach erfolgreichem Schal
 Öffne **Einstellungen → Geräte & Dienste → enecess → Konfigurieren**.
 
 - ecoMain: ausgewählte ecoSub/ecoSolarMonitor, Messgrößen, zusätzliche Entitäten und lokale Installationseinstellungen ändern.
+- Wähle für einen lokalen ecoMain-Eintrag unter **ecoMain anpassen → Modbus-Abfrageintervall (Sekunden)** **1, 5, 10, 30 oder 60 Sekunden**. Das Feld zeigt den gespeicherten Wert an. Bei einem Eintrag ohne gespeichertes Intervall sind **5 Sekunden** voreingestellt. Wähle unter **Nächste Aktion** den Eintrag **Fertigstellen**, um die Änderung zu übernehmen.
 - ecoPlug: ausgewählte Steckdosen ändern.
 - Für einen anderen Gerätetyp, Verbindungsweg oder ecoMain entferne den Eintrag und füge ihn neu hinzu.
 
@@ -587,7 +588,7 @@ Phasenmessungen gibt es nur lokal. Die Cloud liefert ecoMain-Summe und Kanäle m
 
 ### F13: Wie oft werden Daten aktualisiert?
 
-Etwa alle **5 Sekunden** lokal und **60 Sekunden** über die Cloud. Cloud-Leistung und -Energie beruhen selbst auf Minutenwerten und ändern sich daher langsamer.
+Lokale ecoMain-Daten werden standardmäßig alle **5 Sekunden** abgefragt. Das Intervall lässt sich unter **ecoMain anpassen** ändern. Cloud-Daten aktualisieren sich etwa alle **60 Sekunden**. Cloud-Leistung und -Energie beruhen selbst auf Minutenwerten und ändern sich daher langsamer.
 
 ### F14: Wie werden Cloud-Zugangsdaten gespeichert?
 

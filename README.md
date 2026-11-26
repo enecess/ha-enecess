@@ -281,7 +281,7 @@ Data updates about every **60 seconds**. After a successful switch command, the 
 Open **Settings → Devices & services → enecess → Configure**.
 
 - For ecoMain, adjust selected ecoSub/ecoSolarMonitor devices, measurements, extra entities and local installation settings.
-- For local ecoMain, open **Adjust ecoMain → Modbus polling interval (seconds)** and choose **1, 5, 10, 30 or 60 seconds**. The default is **5 seconds**. Choose **Finish** under **Next Action** to apply the change.
+- For local ecoMain, open **Adjust ecoMain → Modbus polling interval (seconds)** and choose **1, 5, 10, 30 or 60 seconds**. The form shows the saved interval and defaults to **5 seconds** for entries without a saved value. Choose **Finish** under **Next Action** to apply the change.
 - For ecoPlug, change the selected plugs.
 - To change device type, connection method or the main ecoMain device, remove the entry and add it again.
 

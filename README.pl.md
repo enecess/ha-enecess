@@ -205,7 +205,7 @@ Aby odczytywać ecoMain przez **chmurę enecess**, najpierw przypisz urządzenie
 2. Wybierz ecoMain i opcjonalnie potrzebne ecoSub.
 3. Wybierz **Rodzaje pomiarów**, skonfiguruj potrzebne **Dodatkowe encje**, a potem **Zakończ**.
 
-Dane chmurowe aktualizują się co około **60 sekund**, lokalne co **5 sekund**.
+Dane chmurowe aktualizują się co około **60 sekund**. Domyślny interwał lokalnego odpytywania przez Modbus wynosi **5 sekund**.
 
 > ![ecoMain: Select Account Login (Cloud)](docs/images/ecomain-cloud-login-1.png)
 
@@ -281,6 +281,7 @@ Aktualizacja następuje co około **60 sekund**. Po udanym poleceniu stan docelo
 Otwórz **Ustawienia → Urządzenia i usługi → enecess → Konfiguruj**.
 
 - ecoMain: zmień wybrane ecoSub/ecoSolarMonitor, pomiary, dodatkowe encje i lokalne ustawienia instalacji.
+- We wpisie lokalnym ecoMain wybierz **Dostosuj ecoMain → Interwał odpytywania Modbus (sekundy)** i ustaw **1, 5, 10, 30 lub 60 sekund**. Pole pokazuje zapisany interwał i domyślnie przyjmuje **5 sekund** dla wpisów bez zapisanej wartości. W polu **Następna akcja** wybierz **Zakończ**, aby zastosować zmianę.
 - ecoPlug: zmień wybrane gniazdka.
 - Zmiana typu urządzenia, metody połączenia lub głównego ecoMain wymaga usunięcia wpisu i ponownego dodania.
 
@@ -587,7 +588,7 @@ Pomiary fazowe są tylko lokalne. Chmura oferuje sumę ecoMain i kanały: średn
 
 ### P13: Jak często aktualizowane są dane?
 
-Co około **5 sekund** lokalnie i **60 sekund** w chmurze. Moc i energia chmurowa są już przetwarzane minutowo, więc zmiany pojawiają się wolniej.
+Domyślnie lokalny ecoMain jest odpytywany co **5 sekund**. Interwał możesz zmienić w sekcji **Dostosuj ecoMain**. Dane chmurowe aktualizują się co około **60 sekund**. Moc i energia chmurowa są już przetwarzane minutowo, więc zmiany pojawiają się wolniej.
 
 ### P14: Jak są zapisywane dane logowania do chmury?
 

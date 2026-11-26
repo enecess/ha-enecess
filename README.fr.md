@@ -201,7 +201,7 @@ Pour lire ecoMain via le **cloud enecess**, associez-le d’abord à votre compt
 2. Sélectionnez ecoMain, puis les ecoSub souhaités si nécessaire.
 3. Choisissez les **Types de mesures**, configurez au besoin les **Entités supplémentaires**, puis **Terminer**.
 
-Les données cloud s’actualisent environ toutes les **60 secondes**, contre **5 secondes** en local.
+Les données cloud s’actualisent environ toutes les **60 secondes**. L’intervalle d’interrogation Modbus local par défaut est de **5 secondes**.
 
 > ![ecoMain: Select Account Login (Cloud)](docs/images/ecomain-cloud-login-1.png)
 
@@ -277,6 +277,7 @@ Actualisation environ toutes les **60 secondes**. Après une commande réussie, 
 Ouvrez **Paramètres → Appareils et services → enecess → Configurer**.
 
 - ecoMain : sous-appareils ecoSub/ecoSolarMonitor, mesures, entités supplémentaires et réglages d’installation locaux.
+- Pour une entrée ecoMain locale, ouvrez **Ajuster ecoMain → Intervalle d’interrogation Modbus (secondes)** et choisissez **1, 5, 10, 30 ou 60 secondes**. Le champ affiche la valeur enregistrée et propose **5 secondes** si aucun intervalle n’a été enregistré. Sous **Action suivante**, sélectionnez **Terminer** pour appliquer la modification.
 - ecoPlug : prises sélectionnées.
 - Pour changer le type d’appareil, la méthode de connexion ou l’ecoMain principal, supprimez l’entrée et ajoutez-la à nouveau.
 
@@ -583,7 +584,7 @@ Les mesures par phase sont uniquement locales. Le cloud fournit le total ecoMain
 
 ### Q13 : À quelle fréquence les données sont-elles actualisées ?
 
-Environ toutes les **5 secondes** en local et **60 secondes** dans le cloud. Puissance et énergie cloud sont elles-mêmes calculées par minute et évoluent donc plus lentement.
+Par défaut, ecoMain est interrogé toutes les **5 secondes** en mode local. Vous pouvez modifier cet intervalle dans **Ajuster ecoMain**. Les données cloud s’actualisent environ toutes les **60 secondes**. Puissance et énergie cloud sont elles-mêmes calculées par minute et évoluent donc plus lentement.
 
 ### Q14 : Comment les identifiants cloud sont-ils enregistrés ?
 

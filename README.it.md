@@ -195,7 +195,7 @@ Per leggere ecoMain tramite il **cloud enecess**, associalo prima al tuo account
 2. Seleziona ecoMain ed eventuali ecoSub.
 3. Scegli **Tipi di misurazione**, configura eventuali **Entità aggiuntive**, poi **Fine**.
 
-I dati cloud si aggiornano circa ogni **60 secondi**, contro i **5 secondi** della modalità locale.
+I dati cloud si aggiornano circa ogni **60 secondi**. L’intervallo di polling Modbus locale predefinito è di **5 secondi**.
 
 > ![ecoMain: Select Account Login (Cloud)](docs/images/ecomain-cloud-login-1.png)
 
@@ -271,6 +271,7 @@ Aggiornamento circa ogni **60 secondi**. Dopo un comando riuscito lo stato richi
 Apri **Impostazioni → Dispositivi e servizi → enecess → Configura**.
 
 - ecoMain: modifica ecoSub/ecoSolarMonitor selezionati, misurazioni, entità aggiuntive e impostazioni locali di installazione.
+- Per una voce ecoMain locale, in **Modifica ecoMain → Intervallo di polling Modbus (secondi)** scegli **1, 5, 10, 30 o 60 secondi**. Il campo mostra l’intervallo salvato e propone **5 secondi** per le voci senza un valore salvato. In **Azione successiva** scegli **Fine** per applicare la modifica.
 - ecoPlug: modifica le prese selezionate.
 - Per cambiare tipo di dispositivo, metodo di connessione o ecoMain principale, rimuovi la voce e aggiungila nuovamente.
 
@@ -577,7 +578,7 @@ Le misurazioni per fase sono solo locali. Il cloud offre totale ecoMain e canali
 
 ### D13: Ogni quanto si aggiornano i dati?
 
-Circa **5 secondi** in locale e **60 secondi** nel cloud. Potenza ed energia cloud sono già elaborate al minuto e cambiano più lentamente.
+Per impostazione predefinita, ecoMain viene interrogato ogni **5 secondi** in modalità locale. Puoi modificare l’intervallo in **Modifica ecoMain**. I dati cloud si aggiornano circa ogni **60 secondi**. Potenza ed energia cloud sono già elaborate al minuto e cambiano più lentamente.
 
 ### D14: Come sono salvate le credenziali cloud?
 
