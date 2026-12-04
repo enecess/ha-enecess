@@ -38,9 +38,16 @@ class SetupJourneyTests(unittest.IsolatedAsyncioTestCase):
             else:
                 r = await self.submit(f, r, ecomain_serial='TEST-AUDIT-01')
         r = await self.submit(f, r)
+        self.assertEqual('ecomain_local_setup', r['step_id'])
+        defaults = r['data_schema']({})
+        self.assertEqual({'local_update_interval': '5'}, defaults.get('modbus_polling'))
         if slaves:
-            self.assertEqual('ecomain_local_setup', r['step_id'])
-            r = await self.submit(f, r, ecomain_selected_slaves=list(slaves))
+            self.assertEqual(list(slaves), defaults['ecomain_selected_slaves'])
+        else:
+            self.assertNotIn('ecomain_selected_slaves', defaults)
+        fields = list(map(str, r['data_schema'].schema))
+        self.assertEqual(['modbus_polling', 'flow_action'], fields[-2:])
+        r = await self.submit(f, r, modbus_polling={'local_update_interval': '30'})
         self.assertEqual('measurement_types_local', r['step_id'])
         r = await self.submit(f, r, measurement_types=['power'])
         return f, r
@@ -71,6 +78,10 @@ class SetupJourneyTests(unittest.IsolatedAsyncioTestCase):
                     self.assertEqual('create_entry', r['type'])
                     self.assertEqual([1] if slaves else [], r['data']['ecomain_selected_slaves'])
                     self.assertEqual(['power'], r['options']['measurement_types'])
+                    self.assertIs(type(r['options']['local_update_interval']), int)
+                    self.assertEqual(30, r['options']['local_update_interval'])
+                    self.assertNotIn('modbus_polling', r['options'])
+                    f._async_validate_local_device.assert_awaited_once()
 
     async def test_success_cloud_and_master_change(self):
         f, r = await self.cloud()
@@ -117,15 +128,14 @@ class SetupJourneyTests(unittest.IsolatedAsyncioTestCase):
             for slaves in ([], ['1']):
                 with self.subTest(mode=mode, slaves=slaves):
                     f, r = await self.local(mode, slaves)
-                    previous_pages = ['measurement_types_local']
-                    if slaves:
-                        previous_pages.append('ecomain_local_setup')
-                    previous_pages.append('ecomain_local_confirm')
+                    previous_pages = ['measurement_types_local', 'ecomain_local_setup', 'ecomain_local_confirm']
                     if mode != 'zeroconf':
                         previous_pages.extend(['ecomain_manual' if mode == 'manual' else 'ecomain_auto_scan', 'ecomain_mode', 'user'])
                     for expected in previous_pages:
                         r = await self.submit(f, r, flow_action='back')
                         self.assertEqual(expected, r['step_id'])
+                        if expected == 'ecomain_local_setup':
+                            self.assertEqual({'local_update_interval': '30'}, r['data_schema']({})['modbus_polling'])
                     f._async_validate_local_device.assert_awaited_once()
                     self.assertEqual(1 if mode == 'auto' else 0, f._async_mdns_scan.await_count)
 
@@ -223,6 +233,7 @@ class SetupJourneyTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual([], f._extra_entities)
         self.assertIsNone(f._measurement_types)
         r = await self.submit(f, r)
+        self.assertEqual({'local_update_interval': '5'}, r['data_schema']({})['modbus_polling'])
         r = await self.submit(f, r, ecomain_selected_slaves=[])
         r = await self.submit(f, r, measurement_types=['voltage'])
         r = await self.submit(f, r, extra_action='finish')
@@ -230,27 +241,42 @@ class SetupJourneyTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual('192.0.2.11', r['data']['ecomain_host'])
         self.assertEqual([], r['options']['extra_entities'])
         self.assertEqual(['voltage'], r['options']['measurement_types'])
+        self.assertNotIn('local_update_interval', r['options'])
 
     async def test_manual_validation_error_retry_and_navigation(self):
-        f = self.flow()
-        r = await f.async_step_user()
-        r = await self.submit(f, r, device_type='ecomain')
-        r = await self.submit(f, r, mode='manual')
-        r = await self.submit(f, r, ecomain_serial='TEST-ERROR-01', ecomain_host='192.0.2.10')
-        f._async_validate_local_device = AsyncMock(return_value={'base': 'cannot_connect'})
-        r = await self.submit(f, r)
-        self.assertEqual('cannot_connect', r['errors']['base'])
-        r = await self.submit(f, r, flow_action='back')
-        self.assertEqual('ecomain_local_confirm', r['step_id'])
-        f._async_validate_local_device.assert_awaited_once()
-        async def validate(host, port):
-            f._ecomain_local_config.update(ecomain_online_slaves=[], ecomain_firmware_version=139)
-        f._async_validate_local_device = AsyncMock(side_effect=validate)
-        r = await self.submit(f, r)
-        self.assertEqual('measurement_types_local', r['step_id'])
-        r = await self.submit(f, r, measurement_types=['power'])
-        r = await self.submit(f, r, extra_action='finish')
-        self.assertEqual('create_entry', r['type'])
+        for back in (False, True):
+            with self.subTest(back=back):
+                f = self.flow()
+                r = await f.async_step_user()
+                r = await self.submit(f, r, device_type='ecomain')
+                r = await self.submit(f, r, mode='manual')
+                r = await self.submit(f, r, ecomain_serial='TEST-ERROR-01', ecomain_host='192.0.2.10')
+                f._async_validate_local_device = AsyncMock(return_value={'base': 'cannot_connect'})
+                r = await self.submit(f, r)
+                self.assertEqual('cannot_connect', r['errors']['base'])
+                self.assertNotIn('modbus_polling', r['data_schema']({}))
+                if back:
+                    r = await self.submit(f, r, flow_action='back')
+                    self.assertEqual('ecomain_local_confirm', r['step_id'])
+                f._async_validate_local_device.assert_awaited_once()
+
+                async def validate(host, port):
+                    f._ecomain_local_config.update(
+                        ecomain_online_slaves=[], ecomain_firmware_version=139
+                    )
+
+                f._async_validate_local_device = AsyncMock(side_effect=validate)
+                r = await self.submit(f, r)
+                self.assertEqual('ecomain_local_setup', r['step_id'])
+                self.assertFalse(r.get('errors'))
+                self.assertNotIn('ecomain_selected_slaves', r['data_schema']({}))
+                r = await self.submit(f, r, modbus_polling={'local_update_interval': '30'})
+                self.assertEqual('measurement_types_local', r['step_id'])
+                r = await self.submit(f, r, measurement_types=['power'])
+                r = await self.submit(f, r, extra_action='finish')
+                self.assertEqual('create_entry', r['type'])
+                self.assertEqual(30, r['options']['local_update_interval'])
+                f._async_validate_local_device.assert_awaited_once()
 
     async def test_scan_no_devices_retry(self):
         f = self.flow()
@@ -266,7 +292,7 @@ class SetupJourneyTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_changed_auto_mode_survives_empty_scan_then_retry_and_finish(self):
         f, r = await self.local('manual', [])
-        for unused in range(4):
+        for unused in range(5):
             r = await self.submit(f, r, flow_action='back')
         self.assertEqual('ecomain_mode', r['step_id'])
         f._async_mdns_scan = AsyncMock(side_effect=[[], [self.m.DiscoveredDevice(
@@ -277,6 +303,9 @@ class SetupJourneyTests(unittest.IsolatedAsyncioTestCase):
         r = await self.submit(f, r)
         self.assertEqual('ecomain_auto_scan', r['step_id'])
         r = await self.submit(f, r, ecomain_serial='TEST-RETRY-AUTO-01')
+        r = await self.submit(f, r)
+        self.assertEqual('ecomain_local_setup', r['step_id'])
+        self.assertEqual({'local_update_interval': '5'}, r['data_schema']({})['modbus_polling'])
         r = await self.submit(f, r)
         self.assertEqual('measurement_types_local', r['step_id'])
         r = await self.submit(f, r, measurement_types=['power'])

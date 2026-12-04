@@ -56,7 +56,8 @@ class JourneyCancellationTests(unittest.IsolatedAsyncioTestCase):
             'ecomain_manual': {'ecomain_host': '192.0.2.10', 'ecomain_serial': 'TEST-JOURNEY-01'},
             'ecomain_auto_scan': {'ecomain_serial': 'TEST-JOURNEY-01'},
             'ecomain_local_confirm': {},
-            'ecomain_local_setup': {'ecomain_selected_slaves': ['1']},
+            'ecomain_local_setup': {'ecomain_selected_slaves': ['1'],
+                                    'modbus_polling': {'local_update_interval': '30'}},
             'ecomain_cloud_login': {'username': 'test@example.invalid', 'password': 'fake-password'},
             'ecoplug_cloud_login': {'username': 'test@example.invalid', 'password': 'fake-password'},
             'ecomain_cloud_master': {'ecomain_cloud_master_id': '1'},
@@ -153,6 +154,7 @@ class JourneyCancellationTests(unittest.IsolatedAsyncioTestCase):
         with patch.object(self.module, 'EnecessModbusClient', return_value=new_client):
             result = await self.submit(flow, result)
         self.assertTrue(transport.commands)
+        self.assertEqual({'local_update_interval': '5'}, result['data_schema']({})['modbus_polling'])
         result = await self.submit(flow, result, ecomain_selected_slaves=[])
         result = await self.submit(flow, result, measurement_types=['voltage'])
         result = await self.submit(flow, result, extra_action='finish')
@@ -162,6 +164,7 @@ class JourneyCancellationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual([], result['data']['ecomain_selected_slaves'])
         self.assertEqual([], result['options']['extra_entities'])
         self.assertEqual(['voltage'], result['options']['measurement_types'])
+        self.assertNotIn('local_update_interval', result['options'])
 
     async def test_discovery_cancel_after_probe_error_returns_confirmation_without_retry(self):
         flow, _, transport, client = self.make_flow()

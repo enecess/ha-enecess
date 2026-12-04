@@ -11,8 +11,8 @@ import voluptuous as vol
 from .const import CONST_EXTRA_ACTION
 
 FLOW_ACTION = "flow_action"
-MENU_STEPS = {"user", "init", "extra_entities"}
-CANCEL_MENUS = {"init", "extra_entities"}
+CANCEL_MENUS = {"init", "ecomain_cloud_options", "extra_entities"}
+MENU_STEPS = CANCEL_MENUS | {"user"}
 SAVE_STEPS = {
     "extra_formula_expression",
     "extra_transform",
@@ -254,7 +254,7 @@ class FlowNavigationMixin:
         actions = [action]
         if (
             len(self._navigation_history) > 1
-            and step not in {"init", self._navigation_root}
+            and step != self._navigation_root
             and not (self._navigation_root == "init" and step == "ecoplug_select")
         ):
             actions.append("back")

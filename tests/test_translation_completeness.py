@@ -44,3 +44,25 @@ class TranslationCompletenessTests(unittest.TestCase):
             json.loads((ROOT / "strings.json").read_text(encoding="utf-8")),
             json.loads((ROOT / "translations/en.json").read_text(encoding="utf-8")),
         )
+
+    def test_device_settings_share_local_title_and_polling_labels(self):
+        for path in (ROOT / "strings.json", *sorted((ROOT / "translations").glob("*.json"))):
+            with self.subTest(language=path.stem):
+                resources = json.loads(path.read_text(encoding="utf-8"))
+                setup = resources["config"]["step"]["ecomain_local_setup"]
+                options = resources["options"]["step"]["init"]
+                self.assertEqual(setup["title"], options["title"])
+                for step in (setup, options):
+                    sections = step.get("sections", {})
+                    self.assertIn("modbus_polling", sections)
+                    polling = sections["modbus_polling"]
+                    self.assertTrue(polling["name"])
+                    self.assertTrue(polling["data"]["local_update_interval"])
+                    self.assertNotIn("local_update_interval", step["data"])
+                    if path.stem == "zh-Hans":
+                        self.assertEqual("设备设置", step["title"])
+                        self.assertEqual("Modbus 轮询间隔", polling["name"])
+                        self.assertEqual("秒数", polling["data"]["local_update_interval"])
+                cloud = resources["options"]["step"]["ecomain_cloud_options"]
+                self.assertNotEqual(options["title"], cloud["title"])
+                self.assertNotIn("modbus_polling", cloud.get("sections", {}))

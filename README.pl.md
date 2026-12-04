@@ -119,7 +119,7 @@ Dla ecoMain i Home Assistant w tej samej sieci LAN, która zezwala na mDNS:
 
 1. Rozpocznij przez **Dodaj integrację → enecess → ecoMain → Automatyczne wykrywanie (lokalnie)** albo **Dodaj** na karcie wykrytego ecoMain.
 2. Wybierz ecoMain według numeru seryjnego i IP / nazwy hosta, a potem potwierdź dane.
-3. W **Konfiguracja urządzenia → Wybierz urządzenia podrzędne do dodania** wybierz potrzebne ecoSub lub **ecoSolarMonitor**. Możesz kontynuować bez urządzeń podrzędnych.
+3. W **Konfiguracja urządzenia** wybierz dostępne urządzenia ecoSub lub **ecoSolarMonitor**, które chcesz dodać. Ustaw **Interwał odpytywania Modbus → Sekundy** (domyślnie **5**) i wybierz **Dalej**. Interwał można ustawić także wtedy, gdy żadne urządzenie podrzędne nie jest online.
 4. W **Rodzaje pomiarów** wybierz osobno rodzaje pomiarów dla **ecoSolarMonitor** (jeśli wybrany) i **ecoMain / ecoSub**, a następnie **Zapisz**.
 5. W razie potrzeby skonfiguruj **Dodatkowe encje**, np. odwrócenie znaku mocy, wartość bezwzględną, sumę lub średnią. Na końcu wybierz **Zakończ**.
 
@@ -161,7 +161,7 @@ Jeśli wykrywanie automatyczne zawiedzie, odczytaj **IP / nazwę hosta** ecoMain
 
 1. Wybierz **ecoMain → Konfiguracja ręczna (lokalnie)**.
 2. Wpisz **Numer seryjny urządzenia głównego** i **Adres (IP lub nazwa hosta)**, a potem potwierdź dane.
-3. W **Konfiguracja urządzenia → Wybierz urządzenia podrzędne do dodania** wybierz potrzebne ecoSub lub **ecoSolarMonitor**, albo kontynuuj bez urządzeń podrzędnych.
+3. W **Konfiguracja urządzenia** wybierz dostępne urządzenia ecoSub lub **ecoSolarMonitor**, które chcesz dodać. Ustaw **Interwał odpytywania Modbus → Sekundy** (domyślnie **5**) i wybierz **Dalej**. Interwał można ustawić także wtedy, gdy żadne urządzenie podrzędne nie jest online.
 4. W **Rodzaje pomiarów** wybierz rodzaje pomiarów dla **ecoSolarMonitor** (jeśli wybrany) i **ecoMain / ecoSub**, potem **Zapisz**.
 5. Skonfiguruj potrzebne **Dodatkowe encje** i wybierz **Zakończ**.
 
@@ -281,17 +281,17 @@ Aktualizacja następuje co około **60 sekund**. Po udanym poleceniu stan docelo
 Otwórz **Ustawienia → Urządzenia i usługi → enecess → Konfiguruj**.
 
 - ecoMain: zmień wybrane ecoSub/ecoSolarMonitor, pomiary, dodatkowe encje i lokalne ustawienia instalacji.
-- We wpisie lokalnym ecoMain wybierz **Dostosuj ecoMain → Interwał odpytywania Modbus (sekundy)** i ustaw **1, 5, 10, 30 lub 60 sekund**. Pole pokazuje zapisany interwał i domyślnie przyjmuje **5 sekund** dla wpisów bez zapisanej wartości. W polu **Następna akcja** wybierz **Zakończ**, aby zastosować zmianę.
+- We wpisie lokalnym ecoMain wybierz **Konfiguracja urządzenia → Interwał odpytywania Modbus → Sekundy** i ustaw **1, 5, 10, 30 lub 60**. Pole pokazuje zapisany interwał i domyślnie przyjmuje **5 sekund** dla wpisów bez zapisanej wartości. W polu **Następna akcja** wybierz **Zakończ**, aby zastosować zmianę.
 - ecoPlug: zmień wybrane gniazdka.
 - Zmiana typu urządzenia, metody połączenia lub głównego ecoMain wymaga usunięcia wpisu i ponownego dodania.
 
 Aby dodać lub zmienić rodzaje pomiarów ecoSolarMonitor w istniejącym wpisie lokalnym:
 
-1. W **Dostosuj ecoMain → Wybierz urządzenia podrzędne do dodania** wybierz **ecoSolarMonitor** i potrzebne ecoSub, potem **Rodzaje pomiarów**.
+1. W **Konfiguracja urządzenia → Wybierz urządzenia podrzędne do dodania** wybierz **ecoSolarMonitor** i potrzebne ecoSub, potem **Rodzaje pomiarów**.
 2. Wybierz rodzaje pomiarów dla **ecoSolarMonitor** i **ecoMain / ecoSub**, a potem **Zapisz**.
 3. W razie potrzeby otwórz **Konfiguracja kanałów** lub **Konfiguracja ecoSolarMonitor**. Po powrocie do menu wybierz **Zakończ**.
 
-> ![ecoMain: Adjust ecoMain with ecoSolarMonitor and Finish selected](docs/images/ecomain-solar-options.jpg)
+> ![ecoMain: ecoSolarMonitor and Finish selected](docs/images/ecomain-solar-options.jpg)
 
 ---
 
@@ -299,7 +299,7 @@ Aby dodać lub zmienić rodzaje pomiarów ecoSolarMonitor w istniejącym wpisie 
 
 ### Rodzaje pomiarów
 
-Wybierz rodzaje pomiarów po dodaniu urządzeń. Późniejsza zmiana: **Konfiguruj → Dostosuj ecoMain → Następna akcja → Rodzaje pomiarów**.
+Wybierz rodzaje pomiarów po dodaniu urządzeń. Późniejsza zmiana: **Konfiguruj → Następna akcja → Rodzaje pomiarów**.
 
 - Rodzaje pomiarów dla **ecoSolarMonitor** i **ecoMain / ecoSub** wybiera się osobno. Łącznie musi pozostać co najmniej jeden rodzaj pomiaru; można wybrać tylko rodzaje pomiarów ecoSolarMonitor.
 - Wybierz **Zapisz**, a na końcu **Zakończ** w menu.
@@ -363,7 +363,7 @@ Przejście dalej ze strony źródeł usuwa poprzednie wyrażenie, także przy ed
 
 ### Ustawienia instalacji (lokalne oprogramowanie od 140)
 
-Otwórz **Konfiguruj → Dostosuj ecoMain** i wybierz **Konfiguracja kanałów** lub **Konfiguracja ecoSolarMonitor** w **Następna akcja**.
+Otwórz **Konfiguruj → Konfiguracja urządzenia** i wybierz **Konfiguracja kanałów** lub **Konfiguracja ecoSolarMonitor** w **Następna akcja**.
 
 #### Konfiguracja kanałów
 
@@ -570,7 +570,7 @@ Przeczytaj informacje o wydaniu i wykonaj instrukcje aktualizacji. Jeśli potrze
 
 ### P10: Dlaczego brakuje urządzeń podrzędnych lub kanałów?
 
-Sprawdź zasilanie i okablowanie. W **Konfiguruj → Dostosuj ecoMain** wybierz urządzenia, włącz potrzebne **Rodzaje pomiarów**, a potem **Zakończ**.
+Sprawdź zasilanie i okablowanie. W **Konfiguruj** wybierz urządzenia, włącz potrzebne **Rodzaje pomiarów**, a potem **Zakończ**.
 
 Nowe urządzenia podrzędne muszą być online. Już wybrane pozostają zapisane offline, a ich czujniki są niedostępne. Usuń zależne dodatkowe encje przed odznaczeniem urządzeń lub pomiarów.
 
@@ -588,7 +588,7 @@ Pomiary fazowe są tylko lokalne. Chmura oferuje sumę ecoMain i kanały: średn
 
 ### P13: Jak często aktualizowane są dane?
 
-Domyślnie lokalny ecoMain jest odpytywany co **5 sekund**. Interwał możesz zmienić w sekcji **Dostosuj ecoMain**. Dane chmurowe aktualizują się co około **60 sekund**. Moc i energia chmurowa są już przetwarzane minutowo, więc zmiany pojawiają się wolniej.
+Domyślnie lokalny ecoMain jest odpytywany co **5 sekund**. Interwał możesz zmienić w sekcji **Konfiguruj → Konfiguracja urządzenia → Interwał odpytywania Modbus → Sekundy**. Dane chmurowe aktualizują się co około **60 sekund**. Moc i energia chmurowa są już przetwarzane minutowo, więc zmiany pojawiają się wolniej.
 
 ### P14: Jak są zapisywane dane logowania do chmury?
 

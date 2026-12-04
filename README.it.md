@@ -109,7 +109,7 @@ Per ecoMain e Home Assistant sulla stessa LAN, con rilevamento mDNS consentito:
 
 1. Inizia da **Aggiungi integrazione → enecess → ecoMain → Rilevamento automatico (locale)**, oppure **Aggiungi** sulla scheda ecoMain rilevata.
 2. Scegli ecoMain usando numero di serie e IP / nome host, poi conferma i dati.
-3. In **Configura dispositivo → Seleziona i dispositivi secondari da aggiungere**, scegli gli ecoSub o **ecoSolarMonitor** desiderati. Puoi continuare anche senza dispositivi secondari.
+3. In **Configura dispositivo**, scegli gli ecoSub o **ecoSolarMonitor** online che vuoi aggiungere. Imposta **Intervallo di polling Modbus → Secondi** (valore predefinito **5**) e seleziona **Avanti**. Puoi impostare l’intervallo anche senza dispositivi secondari online.
 4. In **Tipi di misurazione**, scegli separatamente i tipi di misurazione per **ecoSolarMonitor** (se selezionato) ed **ecoMain / ecoSub**, poi **Salva**.
 5. Configura eventuali **Entità aggiuntive**, come potenza invertita, valore assoluto, somme o medie. Infine scegli **Fine**.
 
@@ -151,7 +151,7 @@ Se il rilevamento automatico fallisce, recupera **IP / nome host** di ecoMain da
 
 1. Scegli **ecoMain → Configurazione manuale (locale)**.
 2. Inserisci **Numero di serie del dispositivo principale** e **Indirizzo (IP o nome host)**, poi conferma i dati.
-3. In **Configura dispositivo → Seleziona i dispositivi secondari da aggiungere**, scegli gli ecoSub o **ecoSolarMonitor** desiderati, oppure continua senza dispositivi secondari.
+3. In **Configura dispositivo**, scegli gli ecoSub o **ecoSolarMonitor** online che vuoi aggiungere. Imposta **Intervallo di polling Modbus → Secondi** (valore predefinito **5**) e seleziona **Avanti**. Puoi impostare l’intervallo anche senza dispositivi secondari online.
 4. In **Tipi di misurazione**, scegli i tipi di misurazione per **ecoSolarMonitor** (se selezionato) ed **ecoMain / ecoSub**, poi **Salva**.
 5. Configura eventuali **Entità aggiuntive**, poi scegli **Fine**.
 
@@ -271,17 +271,17 @@ Aggiornamento circa ogni **60 secondi**. Dopo un comando riuscito lo stato richi
 Apri **Impostazioni → Dispositivi e servizi → enecess → Configura**.
 
 - ecoMain: modifica ecoSub/ecoSolarMonitor selezionati, misurazioni, entità aggiuntive e impostazioni locali di installazione.
-- Per una voce ecoMain locale, in **Modifica ecoMain → Intervallo di polling Modbus (secondi)** scegli **1, 5, 10, 30 o 60 secondi**. Il campo mostra l’intervallo salvato e propone **5 secondi** per le voci senza un valore salvato. In **Azione successiva** scegli **Fine** per applicare la modifica.
+- Per una voce ecoMain locale, in **Configura dispositivo → Intervallo di polling Modbus → Secondi** scegli **1, 5, 10, 30 o 60**. Il campo mostra l’intervallo salvato e propone **5 secondi** per le voci senza un valore salvato. In **Azione successiva** scegli **Fine** per applicare la modifica.
 - ecoPlug: modifica le prese selezionate.
 - Per cambiare tipo di dispositivo, metodo di connessione o ecoMain principale, rimuovi la voce e aggiungila nuovamente.
 
 Per aggiungere o modificare i tipi di misurazione ecoSolarMonitor di una voce locale esistente:
 
-1. In **Modifica ecoMain → Seleziona i dispositivi secondari da aggiungere**, scegli **ecoSolarMonitor** e gli ecoSub desiderati, poi **Tipi di misurazione**.
+1. In **Configura dispositivo → Seleziona i dispositivi secondari da aggiungere**, scegli **ecoSolarMonitor** e gli ecoSub desiderati, poi **Tipi di misurazione**.
 2. Scegli i tipi di misurazione per **ecoSolarMonitor** ed **ecoMain / ecoSub**, poi **Salva**.
 3. Apri se necessario **Configurazione canali** o **Configurazione ecoSolarMonitor**. Torna al menu e scegli **Fine**.
 
-> ![ecoMain: Adjust ecoMain with ecoSolarMonitor and Finish selected](docs/images/ecomain-solar-options.jpg)
+> ![ecoMain: ecoSolarMonitor and Finish selected](docs/images/ecomain-solar-options.jpg)
 
 ---
 
@@ -289,7 +289,7 @@ Per aggiungere o modificare i tipi di misurazione ecoSolarMonitor di una voce lo
 
 ### Tipi di misurazione
 
-Scegli i tipi di misurazione dopo aver aggiunto i dispositivi. Per modificarli: **Configura → Modifica ecoMain → Azione successiva → Tipi di misurazione**.
+Scegli i tipi di misurazione dopo aver aggiunto i dispositivi. Per modificarli: **Configura → Azione successiva → Tipi di misurazione**.
 
 - I tipi di misurazione per **ecoSolarMonitor** ed **ecoMain / ecoSub** si selezionano separatamente. Mantieni almeno un tipo di misurazione complessivo; è possibile scegliere solo tipi di misurazione ecoSolarMonitor.
 - Scegli **Salva**, poi **Fine** nel menu.
@@ -353,7 +353,7 @@ Proseguire dalla pagina delle sorgenti cancella l’espressione precedente, anch
 
 ### Impostazioni di installazione (firmware locale 140 o successivo)
 
-Apri **Configura → Modifica ecoMain**, poi scegli **Configurazione canali** o **Configurazione ecoSolarMonitor** in **Azione successiva**.
+Apri **Configura → Configura dispositivo**, poi scegli **Configurazione canali** o **Configurazione ecoSolarMonitor** in **Azione successiva**.
 
 #### Configurazione canali
 
@@ -560,7 +560,7 @@ Leggi le note di rilascio e segui le istruzioni di aggiornamento. Se serve ricon
 
 ### D10: Perché mancano dispositivi secondari o canali?
 
-Controlla alimentazione e cablaggio. In **Configura → Modifica ecoMain**, seleziona i dispositivi, abilita i **Tipi di misurazione** necessari, poi **Fine**.
+Controlla alimentazione e cablaggio. In **Configura**, seleziona i dispositivi, abilita i **Tipi di misurazione** necessari, poi **Fine**.
 
 I nuovi dispositivi secondari devono essere online. Quelli già selezionati restano salvati quando offline, con sensori non disponibili. Rimuovi le entità aggiuntive dipendenti prima di deselezionare dispositivi o misurazioni.
 
@@ -578,7 +578,7 @@ Le misurazioni per fase sono solo locali. Il cloud offre totale ecoMain e canali
 
 ### D13: Ogni quanto si aggiornano i dati?
 
-Per impostazione predefinita, ecoMain viene interrogato ogni **5 secondi** in modalità locale. Puoi modificare l’intervallo in **Modifica ecoMain**. I dati cloud si aggiornano circa ogni **60 secondi**. Potenza ed energia cloud sono già elaborate al minuto e cambiano più lentamente.
+Per impostazione predefinita, ecoMain viene interrogato ogni **5 secondi** in modalità locale. Puoi modificare l’intervallo in **Configura → Configura dispositivo → Intervallo di polling Modbus → Secondi**. I dati cloud si aggiornano circa ogni **60 secondi**. Potenza ed energia cloud sono già elaborate al minuto e cambiano più lentamente.
 
 ### D14: Come sono salvate le credenziali cloud?
 

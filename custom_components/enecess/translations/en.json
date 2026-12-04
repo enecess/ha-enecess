@@ -35,6 +35,14 @@
         "data": {
           "ecomain_selected_slaves": "Select Slaves to Add",
           "flow_action": "Action"
+        },
+        "sections": {
+          "modbus_polling": {
+            "name": "Modbus polling interval",
+            "data": {
+              "local_update_interval": "Seconds"
+            }
+          }
         }
       },
       "ecomain_manual": {
@@ -248,11 +256,27 @@
   "options": {
     "step": {
       "init": {
+        "title": "Setup Device",
+        "description": "- Device type: {device_type}\n- Add method: {mode}\n- ecoMain serial number: {ecomain_serial}\n- Configured extra entities: {extra_entities}",
+        "data": {
+          "ecomain_selected_slaves": "Select Slaves to Add",
+          "extra_action": "Next Action",
+          "flow_action": "Action"
+        },
+        "sections": {
+          "modbus_polling": {
+            "name": "Modbus polling interval",
+            "data": {
+              "local_update_interval": "Seconds"
+            }
+          }
+        }
+      },
+      "ecomain_cloud_options": {
         "title": "Adjust ecoMain",
         "description": "- Device type: {device_type}\n- Add method: {mode}\n- ecoMain serial number: {ecomain_serial}\n- Configured extra entities: {extra_entities}",
         "data": {
           "ecomain_selected_slaves": "Select Slaves to Add",
-          "local_update_interval": "Modbus polling interval (seconds)",
           "extra_action": "Next Action",
           "flow_action": "Action"
         }

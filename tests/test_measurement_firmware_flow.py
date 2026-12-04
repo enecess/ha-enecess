@@ -33,11 +33,11 @@ class MeasurementFirmwareFlowTests(unittest.IsolatedAsyncioTestCase):
                         flow = self.module.EnecessOptionsFlow(
                             SimpleNamespace(data=data, options={}, entry_id="firmware")
                         )
-                        await flow._show_options_menu()
+                        home = await flow._show_options_menu()
                     else:
                         flow = self.module.ConfigFlow()
                         flow._entry_data = data
-                        await flow.async_step_extra_entities()
+                        home = await flow.async_step_extra_entities()
                     result = await flow.async_step_measurement_types()
                     self.assertEqual(result["step_id"], step)
                     fields = result.get("description_placeholders") or {}
@@ -63,16 +63,12 @@ class MeasurementFirmwareFlowTests(unittest.IsolatedAsyncioTestCase):
                     result = await handler(
                         submit_values(result, {"measurement_types": ["power"]})
                     )
-                    self.assertEqual(
-                        result["step_id"], "init" if options else "extra_entities"
-                    )
+                    self.assertEqual(result["step_id"], home["step_id"])
                     result = await flow.async_step_measurement_types()
                     result = await handler(
                         submit_values(result, {"flow_action": "back"})
                     )
-                    self.assertEqual(
-                        result["step_id"], "init" if options else "extra_entities"
-                    )
+                    self.assertEqual(result["step_id"], home["step_id"])
 
     def test_chinese_guidance_is_short_and_only_on_legacy_local_page(self):
         path = (

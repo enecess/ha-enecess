@@ -1,13 +1,10 @@
 """Exercise discovery identity and cancellation with the real HA flow manager."""
 
 import asyncio
-import json
-from pathlib import Path
 from string import Formatter
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
-from homeassistant import loader
 from homeassistant.config_entries import SOURCE_IGNORE
 from homeassistant.helpers.translation import async_get_translations
 from test_runtime import RealHARuntimeFixture
@@ -20,16 +17,7 @@ class DiscoveryFlowTests(RealHARuntimeFixture):
 
     async def asyncSetUp(self):
         await super().asyncSetUp()
-        loader.async_setup(self.hass)
-        path = Path(flow_module.__file__).parent
-        integration = loader.Integration(
-            self.hass,
-            "custom_components.enecess",
-            path,
-            json.loads((path / "manifest.json").read_text()),
-            {child.name for child in path.iterdir()},
-        )
-        self.hass.data[loader.DATA_INTEGRATIONS][c.DOMAIN] = integration
+        self.register_integration()
         context = patch(
             "homeassistant.config_entries._async_get_flow_handler",
             AsyncMock(return_value=flow_module.ConfigFlow),
@@ -150,6 +138,11 @@ class DiscoveryFlowTests(RealHARuntimeFixture):
         flow_id = result["flow_id"]
         manager = self.hass.config_entries.flow
         result = await manager.async_configure(flow_id, {})
+        self.assertEqual(result["step_id"], "ecomain_local_setup")
+        self.assertNotIn("ecomain_selected_slaves", result["data_schema"]({}))
+        result = await manager.async_configure(
+            flow_id, {"modbus_polling": {"local_update_interval": "30"}}
+        )
         self.assertEqual(result["step_id"], "measurement_types_local")
         result = await manager.async_configure(
             flow_id, {"measurement_types": ["voltage"], "flow_action": "save"}
@@ -174,6 +167,11 @@ class DiscoveryFlowTests(RealHARuntimeFixture):
         self.assertEqual(self.hass.config_entries.async_entries(c.DOMAIN), [])
         duplicate = await self.discover("192.0.2.11")
         self.assertEqual(duplicate["reason"], "already_in_progress")
+        restarted = await manager.async_configure(flow_id, {})
+        self.assertEqual(restarted["step_id"], "ecomain_local_setup")
+        self.assertEqual(
+            restarted["data_schema"]({})["modbus_polling"], {"local_update_interval": "5"}
+        )
         restarted = await manager.async_configure(flow_id, {})
         self.assertEqual(restarted["step_id"], "measurement_types_local")
         defaults = restarted["data_schema"]({})["measurement_types"]

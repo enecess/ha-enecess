@@ -7,7 +7,7 @@ from typing import Any, cast
 from homeassistant import config_entries
 from homeassistant.components import zeroconf
 from homeassistant.const import Platform
-from homeassistant.data_entry_flow import FlowResult
+from homeassistant.data_entry_flow import FlowResult, section
 from homeassistant.helpers import device_registry as dr, entity_registry as er, selector
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import SelectSelectorMode
@@ -111,6 +111,9 @@ except ImportError:
     from homeassistant.components.zeroconf import ZeroconfServiceInfo
 
 
+MODBUS_POLLING_SECTION = "modbus_polling"
+
+
 @dataclass(frozen=True)
 class DiscoveredDevice:
     """Describe a local device found through multicast discovery."""
@@ -119,6 +122,28 @@ class DiscoveredDevice:
     hostname: str
     service_name: str
     ip: str | None
+
+
+def _modbus_polling_fields(interval: int) -> dict[vol.Optional, section]:
+    return {
+        vol.Optional(MODBUS_POLLING_SECTION, default={}): section(
+            vol.Schema(
+                {
+                    vol.Required(
+                        CONST_LOCAL_UPDATE_INTERVAL, default=str(interval)
+                    ): selector.SelectSelector(
+                        selector.SelectSelectorConfig(
+                            options=[
+                                str(value) for value in CONF_LOCAL_UPDATE_INTERVAL_CHOICES
+                            ],
+                            mode=SelectSelectorMode.DROPDOWN,
+                        )
+                    )
+                }
+            ),
+            {"collapsed": False},
+        )
+    }
 
 
 def _measurement_schema(
@@ -703,124 +728,70 @@ class ConfigFlow(
     async def async_step_ecomain_local_setup(
         self, user_input: dict[str, Any] | None = None
     ) -> FlowResult:
-        """Choose local slave devices after validating firmware."""
-        host = self._ecomain_local_config.get(
-            CONST_MDNS_IP
-        ) or self._ecomain_local_config.get(CONST_ECOMAIN_HOST)
-        ecomain_serial = self._ecomain_local_config.get(CONST_ECOMAIN_SERIAL)
+        """Choose the local polling interval and any online child devices."""
+        local_config = self._ecomain_local_config
+        host = local_config.get(CONST_MDNS_IP) or local_config.get(CONST_ECOMAIN_HOST)
+        ecomain_serial = local_config.get(CONST_ECOMAIN_SERIAL)
+        errors = None
 
-        if CONST_ECOMAIN_ONLINE_SLAVES in self._ecomain_local_config:
-            if user_input is not None:
-                selected = user_input.get(CONST_ECOMAIN_SELECTED_SLAVES) or []
-                options = self._options_data()
-                proposed = {
-                    **options,
-                    CONST_ECOMAIN_SELECTED_SLAVES: self._normalize_slaves(selected),
-                }
-                if _selection_removes_extra_sources(
-                    self._entry_data, options, proposed
-                ):
-                    result = await self.async_step_ecomain_local_setup()
-                    result["errors"] = {"base": "slave_in_use"}
-                    return result
-
-                if (
-                    self._entry_by_unique_id(f"ecomain:{ecomain_serial}:mode_local")
-                    is not None
-                ):
-                    return self.async_abort(reason="already_configured")  # type: ignore[return-value]
-
+        if CONST_ECOMAIN_ONLINE_SLAVES not in local_config:
+            errors = await self._async_validate_local_device(host, CONF_ECOMAIN_PORT)
+        elif user_input is not None:
+            selected = self._normalize_slaves(
+                user_input.get(CONST_ECOMAIN_SELECTED_SLAVES)
+            )
+            options = self._options_data()
+            proposed = {**options, CONST_ECOMAIN_SELECTED_SLAVES: selected}
+            if _selection_removes_extra_sources(self._entry_data, options, proposed):
+                errors = {"base": "slave_in_use"}
+            elif (
+                self._entry_by_unique_id(f"ecomain:{ecomain_serial}:mode_local")
+                is not None
+            ):
+                return self.async_abort(reason="already_configured")  # type: ignore[return-value]
+            else:
+                if MODBUS_POLLING_SECTION in user_input:
+                    local_config[CONST_LOCAL_UPDATE_INTERVAL] = int(
+                        user_input[MODBUS_POLLING_SECTION][CONST_LOCAL_UPDATE_INTERVAL]
+                    )
                 self._entry_data = {
                     CONST_DEVICE_TYPE: CONST_DEVICE_ECOMAIN,
                     CONST_ADD_MODE: self._mode,
                     CONST_ECOMAIN_HOST: host,
                     CONST_ECOMAIN_PORT: CONF_ECOMAIN_PORT,
                     CONST_ECOMAIN_SERIAL: ecomain_serial,
-                    CONST_ECOMAIN_FIRMWARE_VERSION: self._ecomain_local_config.get(
+                    CONST_ECOMAIN_FIRMWARE_VERSION: local_config.get(
                         CONST_ECOMAIN_FIRMWARE_VERSION
                     ),
-                    CONST_ECOMAIN_SELECTED_SLAVES: self._normalize_slaves(selected),
+                    CONST_ECOMAIN_SELECTED_SLAVES: selected,
                 }
                 return await self.async_step_measurement_types()
 
-            online_slaves = self._ecomain_local_config.get(CONST_ECOMAIN_ONLINE_SLAVES)
-            return self.async_show_form(  # type: ignore[return-value]
-                step_id="ecomain_local_setup",
-                data_schema=vol.Schema(
-                    {
-                        vol.Optional(
-                            CONST_ECOMAIN_SELECTED_SLAVES, default=online_slaves
-                        ): selector.SelectSelector(
-                            selector.SelectSelectorConfig(
-                                options=online_slaves,
-                                multiple=True,
-                                translation_key=CONST_ECOMAIN_SELECTED_SLAVES,
-                                mode=SelectSelectorMode.LIST,
-                            )
-                        )
-                    }
-                    if online_slaves
-                    else {}
-                ),
-                description_placeholders={
-                    CONST_ECOMAIN_SERIAL: self._ecomain_local_config.get(
-                        CONST_ECOMAIN_SERIAL
-                    ),
-                    CONST_ECOMAIN_HOST: host,
-                },
+        schema_fields = {}
+        if CONST_ECOMAIN_ONLINE_SLAVES in local_config:
+            if online_slaves := local_config[CONST_ECOMAIN_ONLINE_SLAVES]:
+                schema_fields[
+                    vol.Optional(CONST_ECOMAIN_SELECTED_SLAVES, default=online_slaves)
+                ] = selector.SelectSelector(
+                    selector.SelectSelectorConfig(
+                        options=online_slaves,
+                        multiple=True,
+                        translation_key=CONST_ECOMAIN_SELECTED_SLAVES,
+                        mode=SelectSelectorMode.LIST,
+                    )
+                )
+            schema_fields.update(
+                _modbus_polling_fields(
+                    local_config.get(
+                        CONST_LOCAL_UPDATE_INTERVAL, CONF_LOCAL_UPDATE_INTERVAL
+                    )
+                )
             )
-        errors = await self._async_validate_local_device(host, CONF_ECOMAIN_PORT)
-
-        if errors:
-            return self.async_show_form(  # type: ignore[return-value]
-                step_id="ecomain_local_setup",
-                data_schema=vol.Schema({}),
-                errors=errors,
-                description_placeholders={
-                    CONST_ECOMAIN_SERIAL: self._ecomain_local_config.get(
-                        CONST_ECOMAIN_SERIAL
-                    ),
-                    CONST_ECOMAIN_HOST: host,
-                },
-            )
-
-        online_slaves = self._ecomain_local_config.get(CONST_ECOMAIN_ONLINE_SLAVES)
-        if not online_slaves:
-            if (
-                self._entry_by_unique_id(f"ecomain:{ecomain_serial}:mode_local")
-                is not None
-            ):
-                return self.async_abort(reason="already_configured")  # type: ignore[return-value]
-
-            self._entry_data = {
-                CONST_DEVICE_TYPE: CONST_DEVICE_ECOMAIN,
-                CONST_ADD_MODE: self._mode,
-                CONST_ECOMAIN_HOST: host,
-                CONST_ECOMAIN_PORT: CONF_ECOMAIN_PORT,
-                CONST_ECOMAIN_SERIAL: ecomain_serial,
-                CONST_ECOMAIN_FIRMWARE_VERSION: self._ecomain_local_config.get(
-                    CONST_ECOMAIN_FIRMWARE_VERSION
-                ),
-                CONST_ECOMAIN_SELECTED_SLAVES: [],
-            }
-            return await self.async_step_measurement_types()
 
         return self.async_show_form(  # type: ignore[return-value]
             step_id="ecomain_local_setup",
-            data_schema=vol.Schema(
-                {
-                    vol.Optional(
-                        CONST_ECOMAIN_SELECTED_SLAVES, default=online_slaves
-                    ): selector.SelectSelector(
-                        selector.SelectSelectorConfig(
-                            options=online_slaves,
-                            multiple=True,
-                            translation_key=CONST_ECOMAIN_SELECTED_SLAVES,
-                            mode=SelectSelectorMode.LIST,
-                        )
-                    )
-                }
-            ),
+            data_schema=vol.Schema(schema_fields),
+            errors=errors or {},
             description_placeholders={
                 CONST_ECOMAIN_SERIAL: ecomain_serial,
                 CONST_ECOMAIN_HOST: host,
@@ -1431,7 +1402,16 @@ class ConfigFlow(
         return self._show_extra_entities_menu("extra_entities")
 
     def _options_data(self) -> dict[str, Any]:
+        interval = self._ecomain_local_config.get(
+            CONST_LOCAL_UPDATE_INTERVAL, CONF_LOCAL_UPDATE_INTERVAL
+        )
         return {
+            **(
+                {CONST_LOCAL_UPDATE_INTERVAL: interval}
+                if self._mode != CONST_ADD_MODE_CLOUD
+                and interval != CONF_LOCAL_UPDATE_INTERVAL
+                else {}
+            ),
             **(
                 {CONST_SOLAR_MEASUREMENT_TYPES: list(self._solar_measurement_types)}
                 if self._solar_measurement_types is not None
@@ -1549,6 +1529,8 @@ class EnecessOptionsFlow(
             self._ecoplug_devices: list[dict[str, Any]] = []
             return
 
+        if entry.data.get(CONST_ADD_MODE) == CONST_ADD_MODE_CLOUD:
+            self._navigation_root = "ecomain_cloud_options"
         self._options = {
             **entry.options,
             CONST_MEASUREMENT_TYPES: get_entry_measurement_types(
@@ -1626,8 +1608,10 @@ class EnecessOptionsFlow(
                     {"base": "no_measurements_selected"}
                 )
             self._options[CONST_ECOMAIN_SELECTED_SLAVES] = selected
-        if CONST_LOCAL_UPDATE_INTERVAL in user_input:
-            interval = int(user_input[CONST_LOCAL_UPDATE_INTERVAL])
+        if MODBUS_POLLING_SECTION in user_input:
+            interval = int(
+                user_input[MODBUS_POLLING_SECTION][CONST_LOCAL_UPDATE_INTERVAL]
+            )
             if interval != self._options.get(
                 CONST_LOCAL_UPDATE_INTERVAL, CONF_LOCAL_UPDATE_INTERVAL
             ):
@@ -1659,6 +1643,13 @@ class EnecessOptionsFlow(
         self._async_remove_stale_sensor_entries()
         self._update_entry_data()
         return self.async_create_entry(title="", data=self._options)
+
+    @navigable_step
+    async def async_step_ecomain_cloud_options(
+        self, user_input: dict[str, Any] | None = None
+    ) -> FlowResult:
+        """Handle the separately titled cloud options form."""
+        return await self.async_step_init(user_input)
 
     @navigable_step
     async def async_step_measurement_types(
@@ -2112,21 +2103,11 @@ class EnecessOptionsFlow(
                 )
             )
         if self._entry.data.get(CONST_ADD_MODE) != CONST_ADD_MODE_CLOUD:
-            schema_fields[
-                vol.Optional(
-                    CONST_LOCAL_UPDATE_INTERVAL,
-                    default=str(
-                        self._options.get(
-                            CONST_LOCAL_UPDATE_INTERVAL, CONF_LOCAL_UPDATE_INTERVAL
-                        )
-                    ),
-                )
-            ] = selector.SelectSelector(
-                selector.SelectSelectorConfig(
-                    options=[
-                        str(interval) for interval in CONF_LOCAL_UPDATE_INTERVAL_CHOICES
-                    ],
-                    mode=SelectSelectorMode.DROPDOWN,
+            schema_fields.update(
+                _modbus_polling_fields(
+                    self._options.get(
+                        CONST_LOCAL_UPDATE_INTERVAL, CONF_LOCAL_UPDATE_INTERVAL
+                    )
                 )
             )
         schema_fields[
@@ -2139,7 +2120,7 @@ class EnecessOptionsFlow(
             )
         )
         return self.async_show_form(
-            step_id="init",
+            step_id=self._navigation_root,
             data_schema=vol.Schema(schema_fields),
             description_placeholders={
                 CONST_DEVICE_TYPE: {"ecomain": "ecoMain", "ecoplug": "ecoPlug"}.get(

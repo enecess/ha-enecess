@@ -35,6 +35,14 @@
         "data": {
           "ecomain_selected_slaves": "Hinzuzufügende Slaves auswählen",
           "flow_action": "Aktion"
+        },
+        "sections": {
+          "modbus_polling": {
+            "name": "Modbus-Abfrageintervall",
+            "data": {
+              "local_update_interval": "Sekunden"
+            }
+          }
         }
       },
       "ecomain_manual": {
@@ -248,11 +256,27 @@
   "options": {
     "step": {
       "init": {
+        "title": "Gerät konfigurieren",
+        "description": "- Gerätetyp: {device_type}\n- Hinzufügungsmethode: {mode}\n- ecoMain-Seriennummer: {ecomain_serial}\n- Konfigurierte zusätzliche Entitäten: {extra_entities}",
+        "data": {
+          "ecomain_selected_slaves": "Hinzuzufügende Slaves auswählen",
+          "extra_action": "Nächste Aktion",
+          "flow_action": "Aktion"
+        },
+        "sections": {
+          "modbus_polling": {
+            "name": "Modbus-Abfrageintervall",
+            "data": {
+              "local_update_interval": "Sekunden"
+            }
+          }
+        }
+      },
+      "ecomain_cloud_options": {
         "title": "ecoMain anpassen",
         "description": "- Gerätetyp: {device_type}\n- Hinzufügungsmethode: {mode}\n- ecoMain-Seriennummer: {ecomain_serial}\n- Konfigurierte zusätzliche Entitäten: {extra_entities}",
         "data": {
           "ecomain_selected_slaves": "Hinzuzufügende Slaves auswählen",
-          "local_update_interval": "Modbus-Abfrageintervall (Sekunden)",
           "extra_action": "Nächste Aktion",
           "flow_action": "Aktion"
         }

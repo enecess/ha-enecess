@@ -8,6 +8,7 @@ These tests do not exercise full platform registration or recorder restore.
 
 from datetime import timedelta
 import importlib
+import json
 from pathlib import Path
 import tempfile
 from types import MappingProxyType, SimpleNamespace
@@ -22,6 +23,7 @@ from custom_components.enecess.client_api import EnecessApi
 from custom_components.enecess.client_modbus import EnecessModbusClient
 from custom_components.enecess.config_flow import ConfigFlow
 import homeassistant
+from homeassistant import loader
 from homeassistant.components.sensor import SensorEntity
 from homeassistant.components.switch import SwitchEntity
 from homeassistant.config_entries import (
@@ -32,6 +34,7 @@ from homeassistant.config_entries import (
 )
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry, entity_registry, frame
+from homeassistant.helpers.data_entry_flow import FlowManagerResourceView
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 
 SERIAL = "FICTIONAL-COMPAT-MAIN-001"
@@ -175,6 +178,17 @@ class RealHARuntimeFixture(unittest.IsolatedAsyncioTestCase):
         self.entries.append(entry)
         return entry
 
+    def register_integration(self):
+        loader.async_setup(self.hass)
+        path = Path(enecess.__file__).parent
+        self.hass.data[loader.DATA_INTEGRATIONS][c.DOMAIN] = loader.Integration(
+            self.hass,
+            "custom_components.enecess",
+            path,
+            json.loads((path / "manifest.json").read_text()),
+            {child.name for child in path.iterdir()},
+        )
+
 
 class RealHARuntimeTests(RealHARuntimeFixture):
     """Exercise the integration against an installed HA release."""
@@ -234,11 +248,11 @@ class RealHARuntimeTests(RealHARuntimeFixture):
         self.assertTrue(measurement["data_schema"]({})[c.CONST_MEASUREMENT_TYPES])
 
     async def test_local_polling_interval_persists_and_applies_after_reload(self):
-        entry = self.make_entry("local")
-        token = current_entry.set(entry)
-        self.addCleanup(current_entry.reset, token)
+        self.register_integration()
+        self.hass.config.components.add(c.DOMAIN)
         config_entries = self.hass.config_entries
         options = config_entries.options
+        manager = config_entries.flow
 
         with (
             patch(
@@ -249,35 +263,64 @@ class RealHARuntimeTests(RealHARuntimeFixture):
             patch.object(
                 config_entries, "async_unload_platforms", AsyncMock(return_value=True)
             ),
-            patch.object(config_entries, "async_reload", AsyncMock()) as reload_entry,
         ):
-            self.assertTrue(await enecess.async_setup_entry(self.hass, entry))
-            self.assertEqual(
-                entry.runtime_data.coordinator.update_interval, timedelta(seconds=5)
+            form = await manager.async_init(c.DOMAIN, context={"source": "user"})
+            flow_id = form["flow_id"]
+            for values in (
+                {"device_type": "ecomain"},
+                {"mode": "manual"},
+                {"ecomain_host": "192.0.2.1", "ecomain_serial": SERIAL},
+                {},
+            ):
+                form = await manager.async_configure(flow_id, values)
+            self.assertEqual(form["step_id"], "ecomain_local_setup")
+            controls = FlowManagerResourceView(None)._prepare_result_json(form)["data_schema"]
+            polling = controls[-2]
+            self.assertEqual(polling["name"], "modbus_polling")
+            self.assertEqual(polling["type"], "expandable")
+            self.assertTrue(polling["expanded"])
+            self.assertEqual(polling["default"], {"local_update_interval": "5"})
+            form = await manager.async_configure(
+                flow_id, {"modbus_polling": {"local_update_interval": "30"}}
             )
+            self.assertEqual(form["step_id"], "measurement_types_local")
+            await manager.async_configure(flow_id, {"measurement_types": ["power"]})
+            result = await manager.async_configure(flow_id, {"extra_action": "finish"})
+            self.assertEqual(result["type"], "create_entry")
+            entry = result["result"]
+            self.entries.append(entry)
+            self.assertIs(entry.state, ConfigEntryState.LOADED)
+            self.assertIs(type(entry.options["local_update_interval"]), int)
+            self.assertEqual(entry.options["local_update_interval"], 30)
+            coordinator = entry.runtime_data.coordinator
+            self.assertEqual(coordinator.update_interval, timedelta(seconds=30))
 
             form = await options.async_init(entry.entry_id)
             self.assertEqual(form["step_id"], "init")
-            self.assertEqual(form["data_schema"]({}).get("local_update_interval"), "5")
+            controls = FlowManagerResourceView(None)._prepare_result_json(form)["data_schema"]
+            polling = controls[-2]
+            self.assertEqual(polling["name"], "modbus_polling")
+            self.assertTrue(polling["expanded"])
+            self.assertEqual(polling["default"], {"local_update_interval": "30"})
             result = await options.async_configure(
-                form["flow_id"], {"local_update_interval": "30"}
+                form["flow_id"], {"modbus_polling": {"local_update_interval": "60"}}
             )
             self.assertEqual(result["type"], "create_entry")
             self.assertIs(type(entry.options["local_update_interval"]), int)
-            self.assertEqual(entry.options["local_update_interval"], 30)
+            self.assertEqual(entry.options["local_update_interval"], 60)
             await self.hass.async_block_till_done()
-            reload_entry.assert_awaited_once_with(entry.entry_id)
 
-            self.assertTrue(await enecess.async_unload_entry(self.hass, entry))
-            await entry._async_process_on_unload(self.hass)
-            self.assertTrue(await enecess.async_setup_entry(self.hass, entry))
+            self.assertIs(entry.state, ConfigEntryState.LOADED)
+            self.assertIsNot(entry.runtime_data.coordinator, coordinator)
             self.assertEqual(
-                entry.runtime_data.coordinator.update_interval, timedelta(seconds=30)
+                entry.runtime_data.coordinator.update_interval, timedelta(seconds=60)
             )
             form = await options.async_init(entry.entry_id)
-            self.assertEqual(form["data_schema"]({}).get("local_update_interval"), "30")
+            self.assertEqual(
+                form["data_schema"]({})["modbus_polling"], {"local_update_interval": "60"}
+            )
             options.async_abort(form["flow_id"])
-            self.assertTrue(await enecess.async_unload_entry(self.hass, entry))
+            self.assertTrue(await config_entries.async_unload(entry.entry_id))
 
     async def test_options_flow_plug_schema(self):
         flow = ConfigFlow.async_get_options_flow(self.make_entry("plug"))

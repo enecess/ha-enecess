@@ -58,6 +58,8 @@ class MeasurementFlowTests(unittest.IsolatedAsyncioTestCase):
                 async_close=AsyncMock())
             with patch.object(self.module, "EnecessModbusClient", return_value=client):
                 result = await flow.async_step_ecomain_local_setup()
+            self.assertEqual("ecomain_local_setup", result["step_id"])
+            result = await flow.async_step_ecomain_local_setup(result["data_schema"]({}))
             self.assertEqual("measurement_types_local" if version >= 139 else "measurement_types_legacy", result["step_id"])
             choices = next(iter(result["data_schema"].schema.values())).config["options"]
             self.assertEqual(version == 139, "voltage" in choices)

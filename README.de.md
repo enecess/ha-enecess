@@ -119,7 +119,7 @@ Für ecoMain und Home Assistant im selben LAN mit erlaubter mDNS-Erkennung:
 
 1. Starte über **Integration hinzufügen → enecess → ecoMain → Automatische Erkennung (Lokal)** oder **Hinzufügen** auf der gefundenen ecoMain-Karte.
 2. Wähle ecoMain anhand von Seriennummer und IP / Hostname und bestätige die Gerätedaten.
-3. Wähle unter **Gerät konfigurieren → Hinzuzufügende Slaves auswählen** die gewünschten ecoSub oder **ecoSolarMonitor**. Du kannst auch ohne Untergeräte fortfahren.
+3. Wähle unter **Gerät konfigurieren** die gewünschten verfügbaren ecoSub oder **ecoSolarMonitor**. Stelle unter **Modbus-Abfrageintervall → Sekunden** das Intervall ein (Standard **5**) und wähle **Weiter**. Die Intervalleinstellung ist auch ohne verfügbare Untergeräte sichtbar.
 4. Wähle unter **Messgrößen** getrennt die Messgrößen für **ecoSolarMonitor** (falls ausgewählt) und **ecoMain / ecoSub**, dann **Speichern**.
 5. Konfiguriere bei Bedarf **Zusätzliche Entitäten**, etwa invertierte oder absolute Leistung, Summen oder Mittelwerte. Wähle abschließend **Fertigstellen**.
 
@@ -161,7 +161,7 @@ Wenn die automatische Erkennung fehlschlägt: Ermittle die **IP / den Hostnamen*
 
 1. Wähle **ecoMain → Manuelle Einrichtung (Lokal)**.
 2. Gib **Master-Seriennummer** und **Adresse (IP oder Hostname)** ein und bestätige die Gerätedaten.
-3. Wähle unter **Gerät konfigurieren → Hinzuzufügende Slaves auswählen** die gewünschten ecoSub oder **ecoSolarMonitor**, oder fahre ohne Untergeräte fort.
+3. Wähle unter **Gerät konfigurieren** die gewünschten verfügbaren ecoSub oder **ecoSolarMonitor**. Stelle unter **Modbus-Abfrageintervall → Sekunden** das Intervall ein (Standard **5**) und wähle **Weiter**. Die Intervalleinstellung ist auch ohne verfügbare Untergeräte sichtbar.
 4. Wähle unter **Messgrößen** die Messgrößen für **ecoSolarMonitor** (falls ausgewählt) und **ecoMain / ecoSub**, dann **Speichern**.
 5. Konfiguriere bei Bedarf **Zusätzliche Entitäten** und wähle **Fertigstellen**.
 
@@ -281,17 +281,17 @@ Die Daten aktualisieren sich etwa alle **60 Sekunden**. Nach erfolgreichem Schal
 Öffne **Einstellungen → Geräte & Dienste → enecess → Konfigurieren**.
 
 - ecoMain: ausgewählte ecoSub/ecoSolarMonitor, Messgrößen, zusätzliche Entitäten und lokale Installationseinstellungen ändern.
-- Wähle für einen lokalen ecoMain-Eintrag unter **ecoMain anpassen → Modbus-Abfrageintervall (Sekunden)** **1, 5, 10, 30 oder 60 Sekunden**. Das Feld zeigt den gespeicherten Wert an. Bei einem Eintrag ohne gespeichertes Intervall sind **5 Sekunden** voreingestellt. Wähle unter **Nächste Aktion** den Eintrag **Fertigstellen**, um die Änderung zu übernehmen.
+- Wähle für einen lokalen ecoMain-Eintrag unter **Gerät konfigurieren → Modbus-Abfrageintervall → Sekunden** den Wert **1, 5, 10, 30 oder 60**. Das Feld zeigt den gespeicherten Wert an. Bei einem Eintrag ohne gespeichertes Intervall sind **5 Sekunden** voreingestellt. Wähle unter **Nächste Aktion** den Eintrag **Fertigstellen**, um die Änderung zu übernehmen.
 - ecoPlug: ausgewählte Steckdosen ändern.
 - Für einen anderen Gerätetyp, Verbindungsweg oder ecoMain entferne den Eintrag und füge ihn neu hinzu.
 
 Messgrößen von ecoSolarMonitor zu einem bestehenden lokalen Eintrag hinzufügen oder ändern:
 
-1. Wähle unter **ecoMain anpassen → Hinzuzufügende Slaves auswählen** **ecoSolarMonitor** und die gewünschten ecoSub, dann **Messgrößen**.
+1. Wähle unter **Gerät konfigurieren → Hinzuzufügende Slaves auswählen** **ecoSolarMonitor** und die gewünschten ecoSub, dann **Messgrößen**.
 2. Wähle Messgrößen für **ecoSolarMonitor** und **ecoMain / ecoSub**, dann **Speichern**.
 3. Öffne bei Bedarf **Kanalkonfiguration** oder **ecoSolarMonitor-Konfiguration**. Wähle anschließend im Menü **Fertigstellen**.
 
-> ![ecoMain: Adjust ecoMain with ecoSolarMonitor and Finish selected](docs/images/ecomain-solar-options.jpg)
+> ![ecoMain: ecoSolarMonitor and Finish selected](docs/images/ecomain-solar-options.jpg)
 
 ---
 
@@ -299,7 +299,7 @@ Messgrößen von ecoSolarMonitor zu einem bestehenden lokalen Eintrag hinzufüge
 
 ### Messgrößen
 
-Wähle die Messgrößen nach dem Hinzufügen der Geräte. Später änderst du sie unter **Konfigurieren → ecoMain anpassen → Nächste Aktion → Messgrößen**.
+Wähle die Messgrößen nach dem Hinzufügen der Geräte. Später änderst du sie unter **Konfigurieren → Nächste Aktion → Messgrößen**.
 
 - Die Messgrößen für **ecoSolarMonitor** und **ecoMain / ecoSub** werden getrennt ausgewählt. Insgesamt muss mindestens eine Messgröße bleiben; es können ausschließlich ecoSolarMonitor-Messgrößen ausgewählt werden.
 - Wähle **Speichern** und abschließend im Menü **Fertigstellen**.
@@ -363,7 +363,7 @@ Beim Fortfahren von der Quellenseite wird der bisherige Ausdruck gelöscht, auch
 
 ### Installationseinstellungen (lokale Firmware ab 140)
 
-Öffne **Konfigurieren → ecoMain anpassen** und wähle unter **Nächste Aktion** **Kanalkonfiguration** oder **ecoSolarMonitor-Konfiguration**.
+Öffne **Konfigurieren → Gerät konfigurieren** und wähle unter **Nächste Aktion** **Kanalkonfiguration** oder **ecoSolarMonitor-Konfiguration**.
 
 #### Kanalkonfiguration
 
@@ -570,7 +570,7 @@ Lies die Versionshinweise und befolge die Upgrade-Anleitung. Falls eine neue Ein
 
 ### F10: Warum fehlen Untergeräte oder Kanäle?
 
-Prüfe Stromversorgung und Verkabelung. Wähle unter **Konfigurieren → ecoMain anpassen** Geräte und benötigte **Messgrößen**, dann **Fertigstellen**.
+Prüfe Stromversorgung und Verkabelung. Wähle unter **Konfigurieren** Geräte und benötigte **Messgrößen**, dann **Fertigstellen**.
 
 Neue Untergeräte müssen online sein. Bereits ausgewählte Geräte bleiben offline erhalten, ihre Sensoren sind nicht verfügbar. Entferne abhängige zusätzliche Entitäten vor dem Abwählen von Geräten oder Messgrößen.
 
@@ -588,7 +588,7 @@ Phasenmessungen gibt es nur lokal. Die Cloud liefert ecoMain-Summe und Kanäle m
 
 ### F13: Wie oft werden Daten aktualisiert?
 
-Lokale ecoMain-Daten werden standardmäßig alle **5 Sekunden** abgefragt. Das Intervall lässt sich unter **ecoMain anpassen** ändern. Cloud-Daten aktualisieren sich etwa alle **60 Sekunden**. Cloud-Leistung und -Energie beruhen selbst auf Minutenwerten und ändern sich daher langsamer.
+Lokale ecoMain-Daten werden standardmäßig alle **5 Sekunden** abgefragt. Das Intervall lässt sich unter **Konfigurieren → Gerät konfigurieren → Modbus-Abfrageintervall → Sekunden** ändern. Cloud-Daten aktualisieren sich etwa alle **60 Sekunden**. Cloud-Leistung und -Energie beruhen selbst auf Minutenwerten und ändern sich daher langsamer.
 
 ### F14: Wie werden Cloud-Zugangsdaten gespeichert?
 

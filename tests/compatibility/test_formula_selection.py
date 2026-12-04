@@ -30,6 +30,8 @@ class FormulaSelectionTests(RealHARuntimeFixture):
                 "ecomain_serial": "FICTIONAL-CAPABILITIES-001",
             }
             result = await flow.async_step_ecomain_local_setup()
+            self.assertEqual(result["step_id"], "ecomain_local_setup")
+            result = await flow.async_step_ecomain_local_setup(result["data_schema"]({}))
             self.assertEqual(
                 result["step_id"],
                 "measurement_types_local"

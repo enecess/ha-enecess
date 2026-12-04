@@ -35,6 +35,14 @@
         "data": {
           "ecomain_selected_slaves": "Wybierz urządzenia podrzędne do dodania",
           "flow_action": "Działanie"
+        },
+        "sections": {
+          "modbus_polling": {
+            "name": "Interwał odpytywania Modbus",
+            "data": {
+              "local_update_interval": "Sekundy"
+            }
+          }
         }
       },
       "ecomain_manual": {
@@ -248,11 +256,27 @@
   "options": {
     "step": {
       "init": {
+        "title": "Konfiguracja urządzenia",
+        "description": "- Typ urządzenia: {device_type}\n- Metoda dodawania: {mode}\n- Numer seryjny ecoMain: {ecomain_serial}\n- Skonfigurowane dodatkowe encje: {extra_entities}",
+        "data": {
+          "ecomain_selected_slaves": "Wybierz urządzenia podrzędne do dodania",
+          "extra_action": "Następna akcja",
+          "flow_action": "Działanie"
+        },
+        "sections": {
+          "modbus_polling": {
+            "name": "Interwał odpytywania Modbus",
+            "data": {
+              "local_update_interval": "Sekundy"
+            }
+          }
+        }
+      },
+      "ecomain_cloud_options": {
         "title": "Dostosuj ecoMain",
         "description": "- Typ urządzenia: {device_type}\n- Metoda dodawania: {mode}\n- Numer seryjny ecoMain: {ecomain_serial}\n- Skonfigurowane dodatkowe encje: {extra_entities}",
         "data": {
           "ecomain_selected_slaves": "Wybierz urządzenia podrzędne do dodania",
-          "local_update_interval": "Interwał odpytywania Modbus (sekundy)",
           "extra_action": "Następna akcja",
           "flow_action": "Działanie"
         }

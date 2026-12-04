@@ -119,7 +119,7 @@ Use this when ecoMain and Home Assistant share a LAN that allows mDNS discovery.
 
 1. Start from **Add Integration → enecess → ecoMain → Automatic Discovery (Local)**, or select **Add** on a discovered ecoMain card.
 2. Select ecoMain by serial number and IP / hostname, then confirm the device details.
-3. In **Setup Device → Select Slaves to Add**, select the ecoSub devices or **ecoSolarMonitor** you want; you can also continue without sub-devices.
+3. In **Setup Device**, select any online ecoSub devices or **ecoSolarMonitor** you want to add. Set **Modbus polling interval → Seconds** (default **5**) and select **Continue**. When there are no online sub-devices, the page still lets you set the interval.
 4. In **Measurement Types**, choose measurement types separately for **ecoSolarMonitor** (when selected) and **ecoMain / ecoSub**, then select **Save**.
 5. Configure **Extra Entities** if needed, such as inverted or absolute power, sums or averages. Select **Finish** when done.
 
@@ -161,7 +161,7 @@ Use this if automatic discovery fails. Find ecoMain's **IP / hostname** in your 
 
 1. Select **ecoMain → Manual Setup (Local)**.
 2. Enter **Master Serial Number** and **Address (IP or Hostname)**, then confirm the device details.
-3. In **Setup Device → Select Slaves to Add**, select the ecoSub devices or **ecoSolarMonitor** you want; you can also continue without sub-devices.
+3. In **Setup Device**, select any online ecoSub devices or **ecoSolarMonitor** you want to add. Set **Modbus polling interval → Seconds** (default **5**) and select **Continue**. When there are no online sub-devices, the page still lets you set the interval.
 4. In **Measurement Types**, choose measurement types for **ecoSolarMonitor** (when selected) and **ecoMain / ecoSub**, then select **Save**.
 5. Configure **Extra Entities** if needed, then select **Finish**.
 
@@ -281,17 +281,17 @@ Data updates about every **60 seconds**. After a successful switch command, the 
 Open **Settings → Devices & services → enecess → Configure**.
 
 - For ecoMain, adjust selected ecoSub/ecoSolarMonitor devices, measurements, extra entities and local installation settings.
-- For local ecoMain, open **Adjust ecoMain → Modbus polling interval (seconds)** and choose **1, 5, 10, 30 or 60 seconds**. The form shows the saved interval and defaults to **5 seconds** for entries without a saved value. Choose **Finish** under **Next Action** to apply the change.
+- For local ecoMain, open **Setup Device → Modbus polling interval → Seconds** and choose **1, 5, 10, 30 or 60**. The form shows the saved interval and defaults to **5 seconds** for entries without a saved value. Choose **Finish** under **Next Action** to apply the change.
 - For ecoPlug, change the selected plugs.
 - To change device type, connection method or the main ecoMain device, remove the entry and add it again.
 
 To add or adjust ecoSolarMonitor measurement types on an existing local entry:
 
-1. In **Adjust ecoMain → Select Slaves to Add**, select **ecoSolarMonitor** and the ecoSub devices you want, then open **Measurement Types**.
+1. In **Setup Device → Select Slaves to Add**, select **ecoSolarMonitor** and the ecoSub devices you want, then open **Measurement Types**.
 2. Choose measurement types for **ecoSolarMonitor** and **ecoMain / ecoSub**, then select **Save**.
 3. Open **Channel Configuration** or **ecoSolarMonitor Configuration** if needed. Return to the menu and select **Finish**.
 
-> ![ecoMain: Adjust ecoMain with ecoSolarMonitor and Finish selected](docs/images/ecomain-solar-options.jpg)
+> ![ecoMain: ecoSolarMonitor and Finish selected](docs/images/ecomain-solar-options.jpg)
 
 ---
 
@@ -299,7 +299,7 @@ To add or adjust ecoSolarMonitor measurement types on an existing local entry:
 
 ### Measurement Types
 
-Choose measurement types after adding devices. To change them later, open **Configure → Adjust ecoMain → Next Action → Measurement Types**.
+Choose measurement types after adding devices. To change them later, open **Configure → Next Action → Measurement Types**.
 
 - Select measurement types for **ecoSolarMonitor** and **ecoMain / ecoSub** separately. Keep at least one measurement type across the two groups; you can select only ecoSolarMonitor measurement types.
 - Select **Save**, then **Finish** in the menu when done.
@@ -363,7 +363,7 @@ Continuing from the source page clears the previous expression, including when e
 
 ### Installation Settings (Local Firmware 140 or Later)
 
-Open **Configure → Adjust ecoMain** and choose **Channel Configuration** or **ecoSolarMonitor Configuration** under **Next Action**.
+Open **Configure → Setup Device** and choose **Channel Configuration** or **ecoSolarMonitor Configuration** under **Next Action**.
 
 #### Channel Configuration
 
@@ -570,7 +570,7 @@ Read the release notes and follow the upgrade instructions. If reconfiguration i
 
 ### Q10: Why do I only see some sub-devices or channels?
 
-Check power and wiring. Under **Configure → Adjust ecoMain**, select devices, enable the required **Measurement Types** and select **Finish**.
+Check power and wiring. Under **Configure**, select devices, enable the required **Measurement Types** and select **Finish**.
 
 New sub-devices must be online. Already selected devices are kept when offline, with unavailable sensors. Remove dependent extra entities before deselecting devices or measurements.
 
@@ -588,7 +588,7 @@ Per-phase measurements are local only. Cloud mode provides the ecoMain total and
 
 ### Q13: How often does data update?
 
-Local ecoMain polls every **5 seconds** by default. You can change the interval under **Adjust ecoMain**. Cloud data updates about every **60 seconds**. Cloud power and energy are themselves minute-based, so changes appear more slowly.
+Local ecoMain polls every **5 seconds** by default. You can change the interval under **Configure → Setup Device → Modbus polling interval → Seconds**. Cloud data updates about every **60 seconds**. Cloud power and energy are themselves minute-based, so changes appear more slowly.
 
 ### Q14: How are cloud credentials stored?
 
