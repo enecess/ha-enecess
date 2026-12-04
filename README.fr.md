@@ -401,7 +401,7 @@ Dans **Configurer → Action suivante → Phases des canaux**, choisissez ecoMai
 
 > ![ecoMain: Adjust ecoMain with Channel Phases selected](docs/images/ecomain-phase-options.png)
 >
-> Ancien écran des options avec Phases des canaux sélectionné.
+> Ancien écran de configuration avec l’option « Phases des canaux » sélectionnée.
 
 ---
 

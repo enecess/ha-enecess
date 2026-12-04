@@ -395,7 +395,7 @@ In **Configura → Azione successiva → Fasi dei canali**, scegli ecoMain o un 
 
 > ![ecoMain: Adjust ecoMain with Channel Phases selected](docs/images/ecomain-phase-options.png)
 >
-> Schermata precedente delle opzioni con Fasi dei canali selezionato.
+> Schermata precedente delle opzioni con l’opzione «Fasi dei canali» selezionata.
 
 ---
 
