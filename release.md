@@ -11,6 +11,7 @@ v1.2.0 adds ecoSolarMonitor monitoring and expands local ecoMain channel and sol
 - Added ecoSolarMonitor readings for irradiance, tilt, module temperature, actual/estimated power and cumulative energy, plus today/yesterday energy and performance ratios.
 - Expanded local channel phase and CT settings, including 30 A / 100 A branch CT selection, and added PV capacity, module temperature coefficient and inverter channel settings.
 - Expanded custom formula inputs to include solar power, energy, irradiance, module temperature, tilt and performance ratio.
+- Choose the local ecoMain refresh interval during setup or later in **Configure**, even when only the main meter is online. The default is 5 seconds.
 
 ### Changes
 
