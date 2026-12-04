@@ -138,6 +138,8 @@ Wird nichts gefunden, verwende **Manuelle Einrichtung (Lokal)**. Prüfe das geme
 ---
 
 > ![ecoMain: Setup Device with ecoSolarMonitor selected](docs/images/ecomain-solar-subdevices.jpg)
+>
+> Frühere Ansicht der Gerätekonfiguration. Stelle das lokale Intervall unter **Gerät konfigurieren → Modbus-Abfrageintervall → Sekunden** ein.
 
 ---
 
@@ -180,6 +182,8 @@ Home Assistant muss die Adresse über Netzwerk und Firewall erreichen können. M
 ---
 
 > ![ecoMain: Setup Device with ecoSolarMonitor selected](docs/images/ecomain-solar-subdevices.jpg)
+>
+> Frühere Ansicht der Gerätekonfiguration.
 
 ---
 
@@ -292,10 +296,14 @@ Messgrößen von ecoSolarMonitor zu einem bestehenden lokalen Eintrag hinzufüge
 3. Öffne bei Bedarf **Kanalkonfiguration** oder **ecoSolarMonitor-Konfiguration**. Wähle anschließend im Menü **Fertigstellen**.
 
 > ![ecoMain: ecoSolarMonitor and Finish selected](docs/images/ecomain-solar-options.jpg)
+>
+> Frühere Ansicht der Konfiguration. Im aktuellen Formular für lokale Geräte findest du das Intervall unter **Gerät konfigurieren → Modbus-Abfrageintervall → Sekunden**.
 
 ---
 
 > ![ecoMain: Next Action with Channel Configuration and ecoSolarMonitor Configuration](docs/images/ecomain-solar-options-actions.jpg)
+>
+> Frühere Ansicht des Menüs „Nächste Aktion“.
 
 ### Messgrößen
 
@@ -396,6 +404,8 @@ Beim Fortfahren von der Quellenseite wird der bisherige Ausdruck gelöscht, auch
 Wähle unter **Konfigurieren → Nächste Aktion → Kanalphasen** ecoMain oder einen ausgewählten, online verfügbaren ecoSub. Ordne jedem der zehn Kanäle **L1, L2 oder L3** zu und wähle **Speichern**. Ab Firmware 140 gilt die oben beschriebene **Kanalkonfiguration**.
 
 > ![ecoMain: Adjust ecoMain with Channel Phases selected](docs/images/ecomain-phase-options.png)
+>
+> Frühere Ansicht der Konfiguration mit ausgewählten Kanalphasen.
 
 ---
 

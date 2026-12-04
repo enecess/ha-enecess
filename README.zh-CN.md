@@ -153,6 +153,8 @@ ecoMain 目前支持三种添加方式：
 ---
 
 > ![ecoMain: Setup Device with ecoSolarMonitor selected](docs/images/ecomain-solar-subdevices.jpg)
+>
+> 旧版设备设置界面。本地轮询间隔可在**设备设置 → Modbus 轮询间隔 → 秒数**中设置。
 
 ---
 
@@ -203,6 +205,8 @@ ecoMain 目前支持三种添加方式：
 ---
 
 > ![ecoMain: Setup Device with ecoSolarMonitor selected](docs/images/ecomain-solar-subdevices.jpg)
+>
+> 旧版设备设置界面。
 
 ---
 
@@ -328,10 +332,14 @@ ecoPlug 数据约每 **60 秒**更新。开关操作成功后会立即显示目�
 3. 按需进入**通道配置**或 **ecoSolarMonitor 配置**；返回菜单后选择**完成**。
 
 > ![ecoMain: ecoSolarMonitor and Finish selected](docs/images/ecomain-solar-options.jpg)
+>
+> 旧版配置界面。当前本地配置的轮询间隔位于**设备设置 → Modbus 轮询间隔 → 秒数**。
 
 ---
 
 > ![ecoMain: Next Action with Channel Configuration and ecoSolarMonitor Configuration](docs/images/ecomain-solar-options-actions.jpg)
+>
+> 旧版「下一步操作」菜单。
 
 ### 测量类型
 
@@ -432,6 +440,8 @@ ecoSolarMonitor 的功率读数位于**有功功率 (W)**，累计和昨日/今�
 在**配置 → 下一步操作 → 通道相位**中选择 ecoMain 或已选择且在线的 ecoSub，为十个通道分别选择 **L1、L2、L3**，然后选择**保存**。固件 140 及以上使用上面的**通道配置**。
 
 > ![ecoMain: Adjust ecoMain with Channel Phases selected](docs/images/ecomain-phase-options.png)
+>
+> 旧版配置界面，图中选择了「通道相位」。
 
 ---
 

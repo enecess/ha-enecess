@@ -138,6 +138,8 @@ If discovery finds nothing, try **Manual Setup (Local)**. Check that Home Assist
 ---
 
 > ![ecoMain: Setup Device with ecoSolarMonitor selected](docs/images/ecomain-solar-subdevices.jpg)
+>
+> Earlier Setup Device screen. Set the local interval under **Setup Device → Modbus polling interval → Seconds**.
 
 ---
 
@@ -180,6 +182,8 @@ Home Assistant must be able to reach the address through your network and firewa
 ---
 
 > ![ecoMain: Setup Device with ecoSolarMonitor selected](docs/images/ecomain-solar-subdevices.jpg)
+>
+> Earlier Setup Device screen.
 
 ---
 
@@ -292,10 +296,14 @@ To add or adjust ecoSolarMonitor measurement types on an existing local entry:
 3. Open **Channel Configuration** or **ecoSolarMonitor Configuration** if needed. Return to the menu and select **Finish**.
 
 > ![ecoMain: ecoSolarMonitor and Finish selected](docs/images/ecomain-solar-options.jpg)
+>
+> Earlier Configure screen. In the current local form, open **Setup Device → Modbus polling interval → Seconds**.
 
 ---
 
 > ![ecoMain: Next Action with Channel Configuration and ecoSolarMonitor Configuration](docs/images/ecomain-solar-options-actions.jpg)
+>
+> Earlier Next Action menu.
 
 ### Measurement Types
 
@@ -396,6 +404,8 @@ Open this page after adding **ecoSolarMonitor**:
 Open **Configure → Next Action → Channel Phases** and choose ecoMain or a selected, online ecoSub. Assign **L1, L2 or L3** to each of its ten channels, then select **Save**. Firmware 140 or later uses **Channel Configuration** above.
 
 > ![ecoMain: Adjust ecoMain with Channel Phases selected](docs/images/ecomain-phase-options.png)
+>
+> Earlier Configure screen with Channel Phases selected.
 
 ---
 

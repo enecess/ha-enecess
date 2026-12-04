@@ -1594,6 +1594,14 @@ class EnecessOptionsFlow(
             errors = await self._async_refresh_available_slaves()
             return await self._show_options_menu(errors)
 
+        if MODBUS_POLLING_SECTION in user_input:
+            interval = int(
+                user_input[MODBUS_POLLING_SECTION][CONST_LOCAL_UPDATE_INTERVAL]
+            )
+            if interval != self._options.get(
+                CONST_LOCAL_UPDATE_INTERVAL, CONF_LOCAL_UPDATE_INTERVAL
+            ):
+                self._options[CONST_LOCAL_UPDATE_INTERVAL] = interval
         if CONST_ECOMAIN_SELECTED_SLAVES in user_input:
             selected = sorted(
                 int(index) for index in user_input[CONST_ECOMAIN_SELECTED_SLAVES]
@@ -1608,14 +1616,6 @@ class EnecessOptionsFlow(
                     {"base": "no_measurements_selected"}
                 )
             self._options[CONST_ECOMAIN_SELECTED_SLAVES] = selected
-        if MODBUS_POLLING_SECTION in user_input:
-            interval = int(
-                user_input[MODBUS_POLLING_SECTION][CONST_LOCAL_UPDATE_INTERVAL]
-            )
-            if interval != self._options.get(
-                CONST_LOCAL_UPDATE_INTERVAL, CONF_LOCAL_UPDATE_INTERVAL
-            ):
-                self._options[CONST_LOCAL_UPDATE_INTERVAL] = interval
         action = user_input[CONST_EXTRA_ACTION]
         if action == "add_formula":
             self._reset_formula()

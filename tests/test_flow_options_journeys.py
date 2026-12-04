@@ -109,6 +109,39 @@ class OptionsJourneyTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(30, flow._entry.options["local_update_interval"])
         flow._update_entry_data.assert_not_called()
 
+    async def test_polling_interval_survives_rejected_child_removal_until_finish(self):
+        for cancel in (False, True):
+            with self.subTest(cancel=cancel):
+                flow = self.options_flow(interval=5)
+                result = await flow.async_step_init()
+                result = await self.submit(flow, result, extra_action="add_transform")
+                result = await self.submit(
+                    flow, result, extra_entity_name="Sub absolute",
+                    extra_entity_operation="absolute", extra_entity_source="sub1_ch1_power_rt",
+                )
+                result = await self.submit(
+                    flow, result, ecomain_selected_slaves=[],
+                    modbus_polling={"local_update_interval": "30"}, extra_action="finish",
+                )
+                self.assertEqual({"base": "slave_in_use"}, result["errors"])
+                self.assertEqual({"local_update_interval": "30"}, result["data_schema"]({})["modbus_polling"])
+                self.assertEqual(5, flow._entry.options["local_update_interval"])
+                flow._async_remove_stale_sensor_entries.assert_not_called()
+                flow._update_entry_data.assert_not_called()
+
+                if cancel:
+                    result = await self.submit(flow, result, extra_action="cancel")
+                    self.assertEqual("abort", result["type"])
+                    self.assertEqual("user_cancelled", result["reason"])
+                    self.assertEqual(5, flow._entry.options["local_update_interval"])
+                    flow._update_entry_data.assert_not_called()
+                else:
+                    result = await self.submit(flow, result, ecomain_selected_slaves=["1"])
+                    self.assertEqual("create_entry", result["type"])
+                    self.assertEqual(30, result["data"]["local_update_interval"])
+                    self.assertEqual([1], result["data"]["ecomain_selected_slaves"])
+                    flow._update_entry_data.assert_called_once()
+
     async def test_ecoplug_options_save_and_cancel_from_actual_init(self):
         devices = [{"hardware_number": "TEST-PLUG-A", "name": "Plug A"},
                    {"hardware_number": "TEST-PLUG-B", "name": "Plug B"}]

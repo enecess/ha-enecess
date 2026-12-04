@@ -124,6 +124,39 @@ class JourneyCancellationTests(unittest.IsolatedAsyncioTestCase):
                 flow.async_create_entry.assert_not_called()
                 flow.hass.config_entries.async_update_entry.assert_not_called()
 
+    async def test_return_to_same_local_confirmation_keeps_validated_device_settings(self):
+        for route in ('manual', 'auto', 'zeroconf'):
+            for online in (False, True):
+                with self.subTest(route=route, online=online):
+                    flow, _, transport, client = self.make_flow()
+                    transport.values[3101] = int(online)
+                    inputs = self.inputs(route)
+                    if not online:
+                        del inputs['ecomain_local_setup']['ecomain_selected_slaves']
+                    with patch.object(self.module, 'EnecessModbusClient', return_value=client):
+                        result = await self.start(flow, route)
+                        while result['step_id'] != 'extra_entities':
+                            result = await self.submit(flow, result, **inputs[result['step_id']])
+                        for step in ('measurement_types_local', 'ecomain_local_setup', 'ecomain_local_confirm'):
+                            result = await self.submit(flow, result, flow_action='back')
+                            self.assertEqual(step, result['step_id'])
+                        calls = list(transport.commands)
+                        transport.fail_reads.add(3009)
+                        result = await self.submit(flow, result)
+
+                    self.assertEqual('ecomain_local_setup', result['step_id'])
+                    self.assertEqual({}, result['errors'])
+                    self.assertEqual(calls, transport.commands)
+                    defaults = result['data_schema']({})
+                    self.assertEqual({'local_update_interval': '30'}, defaults['modbus_polling'])
+                    self.assertEqual(['1'] if online else None, defaults.get('ecomain_selected_slaves'))
+                    while result['step_id'] != 'extra_entities':
+                        result = await self.submit(flow, result)
+                    result = await self.submit(flow, result, extra_action='finish')
+                    self.assertEqual('create_entry', result['type'])
+                    self.assertEqual(30, result['options']['local_update_interval'])
+                    self.assertEqual('TEST-JOURNEY-01', result['data']['ecomain_serial'])
+
     async def test_discovery_cancel_discards_completed_settings_and_can_start_again(self):
         flow, _, _, client = self.make_flow()
         with patch.object(self.module, 'EnecessModbusClient', return_value=client):

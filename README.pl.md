@@ -138,6 +138,8 @@ Jeśli nic nie znaleziono, spróbuj **Konfiguracja ręczna (lokalnie)**. Sprawd�
 ---
 
 > ![ecoMain: Setup Device with ecoSolarMonitor selected](docs/images/ecomain-solar-subdevices.jpg)
+>
+> Poprzedni wygląd ekranu konfiguracji urządzenia. Ustaw interwał lokalny w **Konfiguracja urządzenia → Interwał odpytywania Modbus → Sekundy**.
 
 ---
 
@@ -180,6 +182,8 @@ Home Assistant musi mieć dostęp do adresu przez sieć i zaporę. Modbus TCP u�
 ---
 
 > ![ecoMain: Setup Device with ecoSolarMonitor selected](docs/images/ecomain-solar-subdevices.jpg)
+>
+> Poprzedni wygląd ekranu konfiguracji urządzenia.
 
 ---
 
@@ -292,10 +296,14 @@ Aby dodać lub zmienić rodzaje pomiarów ecoSolarMonitor w istniejącym wpisie 
 3. W razie potrzeby otwórz **Konfiguracja kanałów** lub **Konfiguracja ecoSolarMonitor**. Po powrocie do menu wybierz **Zakończ**.
 
 > ![ecoMain: ecoSolarMonitor and Finish selected](docs/images/ecomain-solar-options.jpg)
+>
+> Poprzedni wygląd ekranu opcji. W aktualnym formularzu dla urządzenia lokalnego wybierz **Konfiguracja urządzenia → Interwał odpytywania Modbus → Sekundy**.
 
 ---
 
 > ![ecoMain: Next Action with Channel Configuration and ecoSolarMonitor Configuration](docs/images/ecomain-solar-options-actions.jpg)
+>
+> Poprzedni wygląd menu Następna akcja.
 
 ### Rodzaje pomiarów
 
@@ -396,6 +404,8 @@ Otwórz tę stronę po dodaniu **ecoSolarMonitor**:
 W **Konfiguruj → Następna akcja → Fazy kanałów** wybierz ecoMain lub wybrany ecoSub dostępny online. Przypisz **L1, L2 lub L3** każdemu z dziesięciu kanałów, potem **Zapisz**. Od wersji 140 używaj opisanej wyżej opcji **Konfiguracja kanałów**.
 
 > ![ecoMain: Adjust ecoMain with Channel Phases selected](docs/images/ecomain-phase-options.png)
+>
+> Poprzedni wygląd ekranu opcji z wybraną pozycją Fazy kanałów.
 
 ---
 

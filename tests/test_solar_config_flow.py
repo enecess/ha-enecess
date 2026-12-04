@@ -135,15 +135,23 @@ class SolarFlowTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_explicit_solar_only_child_removal_is_rejected_before_finish(self):
         flow = self.options(
-            measurement_types=[], solar_measurement_types=["solar_actual_power"]
+            measurement_types=[], solar_measurement_types=["solar_actual_power"],
+            local_update_interval=5,
         )
         result = await flow.async_step_init()
         result = await self.submit(
-            flow, result, ecomain_selected_slaves=[], extra_action="finish"
+            flow, result, ecomain_selected_slaves=[], extra_action="finish",
+            modbus_polling={"local_update_interval": "30"},
         )
         self.assertEqual(result["type"], "form")
         self.assertEqual(result["errors"], {"base": "no_measurements_selected"})
         self.assertEqual(flow._options["ecomain_selected_slaves"], [4])
+        self.assertEqual({"local_update_interval": "30"}, result["data_schema"]({})["modbus_polling"])
+        self.assertEqual(5, flow._entry.options["local_update_interval"])
+        flow._update_entry_data.assert_not_called()
+        result = await self.submit(flow, result, ecomain_selected_slaves=["4"])
+        self.assertEqual("create_entry", result["type"])
+        self.assertEqual(30, result["data"]["local_update_interval"])
 
     async def test_offline_and_downgraded_solar_only_unchanged_save_preserves_preferences(
         self,

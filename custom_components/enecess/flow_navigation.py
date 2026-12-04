@@ -349,9 +349,14 @@ class FlowNavigationMixin:
                 return await self.async_step_ecomain_local_confirm()
             return self.async_abort(reason="user_cancelled")
         target = history[target_index]
-        self._navigation_restore(
-            self._navigation_states[target], preserve_completed=action == "back"
-        )
+        state = self._navigation_states[target]
+        if action == "back" and target in {
+            "ecomain_local_confirm",
+            "ecomain_local_setup",
+        }:
+            # These steps share the same local device and its validated draft.
+            state = {**state, "_ecomain_local_config": self._ecomain_local_config}
+        self._navigation_restore(state, preserve_completed=action == "back")
         self._navigation_history = history[: target_index + 1]
         if action == "cancel":
             self._discard_forward_drafts()
