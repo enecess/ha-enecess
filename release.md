@@ -2,26 +2,27 @@
 
 ## v1.2.0
 
-Release date: 2026-11-12
+Release date: 2026-12-04
 
-v1.2.0 adds ecoSolarMonitor monitoring and expands local ecoMain channel and solar installation settings.
+v1.2.0 adds ecoSolarMonitor support and expands local ecoMain configuration.
 
 ### Highlights
 
-- Added ecoSolarMonitor readings for irradiance, tilt, module temperature, actual/estimated power and cumulative energy, plus today/yesterday energy and performance ratios.
-- Expanded local channel phase and CT settings, including 30 A / 100 A branch CT selection, and added PV capacity, module temperature coefficient and inverter channel settings.
-- Expanded custom formula inputs to include solar power, energy, irradiance, module temperature, tilt and performance ratio.
+- Added ecoSolarMonitor readings for irradiance, tilt, module temperature, and actual and estimated solar production, with energy and performance ratios for today and yesterday.
+- Added branch CT selection to local channel settings, along with solar settings for PV capacity, module temperature coefficient, and inverter channels.
+- Added solar readings as inputs for custom formulas.
 - Choose the local ecoMain refresh interval during setup or later in **Configure**, even when only the main meter is online. The default is 5 seconds.
 
 ### Changes
 
-- Improved sensor display precision, cloud sign-in, integration reload/stop handling and Home Assistant compatibility.
-- Refreshed setup guides, screenshots and translations across all six supported languages.
+- Improved local ecoMain refresh efficiency and adjusted sensor display precision.
+- Improved cloud sign-in and compatibility with newer Home Assistant versions, and fixed issues when reloading or stopping the integration.
+- Updated setup guides, screenshots, and translations in all six supported languages.
 
 ### Upgrade Notes
 
-- Upgrade through HACS, or Marketplace on Home Assistant 2026.11 or later, then restart Home Assistant.
-- The new solar monitoring and installation features require local ecoMain firmware **140 or later**. After updating firmware, reload the integration to refresh available measurements and settings.
+- Upgrade through HACS or, on Home Assistant 2026.11 or later, through Marketplace. Restart Home Assistant after upgrading.
+- ecoSolarMonitor and the new installation settings require local ecoMain firmware **140 or later**. Reload the integration after updating the firmware.
 
 ---
 
