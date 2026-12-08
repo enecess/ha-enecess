@@ -29,18 +29,19 @@ class OptionsPreservationTests(unittest.IsolatedAsyncioTestCase):
         self.records = {
             "sensor.my_voltage": SimpleNamespace(
                 entity_id="sensor.my_voltage", domain="sensor",
+                platform="enecess", config_entry_id=self.entry.entry_id,
                 unique_id="ecomain:FICTIONAL-PRESERVATION-001:key_main_l1_voltage_rt:mode_local",
             )
         }
         registry = SimpleNamespace(
-            async_get_entity_id=lambda domain, platform, unique_id: next(
-                (item.entity_id for item in self.records.values()
-                 if item.unique_id == unique_id), None),
             async_remove=lambda entity_id: self.records.pop(entity_id),
         )
         self.enterContext(patch.object(self.module.er, "async_get", return_value=registry, create=True))
         self.enterContext(patch.object(self.module.er, "async_entries_for_config_entry",
-                                     side_effect=lambda registry, entry_id: list(self.records.values()), create=True))
+                                     side_effect=lambda registry, entry_id: [
+                                         item for item in self.records.values()
+                                         if item.config_entry_id == entry_id
+                                     ], create=True))
         self.enterContext(patch.object(self.module.dr, "async_get", return_value=object(), create=True))
         self.enterContext(patch.object(self.module.dr, "async_entries_for_config_entry", return_value=[], create=True))
 

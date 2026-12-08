@@ -1,5 +1,7 @@
 """Maintain generated titles and remove stale integration registry entries."""
 
+from __future__ import annotations
+
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
@@ -29,6 +31,14 @@ def normalize_entry_title(data: dict[str, Any], title: str) -> str:
     else:
         return title
     return replacement if title == legacy else title
+
+
+def device_is_exclusively_owned(device: dr.DeviceEntry, entry_id: str) -> bool:
+    """Check ownership on both single-owner and shared device registries."""
+    owner = getattr(device, "config_entry_id", None)
+    if owner is not None:
+        return owner == entry_id
+    return getattr(device, "config_entries", None) == {entry_id}
 
 
 def async_remove_unconfigured_registry_entries(
@@ -82,35 +92,20 @@ def async_remove_unconfigured_registry_entries(
         if unique_id.startswith(prefix) and unique_id not in expected_unique_ids:
             entity_registry.async_remove(entity_entry.entity_id)
 
+    identifiers_match = all if device_type == CONST_DEVICE_ECOPLUG else any
     device_registry = dr.async_get(hass)
     for device_entry in dr.async_entries_for_config_entry(
         device_registry,
         entry.entry_id,
     ):
-        if not any(
-            identifier[0] == DOMAIN and str(identifier[1]).startswith(prefix)
-            for identifier in device_entry.identifiers
-        ):
-            continue
         identifiers = device_entry.identifiers
-        if device_type != CONST_DEVICE_ECOPLUG:
-            if identifiers.isdisjoint(expected_identifiers):
-                device_registry.async_remove_device(device_entry.id)
-            continue
-
-        owner = getattr(device_entry, "config_entry_id", None)
-        is_exclusively_owned = (
-            owner == entry.entry_id
-            if owner is not None
-            else getattr(device_entry, "config_entries", None) == {entry.entry_id}
-        )
-        has_only_matching_identifiers = bool(identifiers) and all(
-            identifier[0] == DOMAIN and str(identifier[1]).startswith(prefix)
-            for identifier in identifiers
-        )
         if (
-            is_exclusively_owned
-            and has_only_matching_identifiers
+            identifiers
             and identifiers.isdisjoint(expected_identifiers)
+            and identifiers_match(
+                identifier[0] == DOMAIN and str(identifier[1]).startswith(prefix)
+                for identifier in identifiers
+            )
+            and device_is_exclusively_owned(device_entry, entry.entry_id)
         ):
             device_registry.async_remove_device(device_entry.id)

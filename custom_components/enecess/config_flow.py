@@ -100,7 +100,10 @@ from .extra import (
 from .flow_navigation import FlowNavigationMixin, navigable_step
 from .formula_flow import FormulaFlowMixin
 from .local_validation import async_validate_local_device
-from .registry import async_remove_unconfigured_registry_entries
+from .registry import (
+    async_remove_unconfigured_registry_entries,
+    device_is_exclusively_owned,
+)
 from .settings_flow import SettingsFlowMixin
 
 try:
@@ -2112,11 +2115,17 @@ class EnecessOptionsFlow(
         )
         new_unique_ids = build_entry_sensor_unique_ids(verified_data, self._options)
         stale_unique_ids = old_unique_ids - new_unique_ids
-        registry = er.async_get(self.hass)
-        for unique_id in stale_unique_ids:
-            entity_id = registry.async_get_entity_id(Platform.SENSOR, DOMAIN, unique_id)
-            if entity_id is not None:
-                registry.async_remove(entity_id)
+        if stale_unique_ids:
+            registry = er.async_get(self.hass)
+            for entity in er.async_entries_for_config_entry(
+                registry, self._entry.entry_id
+            ):
+                if (
+                    entity.domain == Platform.SENSOR
+                    and entity.platform == DOMAIN
+                    and entity.unique_id in stale_unique_ids
+                ):
+                    registry.async_remove(entity.entity_id)
 
         old_identifiers = build_entry_device_identifiers(
             self._entry.data, self._entry.options
@@ -2132,9 +2141,12 @@ class EnecessOptionsFlow(
         for device_entry in dr.async_entries_for_config_entry(
             device_registry, self._entry.entry_id
         ):
-            if device_entry.identifiers.isdisjoint(stale_identifiers):
-                continue
-            device_registry.async_remove_device(device_entry.id)
+            if (
+                not device_entry.identifiers.isdisjoint(stale_identifiers)
+                and device_entry.identifiers.isdisjoint(new_identifiers)
+                and device_is_exclusively_owned(device_entry, self._entry.entry_id)
+            ):
+                device_registry.async_remove_device(device_entry.id)
 
     @property
     def _ecomain_available_slaves(self) -> list[str]:

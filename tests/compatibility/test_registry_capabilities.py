@@ -184,6 +184,136 @@ class DeviceRegistryTests(RealHARuntimeFixture):
         else:
             self.assertEqual(formerly_shared.id, other_device.id)
 
+    async def test_ecomain_cleanup_keeps_other_owners_and_retained_identifiers(self):
+        self.register_integration()
+        devices = device_registry.async_get(self.hass)
+        entities = entity_registry.async_get(self.hass)
+        manager = self.hass.config_entries
+        scoped_devices = hasattr(devices, "async_get_device_by_identifier")
+        cases = (("local", "setup"), ("local", "options"), ("cloud", "options"))
+        for mode, operation in cases:
+            with self.subTest(mode=mode, operation=operation):
+                entry = self.make_entry(mode)
+                other_entry = self.make_entry(mode)
+                serial = f"{SERIAL}-{mode}-{operation}"
+                manager.async_update_entry(
+                    entry,
+                    data={**entry.data, "ecomain_serial": serial},
+                    options={
+                        "measurement_types": ["power"],
+                        "ecomain_selected_slaves": [1, 2, 3],
+                    },
+                )
+                manager.async_update_entry(
+                    other_entry,
+                    data={**other_entry.data, "ecomain_serial": serial},
+                    options={
+                        "measurement_types": ["power"],
+                        "ecomain_selected_slaves": [1],
+                    },
+                )
+                prefix = f"ecomain:{serial}"
+                shared = devices.async_get_or_create(
+                    config_entry_id=entry.entry_id,
+                    identifiers={("enecess", f"{prefix}:sub_1:mode_{mode}")},
+                )
+                other_device = devices.async_get_or_create(
+                    config_entry_id=other_entry.entry_id,
+                    identifiers={("enecess", f"{prefix}:sub_1:mode_{mode}")},
+                )
+                if scoped_devices:
+                    self.assertNotEqual(shared.id, other_device.id)
+                else:
+                    self.assertEqual(shared.id, other_device.id)
+                devices.async_update_device(
+                    other_device.id, name_by_user="Other user's device"
+                )
+                stale = devices.async_get_or_create(
+                    config_entry_id=entry.entry_id,
+                    identifiers={("enecess", f"{prefix}:sub_2:mode_{mode}")},
+                )
+                retained = devices.async_get_or_create(
+                    config_entry_id=entry.entry_id,
+                    identifiers={
+                        ("enecess", f"{prefix}:mode_{mode}"),
+                        ("enecess", f"{prefix}:sub_3:mode_{mode}"),
+                    },
+                )
+                devices.async_update_device(retained.id, name_by_user="Custom ecoMain")
+                power = "power_avg_1m" if mode == "cloud" else "power_rt"
+                other_sensor = entities.async_get_or_create(
+                    "sensor",
+                    "enecess",
+                    f"{prefix}:sub_1:key_sub1_ch1_{power}:mode_{mode}",
+                    config_entry=other_entry,
+                    device_id=other_device.id,
+                )
+                entities.async_update_entity(
+                    other_sensor.entity_id, name="Other user's sensor"
+                )
+                own_stale = entities.async_get_or_create(
+                    "sensor",
+                    "enecess",
+                    f"{prefix}:sub_3:key_sub3_ch1_{power}:mode_{mode}",
+                    config_entry=entry,
+                    device_id=retained.id,
+                )
+                previously_unconfigured = entities.async_get_or_create(
+                    "sensor",
+                    "enecess",
+                    f"{prefix}:key_extra_retired:mode_{mode}",
+                    config_entry=entry,
+                    device_id=retained.id,
+                )
+
+                if operation == "setup":
+                    manager.async_update_entry(
+                        entry, options={**entry.options, "ecomain_selected_slaves": []}
+                    )
+                    async_remove_unconfigured_registry_entries(self.hass, entry)
+                else:
+                    flow = ConfigFlow.async_get_options_flow(entry)
+                    flow.hass = self.hass
+                    flow.handler = entry.entry_id
+                    flow.context = {}
+                    step = (
+                        flow.async_step_ecomain_cloud_options
+                        if mode == "cloud"
+                        else flow.async_step_init
+                    )
+                    result = await step(
+                        {"ecomain_selected_slaves": [], "extra_action": "finish"}
+                    )
+                    self.assertEqual(result["type"], "create_entry")
+                    self.assertEqual(result["data"]["ecomain_selected_slaves"], [])
+
+                with self.subTest(preserved="other device"):
+                    device = devices.async_get(other_device.id)
+                    self.assertIsNotNone(device)
+                    self.assertEqual(device.name_by_user, "Other user's device")
+                    if scoped_devices:
+                        self.assertIsNone(devices.async_get(shared.id))
+                with self.subTest(preserved="other sensor"):
+                    entity = entities.async_get(other_sensor.entity_id)
+                    self.assertIsNotNone(entity)
+                    self.assertEqual(entity.id, other_sensor.id)
+                    self.assertEqual(entity.device_id, other_device.id)
+                    self.assertEqual(entity.name, "Other user's sensor")
+                    self.assertEqual(entity.config_entry_id, other_entry.entry_id)
+                with self.subTest(preserved="retained identifier"):
+                    device = devices.async_get(retained.id)
+                    self.assertIsNotNone(device)
+                    self.assertEqual(device.name_by_user, "Custom ecoMain")
+                with self.subTest(cleanup="stale selections"):
+                    self.assertIsNone(devices.async_get(stale.id))
+                    self.assertIsNone(entities.async_get(own_stale.entity_id))
+                    existing = entities.async_get(previously_unconfigured.entity_id)
+                    if operation == "setup":
+                        self.assertIsNone(existing)
+                    else:
+                        self.assertIsNotNone(existing)
+                        self.assertEqual(existing.id, previously_unconfigured.id)
+
 
 class RegistryCapabilitiesTests(RealHARuntimeFixture):
     async def asyncSetUp(self):
