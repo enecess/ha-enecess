@@ -1,6 +1,11 @@
 {
   "domain": "enecess",
   "name": "enecess",
+  "categories": [
+    "energy.meters_monitoring",
+    "energy.solar_batteries",
+    "plugs_switches"
+  ],
   "codeowners": [
     "@facefunny"
   ],
