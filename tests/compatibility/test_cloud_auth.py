@@ -113,6 +113,55 @@ class CloudAuthTests(runtime.RealHARuntimeFixture):
             await coordinator._async_update_data()
         api.generate_token.assert_not_awaited()
 
+    async def test_cancelled_poll_awaits_meter_cleanup(self):
+        _, api, coordinator = self.meter_coordinator()
+        pending = asyncio.Event()
+        cleanup_started = asyncio.Event()
+        finish_cleanup = asyncio.Event()
+        cleanup_finished = asyncio.Event()
+        finish_prompt = asyncio.Event()
+        prompt_started = asyncio.get_running_loop().create_future()
+
+        async def request(token, serial):
+            if serial == runtime.SERIAL:
+                try:
+                    await pending.wait()
+                finally:
+                    cleanup_started.set()
+                    await finish_cleanup.wait()
+                    cleanup_finished.set()
+            elif serial == "FICTIONAL-SUB-1":
+                prompt_started.set_result(asyncio.current_task())
+                try:
+                    await pending.wait()
+                finally:
+                    await finish_prompt.wait()
+            return {}
+
+        api.get_passageway.side_effect = request
+        poll = asyncio.create_task(coordinator._async_update_data())
+        try:
+            async with asyncio.timeout(1):
+                prompt = await prompt_started
+                poll.cancel()
+                await cleanup_started.wait()
+                # Let one cancellation complete while the other request is
+                # still waiting to finish cleanup.
+                finish_prompt.set()
+                await asyncio.gather(prompt, return_exceptions=True)
+                self.assertFalse(poll.done())
+                finish_cleanup.set()
+                with self.assertRaises(asyncio.CancelledError):
+                    await poll
+        finally:
+            pending.set()
+            finish_prompt.set()
+            finish_cleanup.set()
+            await asyncio.gather(poll, return_exceptions=True)
+
+        self.assertTrue(cleanup_finished.is_set())
+        api.generate_token.assert_not_awaited()
+
     async def test_unexpected_cloud_bug_is_not_disguised_as_request_failure(self):
         for cls in (EcoMainCloudCoordinator, EcoPlugCloudCoordinator):
             api = AsyncMock()

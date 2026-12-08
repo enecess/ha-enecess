@@ -318,10 +318,11 @@ class EcoMainCloudCoordinator(DataUpdateCoordinator[dict[str, float]]):
             results = await asyncio.gather(*requests)
         except BaseException as err:
             # Drain the stale attempt before refreshing the account token. A
-            # request already cancelled takes precedence over an auth error.
-            cancelled = any(task.cancelled() for task in requests)
+            # request already cancelling takes precedence over an auth error.
+            cancelled = any(task.cancelled() or task.cancelling() for task in requests)
             for task in requests:
-                task.cancel()
+                if not task.done() and not task.cancelling():
+                    task.cancel()
             await asyncio.gather(*requests, return_exceptions=True)
             if cancelled and not isinstance(err, asyncio.CancelledError):
                 raise asyncio.CancelledError from err
