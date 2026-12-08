@@ -123,11 +123,15 @@ class DiscoveredDevice:
 
 def _modbus_polling_fields(
     interval: int,
-) -> dict[vol.Optional, str | selector.SelectSelector]:
-    """Show a standalone heading above the seconds dropdown."""
+) -> dict[vol.Optional, selector.SelectSelector]:
+    """Place the polling interval under a plain list label."""
     return {
-        # HA renders an empty constant as just its translated field label.
-        vol.Optional("modbus_polling"): "",
+        # A list with no items shows the same caption as the child-device list.
+        vol.Optional("modbus_polling"): selector.SelectSelector(
+            selector.SelectSelectorConfig(
+                options=[], multiple=True, mode=SelectSelectorMode.LIST
+            )
+        ),
         vol.Optional(
             CONST_LOCAL_UPDATE_INTERVAL, default=str(interval)
         ): selector.SelectSelector(

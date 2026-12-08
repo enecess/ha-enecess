@@ -43,7 +43,12 @@ class OptionsJourneyTests(unittest.IsolatedAsyncioTestCase):
                     ["ecomain_selected_slaves", "modbus_polling", "local_update_interval", "extra_action"],
                     list(fields),
                 )
-                self.assertEqual("", fields["modbus_polling"])
+                heading = fields["modbus_polling"].config
+                slave_list = fields["ecomain_selected_slaves"].config
+                self.assertEqual(slave_list["mode"], heading["mode"])
+                self.assertEqual(slave_list["multiple"], heading["multiple"])
+                self.assertEqual([], heading["options"])
+                self.assertNotIn("modbus_polling", result["data_schema"]({}))
                 interval = fields["local_update_interval"]
                 self.assertEqual(["1", "5", "10", "30", "60"], interval.config["options"])
                 self.assertEqual("dropdown", interval.config["mode"])

@@ -261,8 +261,11 @@ class RealHARuntimeTests(RealHARuntimeFixture):
                 ["modbus_polling", "local_update_interval"],
             )
             heading, dropdown = controls[-3:-1]
-            self.assertEqual(heading["type"], "constant")
-            self.assertEqual(heading["value"], "")
+            self.assertIn("selector", heading)
+            caption = heading["selector"]["select"]
+            self.assertEqual(caption["mode"], "list")
+            self.assertTrue(caption["multiple"])
+            self.assertEqual(caption["options"], [])
             self.assertEqual(dropdown["selector"]["select"]["mode"], "dropdown")
             self.assertEqual(dropdown["default"], seconds)
 
