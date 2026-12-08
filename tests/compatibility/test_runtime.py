@@ -40,6 +40,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 SERIAL = "FICTIONAL-COMPAT-MAIN-001"
 PLUG_SERIAL = "FICTIONAL-COMPAT-PLUG-001"
 PLUG = {"hardware_number": PLUG_SERIAL, "name": "Compatibility plug"}
+GET_HARDWARE_LIST = EnecessApi.get_hardware_list
 
 
 class FixtureResolver(ThreadedResolver):
@@ -340,6 +341,97 @@ class RealHARuntimeTests(RealHARuntimeFixture):
         self.assertEqual(
             result["data_schema"]({})[c.CONST_ECOPLUG_SELECTED], [PLUG_SERIAL]
         )
+
+    async def test_real_options_manager_keeps_saved_plugs_until_deselected(self):
+        self.register_integration()
+        entry = self.make_entry("plug")
+        config_entries = self.hass.config_entries
+        manager = config_entries.options
+        devices = device_registry.async_get(self.hass)
+        entities = entity_registry.async_get(self.hass)
+        missing_serial = "FICTIONAL-COMPAT-PLUG-MISSING"
+        new_serial = "FICTIONAL-COMPAT-PLUG-NEW"
+        missing = {"hardware_number": missing_serial, "name": "Saved bedroom plug"}
+        found = {**PLUG, "name": "Discovered kitchen plug"}
+        saved_data = {**entry.data, c.CONST_ECOPLUG_DEVICES: [PLUG, missing]}
+        config_entries.async_update_entry(entry, data=saved_data)
+        device = devices.async_get_or_create(
+            config_entry_id=entry.entry_id,
+            identifiers={(c.DOMAIN, f"ecoplug:{missing_serial}:mode_cloud")},
+        )
+        devices.async_update_device(device.id, name_by_user="Bedside lamp")
+        switch = entities.async_get_or_create(
+            "switch",
+            c.DOMAIN,
+            f"ecoplug:{missing_serial}:switch:mode_cloud",
+            config_entry=entry,
+            device_id=device.id,
+            suggested_object_id="bedroom_plug",
+        )
+        switch = entities.async_update_entity(
+            switch.entity_id,
+            new_entity_id="switch.bedside_lamp",
+            name="Bedside lamp switch",
+        )
+
+        with (
+            patch(
+                "homeassistant.config_entries._async_get_flow_handler",
+                AsyncMock(return_value=ConfigFlow),
+            ),
+            patch.object(EnecessApi, "get_hardware_list", GET_HARDWARE_LIST),
+            patch.object(
+                EnecessApi,
+                "_request_payload",
+                side_effect=[
+                    [],
+                    [found, None, {"hardware_number": new_serial, "name": "New plug"}, PLUG],
+                    [found],
+                ],
+            ),
+        ):
+            retry = await manager.async_init(entry.entry_id)
+            self.assertEqual(retry["errors"], {"base": "no_devices_found"})
+            self.assertEqual(retry["data_schema"]({}), {"flow_action": "retry"})
+            self.assertEqual(entry.data, saved_data)
+            self.assertEqual(entities.async_get(switch.entity_id).id, switch.id)
+
+            form = await manager.async_configure(
+                retry["flow_id"], {"flow_action": "retry"}
+            )
+            self.assertEqual(form["step_id"], "ecoplug_select")
+            self.assertEqual(form["errors"], {})
+            defaults = form["data_schema"]({})
+            result = await manager.async_configure(form["flow_id"], defaults)
+            self.assertEqual(result["type"], "create_entry")
+            self.assertEqual(entities.async_get(switch.entity_id), switch)
+            self.assertEqual(devices.async_get(device.id).name_by_user, "Bedside lamp")
+            self.assertEqual(entry.data[c.CONST_ECOPLUG_DEVICES], [found, missing])
+            self.assertEqual(
+                defaults[c.CONST_ECOPLUG_SELECTED], [PLUG_SERIAL, missing_serial]
+            )
+            select = form["data_schema"].schema[c.CONST_ECOPLUG_SELECTED]
+            self.assertEqual(
+                {option["value"]: option["label"] for option in select.config["options"]},
+                {
+                    PLUG_SERIAL: f"Discovered kitchen plug（{PLUG_SERIAL}）",
+                    new_serial: f"New plug（{new_serial}）",
+                    missing_serial: f"Saved bedroom plug（{missing_serial}）",
+                },
+            )
+            form = await manager.async_init(entry.entry_id)
+            self.assertEqual(
+                form["data_schema"]({})[c.CONST_ECOPLUG_SELECTED],
+                [PLUG_SERIAL, missing_serial],
+            )
+            result = await manager.async_configure(
+                form["flow_id"],
+                {c.CONST_ECOPLUG_SELECTED: [PLUG_SERIAL], "flow_action": "save"},
+            )
+        self.assertEqual(result["type"], "create_entry")
+        self.assertEqual(entry.data[c.CONST_ECOPLUG_DEVICES], [found])
+        self.assertIsNone(devices.async_get(device.id))
+        self.assertIsNone(entities.async_get(switch.entity_id))
 
     async def exercise_entry(self, kind):
         entry = self.make_entry(kind)

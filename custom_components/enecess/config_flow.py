@@ -1738,7 +1738,11 @@ class EnecessOptionsFlow(
             return {"base": "no_devices_found"}
 
         self._cloud_token = token
-        self._ecoplug_devices = devices
+        # Discovery may omit a saved plug. Keep it selectable, preferring live names.
+        self._ecoplug_devices = [
+            *devices,
+            *self._entry.data.get(CONST_ECOPLUG_DEVICES, []),
+        ]
         return None
 
     def _show_ecoplug_select_form(
@@ -1751,10 +1755,7 @@ class EnecessOptionsFlow(
                 data_schema=vol.Schema({}),
                 errors=errors or {},
             )
-        current = {
-            str(device.get("hardware_number"))
-            for device in self._entry.data.get(CONST_ECOPLUG_DEVICES, [])
-        }
+        current = build_plug_options(self._entry.data.get(CONST_ECOPLUG_DEVICES, []))
         default = [serial for serial in options if serial in current]
         return self.async_show_form(
             step_id="ecoplug_select",

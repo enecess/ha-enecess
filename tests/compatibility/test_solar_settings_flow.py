@@ -54,13 +54,9 @@ class SolarSettingsFlowTests(runtime_fixture.RealHARuntimeFixture):
             result["data_schema"](values)
         )
 
-    async def open_channel_with_manager(self, firmware):
-        self.transport.values[3009] = firmware
-        self.hass.config_entries.async_update_entry(
-            self.entry,
-            options={**self.entry.options, "ecomain_selected_slaves": [1, 3, 4]},
-        )
+    async def open_local_options_with_manager(self, firmware):
         manager = self.hass.config_entries.options
+        self.transport.values[3009] = firmware
 
         async def register_values(address, count):
             if address == 3009:
@@ -73,20 +69,105 @@ class SolarSettingsFlowTests(runtime_fixture.RealHARuntimeFixture):
             patch.object(EnecessModbusClient, "read_holding_registers", side_effect=register_values),
         ):
             menu = await manager.async_init(self.entry.entry_id)
+        return manager, menu
+
+    async def open_channel_with_manager(self, firmware, *, device="0"):
+        self.hass.config_entries.async_update_entry(
+            self.entry,
+            options={**self.entry.options, "ecomain_selected_slaves": [1, 3, 4]},
+        )
+        manager, menu = await self.open_local_options_with_manager(firmware)
         offered = menu["data_schema"].schema["extra_action"].config["options"]
         self.assertIn("channel_configuration", offered)
         self.assertNotIn("channel_phases", offered)
         self.assertEqual("solar_configuration" in offered, firmware >= 140)
         flow_id = menu["flow_id"]
-        self.addCleanup(manager.async_abort, flow_id)
         picker = await manager.async_configure(flow_id, {"extra_action": "channel_configuration"})
         self.assertEqual(picker["step_id"], "channel_device")
         choices = picker["data_schema"].schema["channel_device"].config["options"]
         self.assertEqual(choices, ["0", "1"])
-        editor = await manager.async_configure(flow_id, {"channel_device": "0"})
+        editor = await manager.async_configure(flow_id, {"channel_device": device})
+        self.assertEqual(editor["type"], FlowResultType.FORM, editor.get("reason"))
+        self.addCleanup(manager.async_abort, flow_id)
         self.assertEqual(editor["step_id"], "channel_configuration")
         self.assertEqual(editor["errors"], {})
         return manager, editor
+
+    async def test_real_manager_legacy_local_entry_can_save_phase(self):
+        data = dict(self.entry.data)
+        del data["mode"]
+        self.hass.config_entries.async_update_entry(
+            self.entry, data=data
+        )
+        self.transport.values[2010] = 2
+        manager, editor = await self.open_channel_with_manager(139, device="1")
+        self.assertEqual(editor["description_placeholders"]["device"], "ecoSub 1")
+        first_channel = self.serialize(editor)[0]
+        self.assertEqual(first_channel["default"], {"phase": "L3"})
+        self.assertEqual([item["name"] for item in first_channel["schema"]], ["phase"])
+
+        result = await manager.async_configure(
+            editor["flow_id"], {"channel_1": {"phase": "L2"}, "flow_action": "save"}
+        )
+        self.assertEqual(result["step_id"], "init")
+        self.assertEqual(self.transport.values[2010], 1)
+        self.assertFalse(
+            any(2043 <= command[1] <= 2082 for command in self.transport.commands)
+        )
+
+    async def test_real_manager_legacy_local_entry_can_save_solar_settings(self):
+        data = dict(self.entry.data)
+        del data["mode"]
+        self.hass.config_entries.async_update_entry(
+            self.entry, data=data
+        )
+        self.transport.values[5000] = 1250
+        manager, menu = await self.open_local_options_with_manager(140)
+        self.assertIn(
+            "solar_configuration",
+            menu["data_schema"].schema["extra_action"].config["options"],
+        )
+        flow_id = menu["flow_id"]
+        editor = await manager.async_configure(flow_id, {"extra_action": "solar_configuration"})
+        self.assertEqual(editor["type"], FlowResultType.FORM, editor.get("reason"))
+        self.addCleanup(manager.async_abort, flow_id)
+        self.assertEqual(editor["step_id"], "solar_configuration")
+        self.assertEqual(editor["errors"], {})
+        self.assertEqual(editor["data_schema"]({})["capacity"], 1250)
+
+        result = await manager.async_configure(
+            flow_id, {"capacity": 2500, "flow_action": "save"}
+        )
+        self.assertEqual(result["step_id"], "init")
+        self.assertEqual(self.transport.values[5000], 2500)
+
+    async def test_cloud_entry_cannot_open_either_commissioning_editor(self):
+        self.hass.config_entries.async_update_entry(
+            self.entry, data={**self.entry.data, "mode": "cloud"}
+        )
+        manager = self.hass.config_entries.options
+        with (
+            patch(
+                "homeassistant.config_entries._async_get_flow_handler",
+                AsyncMock(return_value=ConfigFlow),
+            ),
+            patch.object(EnecessModbusClient, "read_holding_registers") as read_registers,
+        ):
+            menu = await manager.async_init(self.entry.entry_id)
+            self.addCleanup(manager.async_abort, menu["flow_id"])
+            actions = menu["data_schema"].schema["extra_action"].config["options"]
+            for action in ("channel_configuration", "solar_configuration"):
+                with self.subTest(action=action):
+                    self.assertNotIn(action, actions)
+                    with self.assertRaises(InvalidData):
+                        await manager.async_configure(
+                            menu["flow_id"], {"extra_action": action}
+                        )
+                    result = await getattr(self.flow, f"async_step_{action}")()
+                    self.assertEqual(result["type"], FlowResultType.ABORT)
+                    self.assertEqual(result["reason"], "settings_unavailable")
+            read_registers.assert_not_called()
+        self.assertEqual(self.transport.commands, [])
 
     async def test_real_manager_accepts_incomplete_channel_navigation(self):
         self.transport.values.update({2000: 3, 2002: 3, 2043: 0, 2044: 0})

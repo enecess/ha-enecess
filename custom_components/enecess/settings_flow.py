@@ -13,9 +13,7 @@ from .const import (
     CONF_ECOMAIN_SOLAR_CAPACITY_MAX,
     CONF_ECOMAIN_SOLAR_FIRMWARE_VERSION,
     CONST_ADD_MODE,
-    CONST_ADD_MODE_LOCAL,
-    CONST_ADD_MODE_LOCAL_AUTO,
-    CONST_ADD_MODE_LOCAL_MANUAL,
+    CONST_ADD_MODE_CLOUD,
 )
 from .ecomain.settings import (
     ChannelSettings,
@@ -88,11 +86,7 @@ class SettingsFlowMixin:
     @navigable_step
     async def async_step_channel_configuration(self, user_input=None):
         """Render native channel sections and verify immediate hardware changes."""
-        if self._entry.data.get(CONST_ADD_MODE) not in (
-            CONST_ADD_MODE_LOCAL,
-            CONST_ADD_MODE_LOCAL_AUTO,
-            CONST_ADD_MODE_LOCAL_MANUAL,
-        ):
+        if self._entry.data.get(CONST_ADD_MODE) == CONST_ADD_MODE_CLOUD:
             return self.async_abort(reason="settings_unavailable")
         if self._channel_device not in [
             0,
@@ -214,11 +208,9 @@ class SettingsFlowMixin:
     @navigable_step
     async def async_step_solar_configuration(self, user_input=None):
         """Configure the current ecoMain and all detected online inverter groups."""
-        if self._entry.data.get(CONST_ADD_MODE) not in (
-            CONST_ADD_MODE_LOCAL,
-            CONST_ADD_MODE_LOCAL_AUTO,
-            CONST_ADD_MODE_LOCAL_MANUAL,
-        ) or 4 not in get_entry_slaves(self._entry.data, self._options):
+        if self._entry.data.get(CONST_ADD_MODE) == CONST_ADD_MODE_CLOUD or 4 not in (
+            get_entry_slaves(self._entry.data, self._options)
+        ):
             return self.async_abort(reason="settings_unavailable")
         errors = {}
         if user_input is not None and self._solar_values:
