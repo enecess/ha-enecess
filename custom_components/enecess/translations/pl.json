@@ -507,6 +507,11 @@
       "settings_unavailable": "Te ustawienia wymagają dostępnego klienta ecoMain w trybie lokalnym."
     }
   },
+  "exceptions": {
+    "unsupported_ecomain_firmware": {
+      "message": "Oprogramowanie układowe ecoMain w wersji {version} nie jest obsługiwane. Zaktualizuj do wersji {minimum} lub nowszej."
+    }
+  },
   "selector": {
     "mode": {
       "options": {
@@ -538,7 +543,6 @@
         "add_aggregate": "Dodaj encję sumy/średniej",
         "remove": "Usuń dodatkową encję",
         "measurement_types": "Rodzaje pomiarów",
-        "channel_phases": "Fazy kanałów",
         "add_formula": "Dodaj encję formuły",
         "edit_formula": "Edytuj encję formuły",
         "channel_configuration": "Konfiguracja kanałów",

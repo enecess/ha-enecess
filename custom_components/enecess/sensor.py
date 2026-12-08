@@ -8,6 +8,8 @@ from .ecomain.sensor import async_setup_entry as async_setup_ecomain
 from .ecoplug.sensor import async_setup_entry as async_setup_ecoplug
 from .runtime import EnecessConfigEntry
 
+PARALLEL_UPDATES = 0  # The coordinators handle all sensor reads.
+
 
 async def async_setup_entry(
     hass: HomeAssistant,

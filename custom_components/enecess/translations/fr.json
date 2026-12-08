@@ -507,6 +507,11 @@
       "settings_unavailable": "Ces réglages nécessitent un client ecoMain disponible en mode local."
     }
   },
+  "exceptions": {
+    "unsupported_ecomain_firmware": {
+      "message": "Le micrologiciel {version} d’ecoMain n’est pas pris en charge. Passez à la version {minimum} ou ultérieure."
+    }
+  },
   "selector": {
     "mode": {
       "options": {
@@ -538,7 +543,6 @@
         "add_aggregate": "Ajouter une somme/moyenne",
         "remove": "Supprimer une entité supplémentaire",
         "measurement_types": "Types de mesures",
-        "channel_phases": "Phases des canaux",
         "add_formula": "Ajouter une entité de formule",
         "edit_formula": "Modifier une entité de formule",
         "channel_configuration": "Configuration des canaux",

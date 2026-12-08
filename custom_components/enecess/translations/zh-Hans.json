@@ -507,6 +507,11 @@
       "settings_unavailable": "此设置需要本地模式下可用的 ecoMain 客户端。"
     }
   },
+  "exceptions": {
+    "unsupported_ecomain_firmware": {
+      "message": "不支持 ecoMain 固件 {version}。请更新至版本 {minimum} 或更高版本。"
+    }
+  },
   "selector": {
     "mode": {
       "options": {
@@ -538,7 +543,6 @@
         "add_aggregate": "添加总和/平均实体",
         "remove": "移除额外实体",
         "measurement_types": "测量类型",
-        "channel_phases": "通道相位",
         "add_formula": "添加公式实体",
         "edit_formula": "编辑公式实体",
         "channel_configuration": "通道配置",

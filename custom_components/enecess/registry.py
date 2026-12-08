@@ -98,8 +98,12 @@ def async_remove_unconfigured_registry_entries(
                 device_registry.async_remove_device(device_entry.id)
             continue
 
-        config_entries = getattr(device_entry, "config_entries", None)
-        is_exclusively_owned = config_entries == {entry.entry_id}
+        owner = getattr(device_entry, "config_entry_id", None)
+        is_exclusively_owned = (
+            owner == entry.entry_id
+            if owner is not None
+            else getattr(device_entry, "config_entries", None) == {entry.entry_id}
+        )
         has_only_matching_identifiers = bool(identifiers) and all(
             identifier[0] == DOMAIN and str(identifier[1]).startswith(prefix)
             for identifier in identifiers

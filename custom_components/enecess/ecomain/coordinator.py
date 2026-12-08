@@ -7,7 +7,7 @@ import math
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import ConfigEntryAuthFailed
+from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryError
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from pymodbus import ModbusException
 
@@ -38,6 +38,7 @@ from ..const import (
     CONST_ECOMAIN_PORT,
     CONST_ECOMAIN_SERIAL,
     CONST_LOCAL_UPDATE_INTERVAL,
+    DOMAIN,
 )
 from ..extra import build_entry_specs
 from .energy import CloudEnergyStore
@@ -185,9 +186,21 @@ class EcoMainModbusCoordinator(DataUpdateCoordinator[dict[str, float]]):
             )
             version = firmware.registers[0]
             if version < CONF_ECOMAIN_MIN_FIRMWARE_VERSION:
-                raise UpdateFailed(
-                    f"ecoMain firmware {version} is unsupported; version {CONF_ECOMAIN_MIN_FIRMWARE_VERSION}+ is required"
+                message = (
+                    f"ecoMain firmware {version} is unsupported; "
+                    f"version {CONF_ECOMAIN_MIN_FIRMWARE_VERSION}+ is required"
                 )
+                if self.firmware_version is None:
+                    raise ConfigEntryError(
+                        message,
+                        translation_domain=DOMAIN,
+                        translation_key="unsupported_ecomain_firmware",
+                        translation_placeholders={
+                            "version": str(version),
+                            "minimum": str(CONF_ECOMAIN_MIN_FIRMWARE_VERSION),
+                        },
+                    )
+                raise UpdateFailed(message)
             available = available_local_measurements(version)
             self.specs = [
                 spec

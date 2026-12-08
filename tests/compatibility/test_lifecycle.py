@@ -7,8 +7,9 @@ import logging
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
-from homeassistant.config_entries import ConfigEntries, current_entry
+from homeassistant.config_entries import ConfigEntries, ConfigEntryState, current_entry
 from homeassistant.exceptions import ConfigEntryNotReady
+from homeassistant.helpers import translation
 from homeassistant.helpers.entity_platform import EntityPlatform
 from pymodbus import ModbusException
 
@@ -67,6 +68,107 @@ class LifecycleTests(RealHARuntimeFixture):
             )
         )
         return stack
+
+    async def test_entry_manager_reports_unsupported_firmware_and_allows_manual_reload(
+        self,
+    ):
+        self.register_integration()
+        entry = self.make_entry("local", state=ConfigEntryState.NOT_LOADED)
+        self.hass.config.components.add(entry.domain)
+        manager = self.hass.config_entries
+        old_firmware = Transport([135])
+        with (
+            self.transport_context(old_firmware),
+            self.assertLogs(level="ERROR"),
+        ):
+            self.assertFalse(await manager.async_setup(entry.entry_id))
+            self.assertIs(entry.state, ConfigEntryState.SETUP_ERROR)
+            self.assertIsNone(entry._async_cancel_retry_setup)
+            self.assertIn("ecoMain firmware 135 is unsupported", entry.reason)
+            self.assertEqual(
+                entry.error_reason_translation_key, "unsupported_ecomain_firmware"
+            )
+            self.assertEqual(
+                entry.error_reason_translation_placeholders,
+                {"version": "135", "minimum": "136"},
+            )
+            self.assertEqual(
+                getattr(entry, "error_reason_translation_domain", entry.domain),
+                "enecess",
+            )
+            self.assertEqual(old_firmware.close_count, 1)
+            self.assertFalse(old_firmware.connected)
+            self.assertIsNone(getattr(entry, "runtime_data", None))
+            self.assertEqual(entry.data["ecomain_firmware_version"], 139)
+
+        strings = await translation.async_get_translations(
+            self.hass, "zh-Hans", "exceptions", integrations={entry.domain}
+        )
+        message = strings[
+            f"component.{entry.domain}.exceptions.{entry.error_reason_translation_key}.message"
+        ]
+        self.assertEqual(
+            message.format(**entry.error_reason_translation_placeholders),
+            "不支持 ecoMain 固件 135。请更新至版本 136 或更高版本。",
+        )
+
+        supported_firmware = Transport([136])
+        with (
+            self.transport_context(supported_firmware),
+            patch.object(manager, "async_forward_entry_setups", AsyncMock()),
+            patch.object(manager, "async_unload_platforms", AsyncMock(return_value=True)),
+        ):
+            self.assertTrue(await manager.async_reload(entry.entry_id))
+            self.assertIs(entry.state, ConfigEntryState.LOADED)
+            self.assertIsNone(entry.error_reason_translation_key)
+            self.assertEqual(entry.data["ecomain_firmware_version"], 136)
+            self.assertTrue(supported_firmware.connected)
+            self.assertTrue(await manager.async_unload(entry.entry_id))
+            self.assertEqual(supported_firmware.close_count, 1)
+
+    async def test_entry_manager_retries_communication_failure_and_closes_connection(self):
+        self.register_integration()
+        entry = self.make_entry("local", state=ConfigEntryState.NOT_LOADED)
+        self.hass.config.components.add(entry.domain)
+        offline = Transport(ConnectionError("fictional network outage"))
+        with self.transport_context(offline):
+            self.assertFalse(await self.hass.config_entries.async_setup(entry.entry_id))
+            self.assertIs(entry.state, ConfigEntryState.SETUP_RETRY)
+            self.assertIsNotNone(entry._async_cancel_retry_setup)
+            self.assertEqual(offline.close_count, 1)
+            self.assertFalse(offline.connected)
+            self.assertIsNone(getattr(entry, "runtime_data", None))
+        entry.async_cancel_retry_setup()
+
+    async def test_unsupported_runtime_target_keeps_previous_validation_and_can_recover(self):
+        from homeassistant.helpers.update_coordinator import UpdateFailed
+
+        from custom_components.enecess.ecomain.coordinator import EcoMainModbusCoordinator
+
+        entry = self.make_entry("local")
+        reader = AsyncMock(
+            side_effect=[
+                SimpleNamespace(registers=[139]),
+                SimpleNamespace(registers=[135]),
+                SimpleNamespace(registers=[136]),
+            ]
+        )
+        client = SimpleNamespace(
+            async_set_target=AsyncMock(), read_holding_registers=reader
+        )
+        coordinator = EcoMainModbusCoordinator(self.hass, entry, client, [])
+        self.assertEqual(await coordinator._async_update_data(), {})
+        self.hass.config_entries.async_update_entry(
+            entry, data={**entry.data, "ecomain_host": "192.0.2.2"}
+        )
+        with self.assertRaisesRegex(UpdateFailed, "firmware 135"):
+            await coordinator._async_update_data()
+        self.assertEqual(coordinator.firmware_version, 139)
+        self.assertEqual(await coordinator._async_update_data(), {})
+        self.assertEqual(coordinator.firmware_version, 136)
+        self.assertEqual(await coordinator._async_update_data(), {})
+        self.assertEqual(reader.await_count, 3)
+        client.async_set_target.assert_awaited_with("192.0.2.2", 502)
 
     async def test_first_refresh_failure_closes_each_retry(self):
         entry = self.make_entry("local")

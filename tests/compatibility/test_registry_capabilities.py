@@ -1,10 +1,188 @@
 """Keep real HA registry settings when selected measurements become unsupported."""
 
-from homeassistant.helpers import entity_registry
+from datetime import timedelta
+import logging
+from types import SimpleNamespace
 
+from homeassistant.helpers import device_registry, entity_registry
+from homeassistant.helpers.entity_platform import EntityPlatform
+
+from custom_components.enecess import sensor as sensor_platform
 from custom_components.enecess.config_flow import ConfigFlow
+from custom_components.enecess.ecomain.coordinator import (
+    EcoMainCloudCoordinator,
+    EcoMainModbusCoordinator,
+)
+from custom_components.enecess.extra import build_entry_specs
 from custom_components.enecess.registry import async_remove_unconfigured_registry_entries
-from test_runtime import RealHARuntimeFixture, SERIAL
+from test_runtime import PLUG_SERIAL, RealHARuntimeFixture, SERIAL
+
+
+class DeviceRegistryTests(RealHARuntimeFixture):
+    async def test_eco_subs_and_extras_link_to_the_existing_or_new_master(self):
+        self.register_integration()
+        registry = device_registry.async_get(self.hass)
+        entities = entity_registry.async_get(self.hass)
+        scoped_registry = hasattr(registry, "async_get_device_by_identifier")
+        for mode, only_children in (("local", False), ("cloud", False), ("local", True)):
+            with self.subTest(mode=mode, only_children=only_children):
+                entry = self.make_entry(mode)
+                serial = f"{SERIAL}-{mode}-{only_children}"
+                child_source = (
+                    "sub1_ch1_power_avg_1m" if mode == "cloud" else "sub1_ch1_power_rt"
+                )
+                self.hass.config_entries.async_update_entry(
+                    entry,
+                    data={
+                        **entry.data,
+                        "ecomain_serial": serial,
+                        "ecomain_selected_slaves": [1],
+                    },
+                    options={
+                        "measurement_types": ["power"],
+                        "extra_entities": [
+                            {
+                                "key": "extra_fictional_power",
+                                "name": "Fictional child power",
+                                "operation": "absolute",
+                                "sources": [child_source],
+                            }
+                        ],
+                    },
+                )
+                specs = build_entry_specs(entry.data, entry.options)
+                if only_children:
+                    specs = [spec for spec in specs if spec.device_index == 1]
+                if mode == "cloud":
+                    coordinator = EcoMainCloudCoordinator(self.hass, entry, api=None)
+                else:
+                    coordinator = EcoMainModbusCoordinator(self.hass, entry, None, specs)
+                self.addAsyncCleanup(coordinator.async_shutdown)
+                entry.runtime_data = SimpleNamespace(coordinator=coordinator)
+
+                parent_identifier = ("enecess", f"ecomain:{serial}:mode_{mode}")
+                child_identifier = ("enecess", f"ecomain:{serial}:sub_1:mode_{mode}")
+                if scoped_registry:
+                    other = self.make_entry("local")
+                    registry.async_get_or_create(
+                        config_entry_id=other.entry_id, identifiers={parent_identifier}
+                    )
+                platform = EntityPlatform(
+                    hass=self.hass,
+                    logger=logging.getLogger(__name__),
+                    domain="sensor",
+                    platform_name="enecess",
+                    platform=sensor_platform,
+                    scan_interval=timedelta(seconds=30),
+                    entity_namespace=None,
+                )
+                platform.config_entry = entry
+                self.addAsyncCleanup(platform.async_reset)
+
+                for reload in (False, True):
+                    added = []
+                    await sensor_platform.async_setup_entry(
+                        self.hass, entry, added.extend
+                    )
+                    children = [
+                        entity
+                        for entity in added
+                        if child_identifier in entity.device_info["identifiers"]
+                    ]
+                    self.assertTrue(children)
+                    link_field = "via_device_id" if scoped_registry else "via_device"
+                    self.assertTrue(
+                        all(link_field in entity.device_info for entity in children)
+                    )
+                    with self.assertNoLogs("homeassistant.helpers.frame", level="WARNING"):
+                        await platform.async_add_entities(added)
+                    owned = device_registry.async_entries_for_config_entry(
+                        registry, entry.entry_id
+                    )
+                    self.assertEqual(len(owned), 2)
+                    parent = next(
+                        device for device in owned if parent_identifier in device.identifiers
+                    )
+                    child = next(
+                        device for device in owned if child_identifier in device.identifiers
+                    )
+                    self.assertEqual(child.via_device_id, parent.id)
+                    self.assertEqual(parent.name, f"ecoMain {serial} ({mode.title()})")
+                    extra_id = (
+                        f"ecomain:{serial}:sub_1:key_extra_fictional_power:mode_{mode}"
+                    )
+                    extra = next(entity for entity in added if entity.unique_id == extra_id)
+                    stored = entities.async_get(extra.entity_id)
+                    self.assertEqual(stored.device_id, child.id)
+                    if reload:
+                        self.assertEqual((parent.id, child.id, stored.id), before)
+                        self.assertEqual(child.name_by_user, "Fictional custom ecoSub")
+                        self.assertEqual(stored.name, "Fictional custom extra sensor")
+                    else:
+                        before = (parent.id, child.id, stored.id)
+                        registry.async_update_device(
+                            child.id, name_by_user="Fictional custom ecoSub"
+                        )
+                        entities.async_update_entity(
+                            stored.entity_id, name="Fictional custom extra sensor"
+                        )
+                    await platform.async_reset()
+
+    async def test_stale_eco_plug_cleanup_preserves_other_owners(self):
+        self.register_integration()
+        registry = device_registry.async_get(self.hass)
+        entity_reg = entity_registry.async_get(self.hass)
+        entry = self.make_entry("plug")
+        other_entry = self.make_entry("plug")
+        selected = registry.async_get_or_create(
+            config_entry_id=entry.entry_id,
+            identifiers={("enecess", f"ecoplug:{PLUG_SERIAL}:mode_cloud")},
+        )
+        stale = registry.async_get_or_create(
+            config_entry_id=entry.entry_id,
+            identifiers={("enecess", "ecoplug:FICTIONAL-REMOVED:mode_cloud")},
+        )
+        shared_identifiers = {("enecess", "ecoplug:FICTIONAL-SHARED:mode_cloud")}
+        formerly_shared = registry.async_get_or_create(
+            config_entry_id=entry.entry_id, identifiers=shared_identifiers
+        )
+        other_device = registry.async_get_or_create(
+            config_entry_id=other_entry.entry_id, identifiers=shared_identifiers
+        )
+        saved_switch = entity_reg.async_get_or_create(
+            "switch",
+            "enecess",
+            f"ecoplug:{PLUG_SERIAL}:switch:mode_cloud",
+            config_entry=entry,
+            device_id=selected.id,
+            suggested_object_id="my_eco_plug",
+        )
+        entity_reg.async_update_entity(
+            saved_switch.entity_id, name="Fictional custom plug"
+        )
+        stale_switch = entity_reg.async_get_or_create(
+            "switch",
+            "enecess",
+            "ecoplug:FICTIONAL-REMOVED:switch:mode_cloud",
+            config_entry=entry,
+            device_id=stale.id,
+            suggested_object_id="old_eco_plug",
+        )
+
+        with self.assertNoLogs("homeassistant.helpers.frame", level="WARNING"):
+            async_remove_unconfigured_registry_entries(self.hass, entry)
+        self.assertIsNone(registry.async_get(stale.id))
+        self.assertIsNone(entity_reg.async_get(stale_switch.entity_id))
+        self.assertIsNotNone(registry.async_get(selected.id))
+        self.assertEqual(
+            entity_reg.async_get(saved_switch.entity_id).name, "Fictional custom plug"
+        )
+        self.assertIsNotNone(registry.async_get(other_device.id))
+        if hasattr(registry, "async_get_device_by_identifier"):
+            self.assertNotEqual(formerly_shared.id, other_device.id)
+            self.assertIsNone(registry.async_get(formerly_shared.id))
+        else:
+            self.assertEqual(formerly_shared.id, other_device.id)
 
 
 class RegistryCapabilitiesTests(RealHARuntimeFixture):

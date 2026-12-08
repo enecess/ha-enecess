@@ -31,7 +31,18 @@ def load_runtime():
     module("homeassistant.const", UnitOfPower=SimpleNamespace(WATT="W"), UnitOfEnergy=SimpleNamespace(WATT_HOUR="Wh"))
     module("homeassistant.config_entries", ConfigEntry=object)
     module("homeassistant.core", HomeAssistant=object)
-    module("homeassistant.exceptions", ConfigEntryAuthFailed=RuntimeError)
+
+    class ConfigEntryError(RuntimeError):
+        def __init__(
+            self, message, *, translation_domain, translation_key, translation_placeholders
+        ):
+            super().__init__(message)
+
+    module(
+        "homeassistant.exceptions",
+        ConfigEntryAuthFailed=RuntimeError,
+        ConfigEntryError=ConfigEntryError,
+    )
 
     class Coordinator:
         def __init__(self, *args, **kwargs):

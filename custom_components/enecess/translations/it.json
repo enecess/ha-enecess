@@ -507,6 +507,11 @@
       "settings_unavailable": "Queste impostazioni richiedono un client ecoMain disponibile in modalità locale."
     }
   },
+  "exceptions": {
+    "unsupported_ecomain_firmware": {
+      "message": "Il firmware {version} di ecoMain non è supportato. Aggiorna alla versione {minimum} o successiva."
+    }
+  },
   "selector": {
     "mode": {
       "options": {
@@ -538,7 +543,6 @@
         "add_aggregate": "Aggiungi entità somma/media",
         "remove": "Rimuovi entità aggiuntiva",
         "measurement_types": "Tipi di misurazione",
-        "channel_phases": "Fasi dei canali",
         "add_formula": "Aggiungi entità formula",
         "edit_formula": "Modifica entità formula",
         "channel_configuration": "Configurazione canali",

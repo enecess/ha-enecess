@@ -45,6 +45,10 @@ class TranslationCompletenessTests(unittest.TestCase):
             json.loads((ROOT / "translations/en.json").read_text(encoding="utf-8")),
         )
 
+    def test_retired_channel_phases_label_is_absent(self):
+        source = json.loads((ROOT / "strings.json").read_text(encoding="utf-8"))
+        self.assertNotIn("channel_phases", source["selector"]["extra_action"]["options"])
+
     def test_device_settings_share_local_title_and_polling_labels(self):
         for path in (ROOT / "strings.json", *sorted((ROOT / "translations").glob("*.json"))):
             with self.subTest(language=path.stem):

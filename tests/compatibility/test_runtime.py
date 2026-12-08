@@ -159,7 +159,7 @@ class RealHARuntimeFixture(unittest.IsolatedAsyncioTestCase):
         await self.resolver.close()
         self.temp.cleanup()
 
-    def make_entry(self, kind):
+    def make_entry(self, kind, *, state=ConfigEntryState.SETUP_IN_PROGRESS):
         entry = ConfigEntry(
             domain=c.DOMAIN,
             title="Compatibility fixture",
@@ -171,7 +171,7 @@ class RealHARuntimeFixture(unittest.IsolatedAsyncioTestCase):
             unique_id=f"compatibility-{kind}",
             discovery_keys=MappingProxyType({}),
             subentries_data=[],
-            state=ConfigEntryState.SETUP_IN_PROGRESS,
+            state=state,
         )
         # Register without initiating HA's integration-loader setup pipeline.
         self.hass.config_entries._entries[entry.entry_id] = entry
@@ -192,6 +192,12 @@ class RealHARuntimeFixture(unittest.IsolatedAsyncioTestCase):
 
 class RealHARuntimeTests(RealHARuntimeFixture):
     """Exercise the integration against an installed HA release."""
+
+    async def test_platforms_explicitly_delegate_update_limits_to_coordinators(self):
+        for name in ("sensor", "switch"):
+            with self.subTest(platform=name):
+                platform = importlib.import_module(f"custom_components.enecess.{name}")
+                self.assertEqual(getattr(platform, "PARALLEL_UPDATES", None), 0)
 
     async def test_all_production_modules_import_real_ha(self):
         self.assertTrue(homeassistant.__file__)

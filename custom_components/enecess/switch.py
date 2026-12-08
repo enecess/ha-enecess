@@ -7,6 +7,8 @@ from .const import CONST_DEVICE_ECOPLUG, CONST_DEVICE_TYPE
 from .ecoplug.switch import async_setup_entry as async_setup_ecoplug
 from .runtime import EnecessConfigEntry
 
+PARALLEL_UPDATES = 0  # The coordinator serializes commands to each plug.
+
 
 async def async_setup_entry(
     hass: HomeAssistant,

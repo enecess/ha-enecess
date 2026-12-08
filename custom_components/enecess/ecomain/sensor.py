@@ -300,39 +300,16 @@ async def async_setup_entry(
             return
 
     descs = build_sensor_descriptions(specs)
-    via_device_id = None
-    if any(desc.spec.device_index == CONF_ECOMAIN_SOLAR_DEVICE_INDEX for desc in descs):
-        mode_key = (
-            CONST_ADD_MODE_CLOUD
-            if mode == CONST_ADD_MODE_CLOUD
-            else CONST_ADD_MODE_LOCAL
-        )
-        device_registry = dr.async_get(hass)
-        master = device_registry.async_get_or_create(
-            config_entry_id=entry.entry_id,
-            identifiers={device_identifier(serial, 0, mode_key)},
-            manufacturer="enecess",
-            model="ecoMain",
-            name=f"ecoMain {serial} ({mode_key.title()})",
-        )
-        if "via_device_id" in DeviceInfo.__annotations__:
-            via_device_id = master.id
-    entities = [
-        EcoMainSensor(coordinator, mode, serial, desc, via_device_id=via_device_id)
-        for desc in descs
-    ]
-
     source_descs = build_entry_descriptions(entry.data, entry.options)
     configured_descs = build_entry_descriptions(
         entry.data, entry.options, include_unsupported=True
     )
+    extras = []
     for extra in get_entry_extra_entities(entry.options):
         if not isinstance(extra.get("key"), str) or not extra["key"]:
             continue
         if extra.get("operation") == "formula":
-            entities.append(
-                EcoMainExtraSensor(coordinator, mode, serial, extra, None, 0)
-            )
+            extras.append((extra, None, 0))
             continue
         sources = extra.get("sources") or []
         if not sources:
@@ -342,17 +319,48 @@ async def async_setup_entry(
         )
         if source_desc is None:
             continue
-        device_index = extra_entity_device_index(configured_descs, extra)
-        entities.append(
-            EcoMainExtraSensor(
-                coordinator,
-                mode,
-                serial,
-                extra,
-                source_desc,
-                device_index,
-                via_device_id=via_device_id,
-            )
+        extras.append(
+            (extra, source_desc, extra_entity_device_index(configured_descs, extra))
         )
+
+    via_device_id = None
+    device_indices = [desc.spec.device_index for desc in descs]
+    device_indices.extend(device_index for _, _, device_index in extras)
+    if any(device_indices):
+        supports_via_device_id = "via_device_id" in DeviceInfo.__annotations__
+        # Older HA resolves the identifier once the first master sensor registers.
+        if supports_via_device_id or device_indices[0]:
+            mode_key = (
+                CONST_ADD_MODE_CLOUD
+                if mode == CONST_ADD_MODE_CLOUD
+                else CONST_ADD_MODE_LOCAL
+            )
+            device_registry = dr.async_get(hass)
+            master = device_registry.async_get_or_create(
+                config_entry_id=entry.entry_id,
+                identifiers={device_identifier(serial, 0, mode_key)},
+                manufacturer="enecess",
+                model="ecoMain",
+                name=f"ecoMain {serial} ({mode_key.title()})",
+            )
+            if supports_via_device_id:
+                via_device_id = master.id
+
+    entities = [
+        EcoMainSensor(coordinator, mode, serial, desc, via_device_id=via_device_id)
+        for desc in descs
+    ]
+    entities.extend(
+        EcoMainExtraSensor(
+            coordinator,
+            mode,
+            serial,
+            extra,
+            source_desc,
+            device_index,
+            via_device_id=via_device_id,
+        )
+        for extra, source_desc, device_index in extras
+    )
 
     async_add_entities(entities)
