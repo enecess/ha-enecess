@@ -62,15 +62,6 @@ STATE_FIELDS = (
 )
 
 
-class _ChannelEditorSchema(vol.Schema):
-    """Let the flow handle navigation even when a channel has unknown choices."""
-
-    def __call__(self, data):
-        if isinstance(data, dict) and data.get(FLOW_ACTION) in ("back", "cancel"):
-            return data
-        return super().__call__(data)
-
-
 def navigable_step(handler):
     """Handle navigation before validation, network requests or state changes."""
 
@@ -248,7 +239,7 @@ class FlowNavigationMixin:
         fields = self._navigation_fields(
             form["data_schema"],
             values,
-            preserve_required=step in {"user", "channel_configuration"},
+            step=step,
         )
         if step == "user":
             return super().async_show_form(
@@ -284,11 +275,10 @@ class FlowNavigationMixin:
                 mode=SelectSelectorMode.LIST,
             )
         )
-        schema = _ChannelEditorSchema if step == "channel_configuration" else vol.Schema
-        return super().async_show_form(**{**form, "data_schema": schema(fields)})
+        return super().async_show_form(**{**form, "data_schema": vol.Schema(fields)})
 
-    def _navigation_fields(self, schema, values, *, preserve_required=False):
-        """Preserve valid defaults and each step's native required-field policy."""
+    def _navigation_fields(self, schema, values, *, step):
+        """Render valid defaults and let incomplete drafts use navigation."""
         fields = {}
         for key, validator in schema.schema.items():
             name = str(key)
@@ -302,7 +292,7 @@ class FlowNavigationMixin:
                         self._navigation_fields(
                             validator.schema,
                             candidate if isinstance(candidate, dict) else {},
-                            preserve_required=preserve_required,
+                            step=step,
                         )
                     ),
                     validator.options,
@@ -317,11 +307,12 @@ class FlowNavigationMixin:
                     default = vol.Schema(validator)(candidate)
                 except vol.Invalid:
                     default = vol.UNDEFINED
-            marker = (
-                vol.Required
-                if preserve_required and isinstance(key, vol.Required)
-                else vol.Optional
+            # The saved editor schema still requires every choice on Save.
+            required = isinstance(key, vol.Required) and (
+                step == "user"
+                or (step == "channel_configuration" and default is not vol.UNDEFINED)
             )
+            marker = vol.Required if required else vol.Optional
             fields[
                 marker(
                     name, default=default, description=getattr(key, "description", None)

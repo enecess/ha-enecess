@@ -193,10 +193,12 @@ class SettingsFlowTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual(marker.default(), {})
         self.assertTrue(
-            all(key.default is vol.UNDEFINED for key in section.schema.schema)
+            all(
+                isinstance(key, vol.Optional) and key.default is vol.UNDEFINED
+                for key in section.schema.schema
+            )
         )
-        with self.assertRaises(vol.Invalid):
-            result["data_schema"]({})
+        self.assertEqual(result["data_schema"]({})["channel_1"], {})
         self.transport.commands.clear()
         result = await self.flow.async_step_channel_configuration(
             {"flow_action": "save"}
@@ -239,8 +241,7 @@ class SettingsFlowTests(unittest.IsolatedAsyncioTestCase):
                         if field == "phase"
                         else {"phase": "L3"},
                     )
-                    with self.assertRaises(vol.Invalid):
-                        result["data_schema"]({})
+                    self.assertNotIn(field, result["data_schema"]({})["channel_1"])
 
     async def test_raw_channel_navigation_bypasses_incomplete_draft_validation(self):
         self.transport.values.update({2000: 3, 2043: 0})

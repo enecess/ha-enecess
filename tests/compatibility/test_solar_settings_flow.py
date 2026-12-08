@@ -89,17 +89,33 @@ class SolarSettingsFlowTests(runtime_fixture.RealHARuntimeFixture):
         return manager, editor
 
     async def test_real_manager_accepts_incomplete_channel_navigation(self):
-        self.transport.values.update({2000: 3, 2043: 0})
+        self.transport.values.update({2000: 3, 2002: 3, 2043: 0, 2044: 0})
         manager, editor = await self.open_channel_with_manager(140)
         flow_id = editor["flow_id"]
         for action, step in (("back", "channel_device"), ("cancel", "init")):
-            channel = self.serialize(editor)[0]
-            self.assertEqual(channel["default"], {})
-            self.assertTrue(all(control["required"] for control in channel["schema"]))
-            self.assertTrue(all("default" not in control for control in channel["schema"]))
+            channels = [
+                field for field in self.serialize(editor)
+                if field.get("type") == "expandable"
+            ]
+            for channel, defaults in zip(
+                channels[:4],
+                ({}, {"phase": "L1"}, {"transformer": "30"}, {"phase": "L1", "transformer": "30"}),
+                strict=True,
+            ):
+                self.assertEqual(channel["default"], defaults)
+                for control in channel["schema"]:
+                    has_value = control["name"] in defaults
+                    self.assertEqual(control["required"], has_value)
+                    self.assertEqual("default" in control, has_value)
             self.transport.commands.clear()
             result = await manager.async_configure(
-                flow_id, {"channel_1": {}, "flow_action": action}
+                flow_id,
+                {
+                    "channel_1": {},
+                    "channel_2": {"phase": "L1"},
+                    "channel_3": {"transformer": "30"},
+                    "flow_action": action,
+                },
             )
             self.assertEqual(result["step_id"], step)
             self.assertEqual(self.transport.commands, [])
@@ -110,17 +126,27 @@ class SolarSettingsFlowTests(runtime_fixture.RealHARuntimeFixture):
         self.transport.values[2043] = 0
         manager, editor = await self.open_channel_with_manager(140)
         self.transport.commands.clear()
-        with self.assertRaises(InvalidData) as missing:
-            await manager.async_configure(
-                editor["flow_id"], {"channel_1": {"phase": "L2"}, "flow_action": "save"}
-            )
-        self.assertEqual(missing.exception.path, ["channel_1", "transformer"])
+        result = await manager.async_configure(
+            editor["flow_id"], {"channel_1": {"phase": "L2"}, "flow_action": "save"}
+        )
+        self.assertEqual(result["step_id"], "channel_configuration")
+        self.assertEqual(result["errors"], {"channel_1": "invalid_input"})
+        channel = self.serialize(result)[0]
+        self.assertEqual(channel["default"], {"phase": "L2"})
+        self.assertTrue(channel["schema"][0]["required"])
+        self.assertFalse(channel["schema"][1]["required"])
         with self.assertRaises(InvalidData):
             await manager.async_configure(
                 editor["flow_id"],
                 {"channel_1": {"phase": "L2", "transformer": "60"}, "flow_action": "save"},
             )
         self.assertEqual(self.transport.commands, [])
+        result = await manager.async_configure(
+            editor["flow_id"],
+            {"channel_1": {"phase": "L2", "transformer": "100"}, "flow_action": "save"},
+        )
+        self.assertEqual(result["step_id"], "init")
+        self.assertEqual((self.transport.values[2000], self.transport.values[2043]), (1, 100))
 
     async def test_real_manager_serializes_fields_for_confirmed_firmware(self):
         for firmware, defaults in (
@@ -129,7 +155,7 @@ class SolarSettingsFlowTests(runtime_fixture.RealHARuntimeFixture):
             (141, {"phase": "L1", "transformer": "30"}),
         ):
             with self.subTest(firmware=firmware):
-                _, editor = await self.open_channel_with_manager(firmware)
+                manager, editor = await self.open_channel_with_manager(firmware)
                 channels = [
                     item for item in self.serialize(editor)
                     if item["name"].startswith("channel_")
@@ -140,6 +166,13 @@ class SolarSettingsFlowTests(runtime_fixture.RealHARuntimeFixture):
                     self.assertEqual(
                         [field["name"] for field in channel["schema"]], list(defaults)
                     )
+                    self.assertTrue(all(control["required"] for control in channel["schema"]))
+                self.transport.commands.clear()
+                result = await manager.async_configure(
+                    editor["flow_id"], {"channel_1": defaults, "flow_action": "cancel"}
+                )
+                self.assertEqual(result["step_id"], "init")
+                self.assertEqual(self.transport.commands, [])
 
     async def test_native_channel_sections_serialize_validate_and_keep_back_drafts(
         self,
@@ -338,8 +371,7 @@ class SolarSettingsFlowTests(runtime_fixture.RealHARuntimeFixture):
         result = await self.submit(result, extra_action="channel_configuration")
         result = await self.submit(result, channel_device="0")
         self.assertEqual(self.serialize(result)[0]["default"], {"phase": "L1"})
-        with self.assertRaises(vol.Invalid):
-            result["data_schema"]({})
+        self.assertEqual(result["data_schema"]({})["channel_1"], {"phase": "L1"})
         self.transport.commands.clear()
         result = await self.flow.async_step_channel_configuration({})
         self.assertEqual(result["errors"], {"channel_1": "invalid_input"})
