@@ -127,6 +127,10 @@ Se non viene trovato nulla, prova **Configurazione manuale (locale)**. Verifica 
 
 ---
 
+> ![Configurazione iniziale con ecoSub 1 ed ecoSolarMonitor selezionati e intervallo di cinque secondi](docs/images/ecomain-device-setup.jpg)
+
+---
+
 > ![ecoMain: Measurement Types with five ecoSolarMonitor measurement types selected by default](docs/images/ecomain-solar-measurements.jpg)
 
 ---
@@ -162,6 +166,10 @@ Home Assistant deve raggiungere l’indirizzo attraverso rete e firewall. Modbus
 ---
 
 > ![ecoMain: Confirm Device with local serial number and address](docs/images/ecomain-solar-local-confirm.jpg)
+
+---
+
+> ![Configurazione iniziale con ecoSub 1 ed ecoSolarMonitor selezionati e intervallo di cinque secondi](docs/images/ecomain-device-setup.jpg)
 
 ---
 
@@ -273,6 +281,12 @@ Per aggiungere o modificare i tipi di misurazione ecoSolarMonitor di una voce lo
 2. Scegli i tipi di misurazione per **ecoSolarMonitor** ed **ecoMain / ecoSub**, poi **Salva**.
 3. Apri se necessario **Configurazione canali** o **Configurazione ecoSolarMonitor**. Torna al menu e scegli **Fine**.
 
+> ![Intervalli di polling Modbus disponibili in secondi](docs/images/ecomain-polling-interval.jpg)
+
+---
+
+> ![Menu Azione successiva con la configurazione dei canali e di ecoSolarMonitor](docs/images/ecomain-configuration-actions.jpg)
+
 ### Tipi di misurazione
 
 Scegli i tipi di misurazione dopo aver aggiunto i dispositivi. Per modificarli: **Configura → Azione successiva → Tipi di misurazione**.
@@ -347,11 +361,11 @@ Apri **Configura → Configura dispositivo**, poi scegli **Configurazione canali
 2. Espandi da **Canale 1** a **Canale 10** e imposta la **Fase** (**L1, L2 o L3**). Dal firmware 140 compare anche **Trasformatore di corrente** (**30 A** o **100 A**).
 3. Scegli **Salva**, poi **Fine** al ritorno nel menu.
 
-> ![ecoMain: Channel Configuration with ecoMain selected](docs/images/ecomain-solar-channel-device.jpg)
+> ![Scelta del contatore per la configurazione dei canali](docs/images/ecomain-channel-device.jpg)
 
 ---
 
-> ![ecoMain: Channel Configuration, unsaved Channel 4 example with Phase L2 and 30 A or 100 A transformers](docs/images/ecomain-solar-channel-settings.jpg)
+> ![Canale aperto con le impostazioni della fase e del trasformatore di corrente](docs/images/ecomain-channel-configuration.jpg)
 
 #### Configurazione ecoSolarMonitor
 

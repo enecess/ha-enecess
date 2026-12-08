@@ -152,6 +152,10 @@ ecoMain 目前支持三种添加方式：
 
 ---
 
+> ![首次设备设置中已选中 ecoSub 1 和 ecoSolarMonitor，轮询间隔为 5 秒](docs/images/ecomain-device-setup.jpg)
+
+---
+
 > ![ecoMain: Measurement Types with five ecoSolarMonitor measurement types selected by default](docs/images/ecomain-solar-measurements.jpg)
 
 ---
@@ -195,6 +199,10 @@ ecoMain 目前支持三种添加方式：
 ---
 
 > ![ecoMain: Confirm Device with local serial number and address](docs/images/ecomain-solar-local-confirm.jpg)
+
+---
+
+> ![首次设备设置中已选中 ecoSub 1 和 ecoSolarMonitor，轮询间隔为 5 秒](docs/images/ecomain-device-setup.jpg)
 
 ---
 
@@ -319,6 +327,12 @@ ecoPlug 数据约每 **60 秒**更新。开关操作成功后会立即显示目�
 2. 分别选择 **ecoSolarMonitor** 和 **ecoMain / ecoSub** 的测量类型，选择**保存**。
 3. 按需进入**通道配置**或 **ecoSolarMonitor 配置**；返回菜单后选择**完成**。
 
+> ![设备设置中展开的 Modbus 轮询间隔，单位为秒](docs/images/ecomain-polling-interval.jpg)
+
+---
+
+> ![下一步操作菜单中的通道配置和 ecoSolarMonitor 配置](docs/images/ecomain-configuration-actions.jpg)
+
 ### 测量类型
 
 添加设备后选择测量类型；后续可在**配置 → 下一步操作 → 测量类型**中修改。
@@ -393,11 +407,11 @@ ecoSolarMonitor 的功率读数位于**有功功率 (W)**，累计和昨日/今�
 2. 展开**通道 1**至**通道 10**，分别选择**相位**（**L1、L2 或 L3**）。固件 140 及以上还会显示**电流互感器**（**30 A** 或 **100 A**）。
 3. 选择**保存**，返回菜单后选择**完成**。
 
-> ![ecoMain: Channel Configuration with ecoMain selected](docs/images/ecomain-solar-channel-device.jpg)
+> ![通道配置的电表选择页](docs/images/ecomain-channel-device.jpg)
 
 ---
 
-> ![ecoMain: Channel Configuration, unsaved Channel 4 example with Phase L2 and 30 A or 100 A transformers](docs/images/ecomain-solar-channel-settings.jpg)
+> ![展开的通道显示相位和电流互感器选项](docs/images/ecomain-channel-configuration.jpg)
 
 #### ecoSolarMonitor 配置
 

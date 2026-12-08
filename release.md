@@ -9,7 +9,7 @@ v1.2.0 adds ecoSolarMonitor support and expands local ecoMain configuration.
 ### Highlights
 
 - Added ecoSolarMonitor readings for irradiance, tilt, module temperature, and actual and estimated solar production, with energy and performance ratios for today and yesterday.
-- Open **Channel Configuration** to set phases on firmware 139 or later. Firmware 140 or later adds branch CT selection and separate **ecoSolarMonitor Configuration** for PV capacity, module temperature coefficient, and inverter channels.
+- Set channel phases in **Channel Configuration** on firmware 139 or later. Firmware 140 or later also supports branch CT selection and solar settings.
 - Added solar readings as inputs for custom formulas.
 - Choose the local ecoMain refresh interval during setup or later in **Configure**, even when only the main meter is online. The default is 5 seconds.
 

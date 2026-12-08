@@ -137,6 +137,10 @@ Jeśli nic nie znaleziono, spróbuj **Konfiguracja ręczna (lokalnie)**. Sprawd�
 
 ---
 
+> ![Konfiguracja początkowa z wybranymi ecoSub 1 i ecoSolarMonitor oraz pięciosekundowym interwałem odpytywania](docs/images/ecomain-device-setup.jpg)
+
+---
+
 > ![ecoMain: Measurement Types with five ecoSolarMonitor measurement types selected by default](docs/images/ecomain-solar-measurements.jpg)
 
 ---
@@ -172,6 +176,10 @@ Home Assistant musi mieć dostęp do adresu przez sieć i zaporę. Modbus TCP u�
 ---
 
 > ![ecoMain: Confirm Device with local serial number and address](docs/images/ecomain-solar-local-confirm.jpg)
+
+---
+
+> ![Konfiguracja początkowa z wybranymi ecoSub 1 i ecoSolarMonitor oraz pięciosekundowym interwałem odpytywania](docs/images/ecomain-device-setup.jpg)
 
 ---
 
@@ -283,6 +291,12 @@ Aby dodać lub zmienić rodzaje pomiarów ecoSolarMonitor w istniejącym wpisie 
 2. Wybierz rodzaje pomiarów dla **ecoSolarMonitor** i **ecoMain / ecoSub**, a potem **Zapisz**.
 3. W razie potrzeby otwórz **Konfiguracja kanałów** lub **Konfiguracja ecoSolarMonitor**. Po powrocie do menu wybierz **Zakończ**.
 
+> ![Lista interwałów odpytywania Modbus w sekundach](docs/images/ecomain-polling-interval.jpg)
+
+---
+
+> ![Menu Następna akcja z konfiguracją kanałów i ecoSolarMonitor](docs/images/ecomain-configuration-actions.jpg)
+
 ### Rodzaje pomiarów
 
 Wybierz rodzaje pomiarów po dodaniu urządzeń. Późniejsza zmiana: **Konfiguruj → Następna akcja → Rodzaje pomiarów**.
@@ -357,11 +371,11 @@ Otwórz **Konfiguruj → Konfiguracja urządzenia** i wybierz **Konfiguracja kan
 2. Rozwiń sekcje od **Kanał 1** do **Kanał 10** i ustaw **Faza** (**L1, L2 lub L3**). Od wersji 140 widoczne jest także pole **Przekładnik prądowy** (**30 A** lub **100 A**).
 3. Wybierz **Zapisz**, a po powrocie do menu **Zakończ**.
 
-> ![ecoMain: Channel Configuration with ecoMain selected](docs/images/ecomain-solar-channel-device.jpg)
+> ![Wybór licznika do konfiguracji kanałów](docs/images/ecomain-channel-device.jpg)
 
 ---
 
-> ![ecoMain: Channel Configuration, unsaved Channel 4 example with Phase L2 and 30 A or 100 A transformers](docs/images/ecomain-solar-channel-settings.jpg)
+> ![Rozwinięty kanał z ustawieniami fazy i przekładnika prądowego](docs/images/ecomain-channel-configuration.jpg)
 
 #### Konfiguracja ecoSolarMonitor
 

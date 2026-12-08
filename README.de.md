@@ -137,6 +137,10 @@ Wird nichts gefunden, verwende **Manuelle Einrichtung (Lokal)**. Prüfe das geme
 
 ---
 
+> ![Ersteinrichtung mit ecoSub 1 und ecoSolarMonitor sowie einem Abfrageintervall von fünf Sekunden](docs/images/ecomain-device-setup.jpg)
+
+---
+
 > ![ecoMain: Measurement Types with five ecoSolarMonitor measurement types selected by default](docs/images/ecomain-solar-measurements.jpg)
 
 ---
@@ -172,6 +176,10 @@ Home Assistant muss die Adresse über Netzwerk und Firewall erreichen können. M
 ---
 
 > ![ecoMain: Confirm Device with local serial number and address](docs/images/ecomain-solar-local-confirm.jpg)
+
+---
+
+> ![Ersteinrichtung mit ecoSub 1 und ecoSolarMonitor sowie einem Abfrageintervall von fünf Sekunden](docs/images/ecomain-device-setup.jpg)
 
 ---
 
@@ -283,6 +291,12 @@ Messgrößen von ecoSolarMonitor zu einem bestehenden lokalen Eintrag hinzufüge
 2. Wähle Messgrößen für **ecoSolarMonitor** und **ecoMain / ecoSub**, dann **Speichern**.
 3. Öffne bei Bedarf **Kanalkonfiguration** oder **ecoSolarMonitor-Konfiguration**. Wähle anschließend im Menü **Fertigstellen**.
 
+> ![Auswahl des Modbus-Abfrageintervalls in Sekunden](docs/images/ecomain-polling-interval.jpg)
+
+---
+
+> ![Menü „Nächste Aktion“ mit Kanal- und ecoSolarMonitor-Konfiguration](docs/images/ecomain-configuration-actions.jpg)
+
 ### Messgrößen
 
 Wähle die Messgrößen nach dem Hinzufügen der Geräte. Später änderst du sie unter **Konfigurieren → Nächste Aktion → Messgrößen**.
@@ -357,11 +371,11 @@ Beim Fortfahren von der Quellenseite wird der bisherige Ausdruck gelöscht, auch
 2. Öffne **Kanal 1** bis **Kanal 10** und wähle die **Phase** (**L1, L2 oder L3**). Ab Firmware 140 erscheint auch **Stromwandler** (**30 A** oder **100 A**).
 3. Wähle **Speichern** und anschließend im Menü **Fertigstellen**.
 
-> ![ecoMain: Channel Configuration with ecoMain selected](docs/images/ecomain-solar-channel-device.jpg)
+> ![Zählerauswahl für die Kanalkonfiguration](docs/images/ecomain-channel-device.jpg)
 
 ---
 
-> ![ecoMain: Channel Configuration, unsaved Channel 4 example with Phase L2 and 30 A or 100 A transformers](docs/images/ecomain-solar-channel-settings.jpg)
+> ![Geöffneter Kanal mit Einstellungen für Phase und Stromwandler](docs/images/ecomain-channel-configuration.jpg)
 
 #### ecoSolarMonitor-Konfiguration
 

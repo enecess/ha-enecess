@@ -137,6 +137,10 @@ If discovery finds nothing, try **Manual Setup (Local)**. Check that Home Assist
 
 ---
 
+> ![Initial setup with ecoSub 1 and ecoSolarMonitor selected and a five-second polling interval](docs/images/ecomain-device-setup.jpg)
+
+---
+
 > ![ecoMain: Measurement Types with five ecoSolarMonitor measurement types selected by default](docs/images/ecomain-solar-measurements.jpg)
 
 ---
@@ -172,6 +176,10 @@ Home Assistant must be able to reach the address through your network and firewa
 ---
 
 > ![ecoMain: Confirm Device with local serial number and address](docs/images/ecomain-solar-local-confirm.jpg)
+
+---
+
+> ![Initial setup with ecoSub 1 and ecoSolarMonitor selected and a five-second polling interval](docs/images/ecomain-device-setup.jpg)
 
 ---
 
@@ -283,6 +291,12 @@ To add or adjust ecoSolarMonitor measurement types on an existing local entry:
 2. Choose measurement types for **ecoSolarMonitor** and **ecoMain / ecoSub**, then select **Save**.
 3. Open **Channel Configuration** or **ecoSolarMonitor Configuration** if needed. Return to the menu and select **Finish**.
 
+> ![Modbus polling interval options in seconds](docs/images/ecomain-polling-interval.jpg)
+
+---
+
+> ![Next Action menu with Channel Configuration and ecoSolarMonitor Configuration](docs/images/ecomain-configuration-actions.jpg)
+
 ### Measurement Types
 
 Choose measurement types after adding devices. To change them later, open **Configure → Next Action → Measurement Types**.
@@ -357,11 +371,11 @@ Open **Configure → Setup Device** and choose **Channel Configuration** under *
 2. Expand **Channel 1** through **Channel 10** and assign **Phase** (**L1, L2 or L3**) for each channel. Firmware 140 or later also shows **Current Transformer** (**30 A** or **100 A**).
 3. Select **Save**, then **Finish** when back in the menu.
 
-> ![ecoMain: Channel Configuration with ecoMain selected](docs/images/ecomain-solar-channel-device.jpg)
+> ![Meter selection for Channel Configuration](docs/images/ecomain-channel-device.jpg)
 
 ---
 
-> ![ecoMain: Channel Configuration, unsaved Channel 4 example with Phase L2 and 30 A or 100 A transformers](docs/images/ecomain-solar-channel-settings.jpg)
+> ![An expanded channel showing its phase and current transformer](docs/images/ecomain-channel-configuration.jpg)
 
 #### ecoSolarMonitor Configuration
 
