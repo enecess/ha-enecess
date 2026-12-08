@@ -52,11 +52,11 @@ bounded firmware reads, detected firmware on later read failures, online slave
 selection and connection cleanup on cancellation. Cloud accumulation and restore
 checks run in the real-HA compatibility suite instead of using sensor doubles.
 
-For isolated checks against installed Home Assistant releases from 2025.9.0 to
-the latest stable release, see [the compatibility matrix](compatibility/README.md).
-The matrix samples the newest patch every three months as well as the exact
-minimum and current release. Its smoke suite uses real HA objects and runs
-separately from the framework doubles above.
+For isolated checks against installed Home Assistant releases, see
+[the compatibility matrix](compatibility/README.md). It tests the exact endpoints
+2025.9.0 and 2026.11.1 and the newest available stable patch in each intervening
+quarterly sample month. Its smoke suite uses real HA objects and runs separately
+from the framework doubles above.
 
 Flow journey tests start at setup or options entry points and submit the schema
 returned by each page. The selector double rejects unavailable choices and wrong

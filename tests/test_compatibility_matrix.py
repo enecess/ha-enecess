@@ -13,7 +13,7 @@ from tests.compatibility import run_matrix
 
 
 class CompatibilityMatrixTests(unittest.TestCase):
-    def test_fixed_minimum_quarterly_newest_patches_and_latest(self):
+    def test_fixed_endpoints_and_newest_intervening_quarterly_patches(self):
         self.assertEqual(
             run_matrix.select_versions(
                 [
@@ -30,9 +30,12 @@ class CompatibilityMatrixTests(unittest.TestCase):
                     "2026.6.4",
                     "2026.9.4",
                     "2026.11.0",
+                    "2026.11.1",
+                    "2026.11.2",
+                    "2026.12.1",
                 ]
             ),
-            ["2025.9.0", "2025.12.5", "2026.3.4", "2026.6.4", "2026.9.4", "2026.11.0"],
+            ["2025.9.0", "2025.12.5", "2026.3.4", "2026.6.4", "2026.9.4", "2026.11.1"],
         )
 
     def test_sampling_crosses_years_and_sorts_numeric_versions(self):
@@ -40,22 +43,29 @@ class CompatibilityMatrixTests(unittest.TestCase):
             run_matrix.select_versions(
                 [
                     "2027.3.2",
-                    "2026.12.9",
+                    "2026.3.9",
                     "2025.9.0",
-                    "2026.12.10",
+                    "2026.3.10",
                     "2025.12.5",
-                    "2027.2.4",
-                    "2027.4.0",
+                    "2026.11.1",
                 ]
             ),
-            ["2025.9.0", "2025.12.5", "2026.12.10", "2027.3.2", "2027.4.0"],
+            ["2025.9.0", "2025.12.5", "2026.3.10", "2026.11.1"],
         )
 
-    def test_latest_quarterly_sample_and_minimum_are_deduplicated(self):
-        self.assertEqual(run_matrix.select_versions(["2025.9.0"]), ["2025.9.0"])
+    def test_quarterly_samples_and_endpoints_are_deduplicated(self):
         self.assertEqual(
-            run_matrix.select_versions(["2025.9.0", "2025.12.5", "2025.12.5"]),
-            ["2025.9.0", "2025.12.5"],
+            run_matrix.select_versions(
+                [
+                    "2025.9.0",
+                    "2025.9.0",
+                    "2025.12.5",
+                    "2025.12.5",
+                    "2026.11.1",
+                    "2026.11.1",
+                ]
+            ),
+            ["2025.9.0", "2025.12.5", "2026.11.1"],
         )
 
     def test_metadata_filters_prereleases_and_wholly_yanked_releases_before_install(
@@ -63,7 +73,7 @@ class CompatibilityMatrixTests(unittest.TestCase):
     ):
         releases = {
             version: [{"yanked": False}]
-            for version in ("2025.9.0", "2025.12.4", "2025.12.5", "2026.1.2")
+            for version in ("2025.9.0", "2025.12.4", "2025.12.5", "2026.1.2", "2026.11.1")
         }
         releases.update(
             {
@@ -84,7 +94,7 @@ class CompatibilityMatrixTests(unittest.TestCase):
             if command[1:3] == ["pip", "install"]:
                 installs.append(command)
                 recorded = json.loads((work / "results/matrix.json").read_text())
-                self.assertEqual(list(recorded), ["2025.9.0", "2025.12.5", "2026.1.2"])
+                self.assertEqual(list(recorded), ["2025.9.0", "2025.12.5", "2026.11.1"])
             return SimpleNamespace(returncode=0)
 
         with tempfile.TemporaryDirectory(dir="/dev-tmp") as directory:
@@ -112,9 +122,48 @@ class CompatibilityMatrixTests(unittest.TestCase):
                 [
                     "homeassistant==2025.9.0",
                     "homeassistant==2025.12.5",
-                    "homeassistant==2026.1.2",
+                    "homeassistant==2026.11.1",
                 ],
             )
+
+    def test_unavailable_required_endpoint_fails_before_install(self):
+        for unavailable in ("2025.9.0", "2026.11.1"):
+            with self.subTest(unavailable=unavailable):
+                metadata = json.dumps(
+                    {
+                        "releases": {
+                            version: [{"yanked": version == unavailable}]
+                            for version in ("2025.9.0", "2026.11.1", "2026.11.2")
+                        }
+                    }
+                ).encode()
+                stderr = io.StringIO()
+                with (
+                    tempfile.TemporaryDirectory(dir="/dev-tmp") as directory,
+                    patch(
+                        "sys.argv", ["run_matrix.py", "--work-dir", directory, "--uv", "uv"]
+                    ),
+                    patch.object(
+                        run_matrix.urllib.request,
+                        "urlopen",
+                        side_effect=lambda url, **kwargs: io.BytesIO(
+                            metadata if url.endswith("/json") else b"# constraints\n"
+                        ),
+                    ),
+                    patch.object(
+                        run_matrix.subprocess,
+                        "run",
+                        return_value=SimpleNamespace(returncode=0),
+                    ) as command,
+                    contextlib.redirect_stderr(stderr),
+                    contextlib.redirect_stdout(io.StringIO()),
+                ):
+                    with self.assertRaises(SystemExit) as failure:
+                        run_matrix.main()
+                    self.assertEqual(failure.exception.code, 2)
+                    self.assertIn(f"HA {unavailable} is unavailable", stderr.getvalue())
+                    self.assertFalse((Path(directory) / "results/matrix.json").exists())
+                    command.assert_not_called()
 
 
 if __name__ == "__main__":

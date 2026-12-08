@@ -1,15 +1,12 @@
 # Home Assistant compatibility checks
 
-The minimum supported Home Assistant version is **2025.9.0**, declared in
-`hacs.json`. Each run selects that exact minimum, the newest stable patch in
-each quarterly sample month after September 2025 (December, March, June,
-September, and so on), and the latest stable HA release. Selection uses PyPI release
-metadata, excludes prereleases and releases whose distributions are all yanked,
-deduplicates overlapping samples, and orders versions chronologically.
-
-The matrix selected on **2026-11-06** is **2025.9.0, 2025.12.5, 2026.3.4,
-2026.6.4, 2026.9.4 and 2026.11.0**. It does not guarantee every intervening patch
-or future release.
+The matrix tests the exact Home Assistant endpoints **2025.9.0** and
+**2026.11.1**. The minimum is also declared in `hacs.json`. Between the endpoints,
+each run selects the newest available stable patch in December 2025 and in
+March, June, and September 2026. Selection uses PyPI release metadata and
+excludes prereleases and releases whose distributions are all yanked. The
+runner exits before creating environments or installing packages if either
+exact endpoint is unavailable.
 
 ## Run in WSL
 

@@ -10,19 +10,27 @@ import sys
 import urllib.request
 
 MINIMUM_VERSION = "2025.9.0"
+MAXIMUM_VERSION = "2026.11.1"
 
 
 def select_versions(versions: list[str]) -> list[str]:
-    """Sample validated stable versions at the minimum, quarterly and latest."""
+    """Sample validated stable releases at the endpoints and quarterly in between."""
     ordered = sorted({tuple(map(int, version.split("."))) for version in versions})
-    minimum = (2025, 9, 0)
+    minimum_month, maximum_month = (
+        tuple(map(int, version.split(".")[:2]))
+        for version in (MINIMUM_VERSION, MAXIMUM_VERSION)
+    )
     quarterly = {
         (year, month): (year, month, patch)
         for year, month, patch in ordered
-        if (year, month) > minimum[:2] and (month - minimum[1]) % 3 == 0
+        if minimum_month < (year, month) < maximum_month
+        and (month - minimum_month[1]) % 3 == 0
     }
-    selected = {minimum, ordered[-1], *quarterly.values()}
-    return [".".join(map(str, version)) for version in sorted(selected)]
+    return [
+        MINIMUM_VERSION,
+        *(".".join(map(str, version)) for version in quarterly.values()),
+        MAXIMUM_VERSION,
+    ]
 
 
 def main():
@@ -62,6 +70,8 @@ def main():
     ]
     if MINIMUM_VERSION not in stable:
         parser.error(f"Required minimum HA {MINIMUM_VERSION} is unavailable.")
+    if MAXIMUM_VERSION not in stable:
+        parser.error(f"Required maximum HA {MAXIMUM_VERSION} is unavailable.")
     matrix = {
         version: "3.13"
         if tuple(map(int, version.split("."))) < (2026, 3, 0)
