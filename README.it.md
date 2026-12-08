@@ -127,12 +127,6 @@ Se non viene trovato nulla, prova **Configurazione manuale (locale)**. Verifica 
 
 ---
 
-> ![ecoMain: Setup Device with ecoSolarMonitor selected](docs/images/ecomain-solar-subdevices.jpg)
->
-> Schermata precedente di configurazione del dispositivo. Imposta l’intervallo locale in **Configura dispositivo → Intervallo di polling Modbus → Secondi**.
-
----
-
 > ![ecoMain: Measurement Types with five ecoSolarMonitor measurement types selected by default](docs/images/ecomain-solar-measurements.jpg)
 
 ---
@@ -168,12 +162,6 @@ Home Assistant deve raggiungere l’indirizzo attraverso rete e firewall. Modbus
 ---
 
 > ![ecoMain: Confirm Device with local serial number and address](docs/images/ecomain-solar-local-confirm.jpg)
-
----
-
-> ![ecoMain: Setup Device with ecoSolarMonitor selected](docs/images/ecomain-solar-subdevices.jpg)
->
-> Schermata precedente di configurazione del dispositivo.
 
 ---
 
@@ -284,16 +272,6 @@ Per aggiungere o modificare i tipi di misurazione ecoSolarMonitor di una voce lo
 1. In **Configura dispositivo → Seleziona i dispositivi secondari da aggiungere**, scegli **ecoSolarMonitor** e gli ecoSub desiderati, poi **Tipi di misurazione**.
 2. Scegli i tipi di misurazione per **ecoSolarMonitor** ed **ecoMain / ecoSub**, poi **Salva**.
 3. Apri se necessario **Configurazione canali** o **Configurazione ecoSolarMonitor**. Torna al menu e scegli **Fine**.
-
-> ![ecoMain: ecoSolarMonitor and Finish selected](docs/images/ecomain-solar-options.jpg)
->
-> Schermata precedente delle opzioni. Nella schermata attuale per i dispositivi locali, apri **Configura dispositivo → Intervallo di polling Modbus → Secondi**.
-
----
-
-> ![ecoMain: Next Action with Channel Configuration and ecoSolarMonitor Configuration](docs/images/ecomain-solar-options-actions.jpg)
->
-> Versione precedente del menu Azione successiva.
 
 ### Tipi di misurazione
 

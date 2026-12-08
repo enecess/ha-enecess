@@ -137,12 +137,6 @@ Wird nichts gefunden, verwende **Manuelle Einrichtung (Lokal)**. Prüfe das geme
 
 ---
 
-> ![ecoMain: Setup Device with ecoSolarMonitor selected](docs/images/ecomain-solar-subdevices.jpg)
->
-> Frühere Ansicht der Gerätekonfiguration. Stelle das lokale Intervall unter **Gerät konfigurieren → Modbus-Abfrageintervall → Sekunden** ein.
-
----
-
 > ![ecoMain: Measurement Types with five ecoSolarMonitor measurement types selected by default](docs/images/ecomain-solar-measurements.jpg)
 
 ---
@@ -178,12 +172,6 @@ Home Assistant muss die Adresse über Netzwerk und Firewall erreichen können. M
 ---
 
 > ![ecoMain: Confirm Device with local serial number and address](docs/images/ecomain-solar-local-confirm.jpg)
-
----
-
-> ![ecoMain: Setup Device with ecoSolarMonitor selected](docs/images/ecomain-solar-subdevices.jpg)
->
-> Frühere Ansicht der Gerätekonfiguration.
 
 ---
 
@@ -294,16 +282,6 @@ Messgrößen von ecoSolarMonitor zu einem bestehenden lokalen Eintrag hinzufüge
 1. Wähle unter **Gerät konfigurieren → Hinzuzufügende Slaves auswählen** **ecoSolarMonitor** und die gewünschten ecoSub, dann **Messgrößen**.
 2. Wähle Messgrößen für **ecoSolarMonitor** und **ecoMain / ecoSub**, dann **Speichern**.
 3. Öffne bei Bedarf **Kanalkonfiguration** oder **ecoSolarMonitor-Konfiguration**. Wähle anschließend im Menü **Fertigstellen**.
-
-> ![ecoMain: ecoSolarMonitor and Finish selected](docs/images/ecomain-solar-options.jpg)
->
-> Frühere Ansicht der Konfiguration. Im aktuellen Formular für lokale Geräte findest du das Intervall unter **Gerät konfigurieren → Modbus-Abfrageintervall → Sekunden**.
-
----
-
-> ![ecoMain: Next Action with Channel Configuration and ecoSolarMonitor Configuration](docs/images/ecomain-solar-options-actions.jpg)
->
-> Frühere Ansicht des Menüs „Nächste Aktion“.
 
 ### Messgrößen
 

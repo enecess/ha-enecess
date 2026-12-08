@@ -137,12 +137,6 @@ If discovery finds nothing, try **Manual Setup (Local)**. Check that Home Assist
 
 ---
 
-> ![ecoMain: Setup Device with ecoSolarMonitor selected](docs/images/ecomain-solar-subdevices.jpg)
->
-> Earlier Setup Device screen. Set the local interval under **Setup Device → Modbus Polling Interval → Seconds**.
-
----
-
 > ![ecoMain: Measurement Types with five ecoSolarMonitor measurement types selected by default](docs/images/ecomain-solar-measurements.jpg)
 
 ---
@@ -178,12 +172,6 @@ Home Assistant must be able to reach the address through your network and firewa
 ---
 
 > ![ecoMain: Confirm Device with local serial number and address](docs/images/ecomain-solar-local-confirm.jpg)
-
----
-
-> ![ecoMain: Setup Device with ecoSolarMonitor selected](docs/images/ecomain-solar-subdevices.jpg)
->
-> Earlier Setup Device screen.
 
 ---
 
@@ -294,16 +282,6 @@ To add or adjust ecoSolarMonitor measurement types on an existing local entry:
 1. In **Setup Device → Select Slaves to Add**, select **ecoSolarMonitor** and the ecoSub devices you want, then open **Measurement Types**.
 2. Choose measurement types for **ecoSolarMonitor** and **ecoMain / ecoSub**, then select **Save**.
 3. Open **Channel Configuration** or **ecoSolarMonitor Configuration** if needed. Return to the menu and select **Finish**.
-
-> ![ecoMain: ecoSolarMonitor and Finish selected](docs/images/ecomain-solar-options.jpg)
->
-> Earlier Configure screen. In the current local form, open **Setup Device → Modbus Polling Interval → Seconds**.
-
----
-
-> ![ecoMain: Next Action with Channel Configuration and ecoSolarMonitor Configuration](docs/images/ecomain-solar-options-actions.jpg)
->
-> Earlier Next Action menu.
 
 ### Measurement Types
 

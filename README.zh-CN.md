@@ -152,12 +152,6 @@ ecoMain 目前支持三种添加方式：
 
 ---
 
-> ![ecoMain: Setup Device with ecoSolarMonitor selected](docs/images/ecomain-solar-subdevices.jpg)
->
-> 旧版设备设置界面。本地轮询间隔可在**设备设置 → Modbus 轮询间隔 → 秒数**中设置。
-
----
-
 > ![ecoMain: Measurement Types with five ecoSolarMonitor measurement types selected by default](docs/images/ecomain-solar-measurements.jpg)
 
 ---
@@ -201,12 +195,6 @@ ecoMain 目前支持三种添加方式：
 ---
 
 > ![ecoMain: Confirm Device with local serial number and address](docs/images/ecomain-solar-local-confirm.jpg)
-
----
-
-> ![ecoMain: Setup Device with ecoSolarMonitor selected](docs/images/ecomain-solar-subdevices.jpg)
->
-> 旧版设备设置界面。
 
 ---
 
@@ -330,16 +318,6 @@ ecoPlug 数据约每 **60 秒**更新。开关操作成功后会立即显示目�
 1. 在**设备设置 → 选择要添加的从机**中选择 **ecoSolarMonitor** 及需要的 ecoSub，进入**测量类型**。
 2. 分别选择 **ecoSolarMonitor** 和 **ecoMain / ecoSub** 的测量类型，选择**保存**。
 3. 按需进入**通道配置**或 **ecoSolarMonitor 配置**；返回菜单后选择**完成**。
-
-> ![ecoMain: ecoSolarMonitor and Finish selected](docs/images/ecomain-solar-options.jpg)
->
-> 旧版配置界面。当前本地配置的轮询间隔位于**设备设置 → Modbus 轮询间隔 → 秒数**。
-
----
-
-> ![ecoMain: Next Action with Channel Configuration and ecoSolarMonitor Configuration](docs/images/ecomain-solar-options-actions.jpg)
->
-> 旧版「下一步操作」菜单。
 
 ### 测量类型
 
