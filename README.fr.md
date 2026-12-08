@@ -15,8 +15,8 @@ Ce dépôt fournit une intégration personnalisée pour **Home Assistant (HA)** 
 Fonctions locales d’ecoMain selon le firmware :
 
 - **136–138** : puissance active et énergie active directe/inverse.
-- **139 ou ultérieur** : neuf autres types de mesures ; la version 139 utilise **Phases des canaux**.
-- **140 ou ultérieur** : ecoSolarMonitor, **Configuration des canaux** et réglages d’installation PV.
+- **139 ou ultérieur** : neuf types de mesures supplémentaires et réglage des phases dans **Configuration des canaux**.
+- **140 ou ultérieur** : réglage des transformateurs de courant par canal et prise en charge d’ecoSolarMonitor et de ses réglages PV.
 
 Les versions antérieures à 136 ne permettent pas de connexion locale ; utilisez les outils officiels pour les mettre à jour. Lorsqu’un ecoSub ou ecoSolarMonitor est hors ligne, ses capteurs deviennent indisponibles ; les autres appareils continuent à s’actualiser et vos sélections sont conservées. Rechargez l’intégration après une mise à jour du firmware.
 
@@ -343,14 +343,14 @@ Continuer depuis la page des sources efface l’expression précédente, même l
 - Supprimez une formule avec **Supprimer une entité supplémentaire** avant de désélectionner ses mesures.
 - Des données manquantes ou une erreur de calcul rendent le résultat indisponible.
 
-### Réglages d’installation (firmware local 140 ou ultérieur)
+### Réglages d’installation (firmware local 139 ou ultérieur)
 
-Ouvrez **Configurer → Configurer l'appareil**, puis **Configuration des canaux** ou **Configuration ecoSolarMonitor** dans **Action suivante**.
+Ouvrez **Configurer → Configurer l'appareil**, puis choisissez **Configuration des canaux** dans **Action suivante**.
 
 #### Configuration des canaux
 
 1. Dans **Appareil**, choisissez ecoMain ou un ecoSub sélectionné et en ligne.
-2. Développez **Canal 1** à **Canal 10**. Réglez **Phase** (**L1, L2, L3**) et **Transformateur de courant** (**30 A** ou **100 A**).
+2. Développez **Canal 1** à **Canal 10** et réglez la **Phase** (**L1, L2 ou L3**). À partir du firmware 140, le champ **Transformateur de courant** (**30 A** ou **100 A**) s’affiche aussi.
 3. Choisissez **Enregistrer**, puis **Terminer** au retour au menu.
 
 > ![ecoMain: Channel Configuration with ecoMain selected](docs/images/ecomain-solar-channel-device.jpg)
@@ -361,7 +361,7 @@ Ouvrez **Configurer → Configurer l'appareil**, puis **Configuration des canaux
 
 #### Configuration ecoSolarMonitor
 
-Ouvrez cette page après avoir ajouté **ecoSolarMonitor** :
+Cette page nécessite le firmware 140 ou ultérieur et s’affiche lorsque vous sélectionnez **ecoSolarMonitor**.
 
 1. Renseignez **Puissance maximale totale aux STC** en **W**, avec un entier.
 2. Renseignez le **Coefficient de température de Pmax** du module en **%/°C**, avec trois décimales au maximum.
@@ -372,22 +372,6 @@ Ouvrez cette page après avoir ajouté **ecoSolarMonitor** :
 > ![ecoSolarMonitor: Configuration example with PV capacity (W), Pmax temperature coefficient (%/°C) and inverter channels](docs/images/ecomain-solar-configuration.jpg)
 
 > **Les réglages de l’appareil prennent effet dès leur enregistrement. Annuler ensuite la configuration ne les annule pas.**
-
-### Phases des canaux (firmware local 139)
-
-Dans **Configurer → Action suivante → Phases des canaux**, choisissez ecoMain ou un ecoSub sélectionné et en ligne. Attribuez **L1, L2 ou L3** à chacun des dix canaux, puis **Enregistrer**. À partir du firmware 140, utilisez la **Configuration des canaux** ci-dessus.
-
-> ![ecoMain: Adjust ecoMain with Channel Phases selected](docs/images/ecomain-phase-options.png)
->
-> Ancien écran de configuration avec l’option « Phases des canaux » sélectionnée.
-
----
-
-> ![ecoMain: Channel Phases with device selection](docs/images/ecomain-phase-device.png)
-
----
-
-> ![ecoMain: Channel Phases with L1, L2 and L3 assignments](docs/images/ecomain-channel-phases.png)
 
 ## Noms des appareils
 

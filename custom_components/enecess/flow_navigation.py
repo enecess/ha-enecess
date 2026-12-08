@@ -19,8 +19,6 @@ SAVE_STEPS = {
     "extra_aggregate",
     "measurement_types",
     "measurement_types_local",
-    "measurement_types_legacy",
-    "channel_phases",
     "channel_configuration",
     "solar_configuration",
     "ecoplug_select",
@@ -33,7 +31,6 @@ BRANCH_STEPS = {
     "ecomain_cloud_login",
     "ecoplug_cloud_login",
     "ecomain_cloud_master",
-    "phase_device",
     "channel_device",
     "extra_formula_edit",
     "extra_aggregate_kind",
@@ -56,8 +53,6 @@ STATE_FIELDS = (
     "_firmware_version",
     "_firmware_target",
     "_available_slaves",
-    "_phase_device",
-    "_phase_values",
     "_channel_device",
     "_channel_values",
     "_solar_values",
@@ -65,6 +60,15 @@ STATE_FIELDS = (
     "_formula_edit_key",
     "_formula_draft",
 )
+
+
+class _ChannelEditorSchema(vol.Schema):
+    """Let the flow handle navigation even when a channel has unknown choices."""
+
+    def __call__(self, data):
+        if isinstance(data, dict) and data.get(FLOW_ACTION) in ("back", "cancel"):
+            return data
+        return super().__call__(data)
 
 
 def navigable_step(handler):
@@ -280,7 +284,8 @@ class FlowNavigationMixin:
                 mode=SelectSelectorMode.LIST,
             )
         )
-        return super().async_show_form(**{**form, "data_schema": vol.Schema(fields)})
+        schema = _ChannelEditorSchema if step == "channel_configuration" else vol.Schema
+        return super().async_show_form(**{**form, "data_schema": schema(fields)})
 
     def _navigation_fields(self, schema, values, *, preserve_required=False):
         """Preserve valid defaults and each step's native required-field policy."""

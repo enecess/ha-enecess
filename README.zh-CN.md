@@ -15,8 +15,8 @@
 ecoMain 本地功能与固件版本：
 
 - **136–138**：有功功率、正向/反向有功电能。
-- **139 及以上**：增加其余九类测量；139 使用**通道相位**设置。
-- **140 及以上**：支持 ecoSolarMonitor、**通道配置**和光伏安装设置。
+- **139 及以上**：增加九类测量，可在**通道配置**中设置相位。
+- **140 及以上**：可设置分路电流互感器，支持 ecoSolarMonitor 及其光伏设置。
 
 低于 136 的固件不支持本地连接，请使用官方工具更新。ecoSub 或 ecoSolarMonitor 离线时，其传感器显示不可用，其他设备继续更新；原有选择会保留。更新固件后，请重新加载集成。
 
@@ -383,14 +383,14 @@ ecoSolarMonitor 的功率读数位于**有功功率 (W)**，累计和昨日/今�
 - 用**移除额外实体**删除公式。取消某类测量前，先删除使用它的公式。
 - 数据缺失或无法计算时，结果显示为不可用。
 
-### 安装设置（本地固件 140 及以上）
+### 安装设置（本地固件 139 及以上）
 
-打开**配置 → 设备设置**，在**下一步操作**中选择**通道配置**或 **ecoSolarMonitor 配置**。
+打开**配置 → 设备设置**，在**下一步操作**中选择**通道配置**。
 
 #### 通道配置
 
 1. 在**设备**中选择 ecoMain 或已选择且在线的 ecoSub。
-2. 展开**通道 1**至**通道 10**，设置**相位**（**L1、L2、L3**）和**电流互感器**（**30 A** 或 **100 A**）。
+2. 展开**通道 1**至**通道 10**，分别选择**相位**（**L1、L2 或 L3**）。固件 140 及以上还会显示**电流互感器**（**30 A** 或 **100 A**）。
 3. 选择**保存**，返回菜单后选择**完成**。
 
 > ![ecoMain: Channel Configuration with ecoMain selected](docs/images/ecomain-solar-channel-device.jpg)
@@ -401,7 +401,7 @@ ecoSolarMonitor 的功率读数位于**有功功率 (W)**，累计和昨日/今�
 
 #### ecoSolarMonitor 配置
 
-已添加 **ecoSolarMonitor** 后，进入此页面：
+此页面需要固件 140 及以上，在选择 **ecoSolarMonitor** 后显示。
 
 1. 填写**STC 下总最大功率**，单位 **W**，使用整数。
 2. 填写组件的**Pmax 温度系数**，单位 **%/°C**，最多三位小数。
@@ -412,22 +412,6 @@ ecoSolarMonitor 的功率读数位于**有功功率 (W)**，累计和昨日/今�
 > ![ecoSolarMonitor: Configuration example with PV capacity (W), Pmax temperature coefficient (%/°C) and inverter channels](docs/images/ecomain-solar-configuration.jpg)
 
 > **注意：设备设置保存后立即生效，之后取消配置也不会撤销。**
-
-### 通道相位（本地固件 139）
-
-在**配置 → 下一步操作 → 通道相位**中选择 ecoMain 或已选择且在线的 ecoSub，为十个通道分别选择 **L1、L2、L3**，然后选择**保存**。固件 140 及以上使用上面的**通道配置**。
-
-> ![ecoMain: Adjust ecoMain with Channel Phases selected](docs/images/ecomain-phase-options.png)
->
-> 旧版配置界面，图中选择了「通道相位」。
-
----
-
-> ![ecoMain: Channel Phases with device selection](docs/images/ecomain-phase-device.png)
-
----
-
-> ![ecoMain: Channel Phases with L1, L2 and L3 assignments](docs/images/ecomain-channel-phases.png)
 
 ## 设备命名规则
 

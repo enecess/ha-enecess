@@ -15,8 +15,8 @@ Dieses Repository stellt eine benutzerdefinierte Home Assistant (HA) Integration
 Lokale ecoMain-Funktionen nach Firmwareversion:
 
 - **136–138**: Wirkleistung sowie Wirkenergie vorwärts und rückwärts.
-- **Ab 139**: neun weitere Messgrößen; Firmware 139 verwendet **Kanalphasen**.
-- **Ab 140**: ecoSolarMonitor, **Kanalkonfiguration** und PV-Installationseinstellungen.
+- **Ab 139**: neun zusätzliche Messgrößen und Phaseneinstellungen unter **Kanalkonfiguration**.
+- **Ab 140**: Stromwandlereinstellungen pro Kanal sowie Unterstützung für ecoSolarMonitor und dessen PV-Einstellungen.
 
 Firmware unter 136 unterstützt keine lokale Verbindung; aktualisiere sie mit den offiziellen Werkzeugen. Sind ecoSub oder ecoSolarMonitor offline, werden ihre Sensoren nicht verfügbar. Andere Geräte aktualisieren sich weiter und deine Auswahl bleibt erhalten. Lade die Integration nach einem Firmwareupdate neu.
 
@@ -347,14 +347,14 @@ Beim Fortfahren von der Quellenseite wird der bisherige Ausdruck gelöscht, auch
 - Lösche Formeln mit **Zusätzliche Entität entfernen**, bevor du ihre Messgrößen abwählst.
 - Fehlende Daten oder Berechnungsfehler machen das Ergebnis nicht verfügbar.
 
-### Installationseinstellungen (lokale Firmware ab 140)
+### Installationseinstellungen (lokale Firmware ab 139)
 
-Öffne **Konfigurieren → Gerät konfigurieren** und wähle unter **Nächste Aktion** **Kanalkonfiguration** oder **ecoSolarMonitor-Konfiguration**.
+Öffne **Konfigurieren → Gerät konfigurieren** und wähle **Kanalkonfiguration** unter **Nächste Aktion**.
 
 #### Kanalkonfiguration
 
 1. Wähle unter **Gerät** ecoMain oder einen ausgewählten, online verfügbaren ecoSub.
-2. Öffne **Kanal 1** bis **Kanal 10**. Wähle **Phase** (**L1, L2, L3**) und **Stromwandler** (**30 A** oder **100 A**).
+2. Öffne **Kanal 1** bis **Kanal 10** und wähle die **Phase** (**L1, L2 oder L3**). Ab Firmware 140 erscheint auch **Stromwandler** (**30 A** oder **100 A**).
 3. Wähle **Speichern** und anschließend im Menü **Fertigstellen**.
 
 > ![ecoMain: Channel Configuration with ecoMain selected](docs/images/ecomain-solar-channel-device.jpg)
@@ -365,7 +365,7 @@ Beim Fortfahren von der Quellenseite wird der bisherige Ausdruck gelöscht, auch
 
 #### ecoSolarMonitor-Konfiguration
 
-Öffne diese Seite, nachdem **ecoSolarMonitor** hinzugefügt wurde:
+Diese Seite benötigt Firmware ab Version 140 und erscheint, sobald du **ecoSolarMonitor** auswählst.
 
 1. Gib **Gesamtmaximalleistung bei STC** als ganze Zahl in **W** ein.
 2. Gib **Temperaturkoeffizient von Pmax** des Moduls in **%/°C** mit höchstens drei Nachkommastellen ein.
@@ -376,22 +376,6 @@ Beim Fortfahren von der Quellenseite wird der bisherige Ausdruck gelöscht, auch
 > ![ecoSolarMonitor: Configuration example with PV capacity (W), Pmax temperature coefficient (%/°C) and inverter channels](docs/images/ecomain-solar-configuration.jpg)
 
 > **Gespeicherte Geräteeinstellungen gelten sofort. Ein späteres Abbrechen der Konfiguration macht sie nicht rückgängig.**
-
-### Kanalphasen (lokale Firmware 139)
-
-Wähle unter **Konfigurieren → Nächste Aktion → Kanalphasen** ecoMain oder einen ausgewählten, online verfügbaren ecoSub. Ordne jedem der zehn Kanäle **L1, L2 oder L3** zu und wähle **Speichern**. Ab Firmware 140 gilt die oben beschriebene **Kanalkonfiguration**.
-
-> ![ecoMain: Adjust ecoMain with Channel Phases selected](docs/images/ecomain-phase-options.png)
->
-> Frühere Ansicht der Konfiguration mit ausgewählten Kanalphasen.
-
----
-
-> ![ecoMain: Channel Phases with device selection](docs/images/ecomain-phase-device.png)
-
----
-
-> ![ecoMain: Channel Phases with L1, L2 and L3 assignments](docs/images/ecomain-channel-phases.png)
 
 ## Gerätenamen
 

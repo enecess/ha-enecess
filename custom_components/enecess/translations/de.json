@@ -203,16 +203,8 @@
         "data": {
           "measurement_types": "ecoMain / ecoSub",
           "flow_action": "Aktion",
-          "solar_measurement_types": "ecoSolarMonitor"
-        }
-      },
-      "measurement_types_legacy": {
-        "title": "Messgrößen",
-        "description": "Firmwareversion: {firmware_version}\n\nWähle die Messgrößen, die du anzeigen möchtest. Wähle mindestens eine aus.\n\nAktualisiere auf Firmware 139 oder neuer, um weitere Messgrößen zu nutzen.",
-        "data": {
-          "measurement_types": "ecoMain / ecoSub",
-          "flow_action": "Aktion",
-          "solar_measurement_types": "ecoSolarMonitor"
+          "solar_measurement_types": "ecoSolarMonitor",
+          "firmware_upgrade_hint": "Aktualisiere auf Firmware 139 oder neuer, um weitere Messgrößen zu nutzen."
         }
       }
     },
@@ -318,31 +310,6 @@
           "flow_action": "Aktion"
         }
       },
-      "phase_device": {
-        "title": "Kanalphasen",
-        "data": {
-          "phase_device": "Gerät",
-          "flow_action": "Aktion"
-        },
-        "description": "Wähle das Gerät, dessen Kanalphasen du ändern möchtest."
-      },
-      "channel_phases": {
-        "title": "Kanalphasen",
-        "description": "Wähle L1, L2 oder L3 für jeden Kanal von {device}. Beim Speichern werden die Kanalphasen am Gerät geändert.",
-        "data": {
-          "channel_1": "Kanal 1",
-          "channel_2": "Kanal 2",
-          "channel_3": "Kanal 3",
-          "channel_4": "Kanal 4",
-          "channel_5": "Kanal 5",
-          "channel_6": "Kanal 6",
-          "channel_7": "Kanal 7",
-          "channel_8": "Kanal 8",
-          "channel_9": "Kanal 9",
-          "channel_10": "Kanal 10",
-          "flow_action": "Aktion"
-        }
-      },
       "extra_formula": {
         "title": "Formelentität hinzufügen",
         "description": "Gib einen Entitätsnamen ein und wähle Ergebnistyp und Einheit. Wähle eine Zahl ohne Einheit, wenn keine Einheit benötigt wird.",
@@ -396,16 +363,8 @@
         "data": {
           "measurement_types": "ecoMain / ecoSub",
           "flow_action": "Aktion",
-          "solar_measurement_types": "ecoSolarMonitor"
-        }
-      },
-      "measurement_types_legacy": {
-        "title": "Messgrößen",
-        "description": "Firmwareversion: {firmware_version}\n\nWähle die Messgrößen, die du anzeigen möchtest. Wähle mindestens eine aus.\n\nAktualisiere auf Firmware 139 oder neuer, um weitere Messgrößen zu nutzen.",
-        "data": {
-          "measurement_types": "ecoMain / ecoSub",
-          "flow_action": "Aktion",
-          "solar_measurement_types": "ecoSolarMonitor"
+          "solar_measurement_types": "ecoSolarMonitor",
+          "firmware_upgrade_hint": "Aktualisiere auf Firmware 139 oder neuer, um weitere Messgrößen zu nutzen."
         }
       },
       "channel_device": {
@@ -525,11 +484,6 @@
       "cannot_connect_local": "Verbindung zum Gerät nicht möglich. Prüfe Adresse, TCP-Port 502 und Netzwerkverbindung. Firmware unter 136 unterstützt kein Modbus; aktualisiere ecoMain mit den offiziellen Werkzeugen.",
       "no_measurements_selected": "Wählen Sie mindestens eine Messgröße.",
       "measurement_in_use": "Entfernen Sie vor dem Abwählen zusätzliche Entitäten, die diese Messgröße verwenden.",
-      "phase_read_failed": "Die Kanalphasen konnten nicht vom Gerät gelesen werden.",
-      "phase_write_failed": "Die Kanalphase konnte nicht gespeichert werden. Prüfe die Geräteverbindung und versuche es erneut.",
-      "phase_verify_failed": "Die aktuelle Phase des Geräts stimmt nicht mit deiner Auswahl überein. Prüfe den Kanal und versuche es erneut.",
-      "phase_unavailable": "Kanalphasen sind nur für erreichbare Geräte im lokalen Modus verfügbar.",
-      "phase_firmware_too_old": "Die Kanalphasenkonfiguration erfordert Firmware 139 oder neuer.",
       "formula_invalid": "Ungültige Syntax oder nicht unterstützter Ausdruck.",
       "formula_sources_invalid": "Wähle vorhandene, unterstützte Quellentitäten.",
       "formula_name_required": "Gib einen Entitätsnamen ein.",
@@ -541,14 +495,14 @@
       "settings_write_failed": "Diese Einstellung oder Wechselrichtergruppe konnte nicht gespeichert werden. Verbindung prüfen und erneut versuchen. Erfolgreiche Änderungen bleiben erhalten.",
       "settings_verify_failed": "Der zurückgelesene Gerätewert entspricht nicht dieser Einstellung oder Wechselrichtergruppe. Auswahl prüfen und erneut versuchen.",
       "settings_unavailable": "Diese Einstellungen benötigen einen verfügbaren ecoMain-Client im lokalen Modus.",
-      "settings_firmware_too_old": "Die Kanal- und ecoSolarMonitor-Konfiguration benötigt bestätigte Firmware 140 oder neuer.",
+      "settings_channel_firmware_too_old": "Die Kanalkonfiguration benötigt bestätigte Firmware 139 oder neuer.",
+      "settings_firmware_too_old": "Die ecoSolarMonitor-Konfiguration benötigt bestätigte Firmware 140 oder neuer.",
       "settings_phase_write_failed": "Die Phase in dieser Gruppe konnte nicht gespeichert werden. Verbindung prüfen und erneut versuchen; erfolgreiche Änderungen bleiben erhalten.",
       "settings_phase_verify_failed": "Der zurückgelesene Wert für Die Phase in dieser Gruppe entspricht nicht Ihrer Auswahl. Erneut versuchen.",
       "settings_transformer_write_failed": "Der Stromwandler in dieser Gruppe konnte nicht gespeichert werden. Verbindung prüfen und erneut versuchen; erfolgreiche Änderungen bleiben erhalten.",
       "settings_transformer_verify_failed": "Der zurückgelesene Wert für Der Stromwandler in dieser Gruppe entspricht nicht Ihrer Auswahl. Erneut versuchen."
     },
     "abort": {
-      "phase_unavailable": "Kanalphasen sind nur für erreichbare Geräte im lokalen Modus verfügbar.",
       "user_cancelled": "Abgebrochen.",
       "settings_unavailable": "Diese Einstellungen benötigen einen verfügbaren ecoMain-Client im lokalen Modus."
     }
@@ -622,7 +576,7 @@
         "energy": "Wirkenergie (Kumuliert Und Minuteninkrement)"
       }
     },
-    "phase_device": {
+    "channel_device": {
       "options": {
         "0": "ecoMain",
         "1": "ecoSub 1",

@@ -9,6 +9,7 @@ import voluptuous as vol
 
 from .const import (
     CONF_ECOMAIN_FIRMWARE_VERSION_REGISTER,
+    CONF_ECOMAIN_PHASE_FIRMWARE_VERSION,
     CONF_ECOMAIN_SOLAR_CAPACITY_MAX,
     CONF_ECOMAIN_SOLAR_FIRMWARE_VERSION,
     CONST_ADD_MODE,
@@ -29,9 +30,9 @@ from .flow_navigation import navigable_step
 
 
 class SettingsFlowMixin:
-    """Keep installation drafts independent from measurement and phase choices."""
+    """Keep installation drafts independent from measurement choices."""
 
-    async def _async_settings_access(self):
+    async def _async_settings_access(self, minimum_firmware: int):
         """Confirm current firmware through the entry's owned local client."""
         runtime = getattr(self._entry, "runtime_data", None)
         client = runtime.modbus_client if runtime is not None else None
@@ -45,7 +46,7 @@ class SettingsFlowMixin:
             return None, "settings_read_failed"
         self._firmware_version = response.registers[0]
         self._firmware_target = self._local_target
-        if self._firmware_version < CONF_ECOMAIN_SOLAR_FIRMWARE_VERSION:
+        if self._firmware_version < minimum_firmware:
             return None, "settings_firmware_too_old"
         return client, None
 
@@ -75,7 +76,7 @@ class SettingsFlowMixin:
                     ): selector.SelectSelector(
                         selector.SelectSelectorConfig(
                             options=choices,
-                            translation_key="phase_device",
+                            translation_key="channel_device",
                             mode=selector.SelectSelectorMode.LIST,
                         )
                     )
@@ -102,23 +103,71 @@ class SettingsFlowMixin:
             ],
         ]:
             return await self.async_step_channel_device()
-        client, error = await self._async_settings_access()
+        client, error = await self._async_settings_access(
+            CONF_ECOMAIN_PHASE_FIRMWARE_VERSION
+        )
+        if error == "settings_firmware_too_old":
+            error = "settings_channel_firmware_too_old"
         errors = {"base": error} if error else {}
-        if not errors and user_input is not None and self._channel_values:
-            self._channel_values = user_input
+        firmware = self._firmware_version or 0
+        include_transformers = firmware >= CONF_ECOMAIN_SOLAR_FIRMWARE_VERSION
+        had_transformers = "transformer" in self._channel_values.get("channel_1", {})
+        if not (include_transformers and had_transformers) and (
+            not error or error == "settings_channel_firmware_too_old"
+        ):
+            # Strip CTs from both the editor and drafts retained across navigation.
+            for values in self._channel_values.values():
+                values.pop("transformer", None)
+            for values in self._navigation_inputs.get(
+                "channel_configuration", {}
+            ).values():
+                if isinstance(values, dict):
+                    values.pop("transformer", None)
+
+        needs_read = not self._channel_values or (
+            include_transformers and not had_transformers
+        )
+        if not errors and needs_read:
+            try:
+                current = await async_read_channel_settings(
+                    client,
+                    self._channel_device,
+                    include_transformers=include_transformers,
+                )
+            except (ModbusException, OSError, TimeoutError):
+                errors["base"] = "settings_read_failed"
+            else:
+                self._channel_values = {
+                    channel: (
+                        {"phase": phase, "transformer": current.transformers[channel]}
+                        if include_transformers
+                        else {"phase": phase}
+                    )
+                    for channel, phase in current.phases.items()
+                }
+        elif not errors and user_input is not None:
+            self._channel_values = {
+                channel: (
+                    values if include_transformers else {"phase": values["phase"]}
+                )
+                for channel, values in user_input.items()
+            }
             write_errors = await async_write_channel_settings(
                 client,
                 self._channel_device,
                 ChannelSettings(
                     phases={
-                        f"channel_{n}": user_input[f"channel_{n}"]["phase"]
-                        for n in range(1, 11)
+                        channel: values["phase"]
+                        for channel, values in self._channel_values.items()
                     },
                     transformers={
-                        f"channel_{n}": user_input[f"channel_{n}"]["transformer"]
-                        for n in range(1, 11)
-                    },
+                        channel: values["transformer"]
+                        for channel, values in self._channel_values.items()
+                    }
+                    if include_transformers
+                    else {},
                 ),
+                include_transformers=include_transformers,
             )
             for key, category in write_errors.items():
                 group, detail = key.rsplit("_", 1)
@@ -127,21 +176,6 @@ class SettingsFlowMixin:
                     errors[group] = f"settings_{detail}_{category}"
             if not errors:
                 return await self._show_options_menu()
-        elif not errors and not self._channel_values:
-            try:
-                current = await async_read_channel_settings(
-                    client, self._channel_device
-                )
-            except (ModbusException, OSError, TimeoutError):
-                errors["base"] = "settings_read_failed"
-            else:
-                self._channel_values = {
-                    f"channel_{n}": {
-                        "phase": current.phases[f"channel_{n}"],
-                        "transformer": current.transformers[f"channel_{n}"],
-                    }
-                    for n in range(1, 11)
-                }
         fields = {}
         for group, values in self._channel_values.items():
             controls = {}
@@ -204,7 +238,9 @@ class SettingsFlowMixin:
                     if not value.is_finite():
                         self._navigation_inputs["solar_configuration"].pop(field, None)
         if not errors:
-            client, error = await self._async_settings_access()
+            client, error = await self._async_settings_access(
+                CONF_ECOMAIN_SOLAR_FIRMWARE_VERSION
+            )
             if error:
                 errors["base"] = error
             elif user_input is not None and self._solar_values:

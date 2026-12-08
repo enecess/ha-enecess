@@ -15,8 +15,8 @@ To repozytorium udostępnia niestandardową integrację Home Assistant (HA) dla 
 Lokalne funkcje ecoMain według wersji oprogramowania:
 
 - **136–138**: moc czynna oraz energia czynna w kierunku zgodnym i przeciwnym.
-- **Od 139**: dziewięć pozostałych rodzajów pomiarów; wersja 139 używa **Fazy kanałów**.
-- **Od 140**: ecoSolarMonitor, **Konfiguracja kanałów** i ustawienia instalacji PV.
+- **Od 139**: dziewięć dodatkowych rodzajów pomiarów i ustawienia faz w sekcji **Konfiguracja kanałów**.
+- **Od 140**: ustawienia przekładnika prądowego dla każdego kanału oraz obsługa ecoSolarMonitor i jego ustawień PV.
 
 Oprogramowanie starsze niż 136 nie obsługuje połączenia lokalnego; zaktualizuj je oficjalnymi narzędziami. Gdy ecoSub lub ecoSolarMonitor jest offline, jego czujniki są niedostępne. Pozostałe urządzenia nadal się aktualizują, a wybór zostaje zachowany. Po aktualizacji oprogramowania przeładuj integrację.
 
@@ -347,14 +347,14 @@ Przejście dalej ze strony źródeł usuwa poprzednie wyrażenie, także przy ed
 - Usuń formułę przez **Usuń dodatkową encję**, zanim odznaczysz używane przez nią pomiary.
 - Brak danych lub błąd obliczeń powoduje niedostępność wyniku.
 
-### Ustawienia instalacji (lokalne oprogramowanie od 140)
+### Ustawienia instalacji (lokalne oprogramowanie od 139)
 
-Otwórz **Konfiguruj → Konfiguracja urządzenia** i wybierz **Konfiguracja kanałów** lub **Konfiguracja ecoSolarMonitor** w **Następna akcja**.
+Otwórz **Konfiguruj → Konfiguracja urządzenia** i wybierz **Konfiguracja kanałów** w **Następna akcja**.
 
 #### Konfiguracja kanałów
 
 1. W **Urządzenie** wybierz ecoMain lub wybrany ecoSub dostępny online.
-2. Rozwiń sekcje od **Kanał 1** do **Kanał 10**. Ustaw **Faza** (**L1, L2, L3**) i **Przekładnik prądowy** (**30 A** lub **100 A**).
+2. Rozwiń sekcje od **Kanał 1** do **Kanał 10** i ustaw **Faza** (**L1, L2 lub L3**). Od wersji 140 widoczne jest także pole **Przekładnik prądowy** (**30 A** lub **100 A**).
 3. Wybierz **Zapisz**, a po powrocie do menu **Zakończ**.
 
 > ![ecoMain: Channel Configuration with ecoMain selected](docs/images/ecomain-solar-channel-device.jpg)
@@ -365,7 +365,7 @@ Otwórz **Konfiguruj → Konfiguracja urządzenia** i wybierz **Konfiguracja kan
 
 #### Konfiguracja ecoSolarMonitor
 
-Otwórz tę stronę po dodaniu **ecoSolarMonitor**:
+Ta strona wymaga oprogramowania w wersji 140 lub nowszej i pojawia się po wybraniu **ecoSolarMonitor**.
 
 1. Wpisz **Łączna moc maksymalna w STC** w **W**, jako liczbę całkowitą.
 2. Wpisz **Współczynnik temperaturowy Pmax** modułu w **%/°C**, z maksymalnie trzema miejscami po przecinku.
@@ -376,22 +376,6 @@ Otwórz tę stronę po dodaniu **ecoSolarMonitor**:
 > ![ecoSolarMonitor: Configuration example with PV capacity (W), Pmax temperature coefficient (%/°C) and inverter channels](docs/images/ecomain-solar-configuration.jpg)
 
 > **Zapisane ustawienia urządzenia działają natychmiast. Późniejsze anulowanie konfiguracji ich nie cofa.**
-
-### Fazy kanałów (lokalne oprogramowanie 139)
-
-W **Konfiguruj → Następna akcja → Fazy kanałów** wybierz ecoMain lub wybrany ecoSub dostępny online. Przypisz **L1, L2 lub L3** każdemu z dziesięciu kanałów, potem **Zapisz**. Od wersji 140 używaj opisanej wyżej opcji **Konfiguracja kanałów**.
-
-> ![ecoMain: Adjust ecoMain with Channel Phases selected](docs/images/ecomain-phase-options.png)
->
-> Poprzedni wygląd ekranu opcji z wybraną pozycją Fazy kanałów.
-
----
-
-> ![ecoMain: Channel Phases with device selection](docs/images/ecomain-phase-device.png)
-
----
-
-> ![ecoMain: Channel Phases with L1, L2 and L3 assignments](docs/images/ecomain-channel-phases.png)
 
 ## Nazwy urządzeń
 

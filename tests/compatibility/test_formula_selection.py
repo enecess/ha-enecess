@@ -3,6 +3,7 @@
 from types import SimpleNamespace
 
 from homeassistant.helpers.selector import SelectSelectorMode
+from homeassistant.helpers.data_entry_flow import FlowManagerResourceView
 import voluptuous as vol
 
 from custom_components.enecess.config_flow import ConfigFlow
@@ -32,18 +33,20 @@ class FormulaSelectionTests(RealHARuntimeFixture):
             result = await flow.async_step_ecomain_local_setup()
             self.assertEqual(result["step_id"], "ecomain_local_setup")
             result = await flow.async_step_ecomain_local_setup(result["data_schema"]({}))
-            self.assertEqual(
-                result["step_id"],
-                "measurement_types_local"
-                if firmware >= 139
-                else "measurement_types_legacy",
-            )
+            self.assertEqual(result["step_id"], "measurement_types_local")
             self.assertEqual(
                 result["description_placeholders"], {"firmware_version": str(firmware)}
             )
             fields = {
                 str(key): value for key, value in result["data_schema"].schema.items()
             }
+            serialized = FlowManagerResourceView(None)._prepare_result_json(result)[
+                "data_schema"
+            ]
+            self.assertEqual(
+                "firmware_upgrade_hint" in {field["name"] for field in serialized},
+                firmware < 139,
+            )
             choices = fields["measurement_types"].config["options"]
             self.assertEqual("voltage" in choices, firmware >= 139)
             selected = ["voltage"] if firmware >= 139 else ["power", "energy_forward"]

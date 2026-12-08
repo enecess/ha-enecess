@@ -203,16 +203,8 @@
         "data": {
           "measurement_types": "ecoMain / ecoSub",
           "flow_action": "Action",
-          "solar_measurement_types": "ecoSolarMonitor"
-        }
-      },
-      "measurement_types_legacy": {
-        "title": "Measurement Types",
-        "description": "Firmware version: {firmware_version}\n\nSelect the measurements you want to view. Choose at least one type.\n\nUpgrade to firmware 139 or later for more measurement types.",
-        "data": {
-          "measurement_types": "ecoMain / ecoSub",
-          "flow_action": "Action",
-          "solar_measurement_types": "ecoSolarMonitor"
+          "solar_measurement_types": "ecoSolarMonitor",
+          "firmware_upgrade_hint": "Upgrade to firmware 139 or later for more measurement types."
         }
       }
     },
@@ -318,31 +310,6 @@
           "flow_action": "Action"
         }
       },
-      "phase_device": {
-        "title": "Channel Phases",
-        "data": {
-          "phase_device": "Device",
-          "flow_action": "Action"
-        },
-        "description": "Select the device whose channel phases you want to change."
-      },
-      "channel_phases": {
-        "title": "Channel Phases",
-        "description": "Select L1, L2 or L3 for each channel on {device}. Saving updates the channel phases on the device.",
-        "data": {
-          "channel_1": "Channel 1",
-          "channel_2": "Channel 2",
-          "channel_3": "Channel 3",
-          "channel_4": "Channel 4",
-          "channel_5": "Channel 5",
-          "channel_6": "Channel 6",
-          "channel_7": "Channel 7",
-          "channel_8": "Channel 8",
-          "channel_9": "Channel 9",
-          "channel_10": "Channel 10",
-          "flow_action": "Action"
-        }
-      },
       "extra_formula": {
         "title": "Add Formula Entity",
         "description": "Enter an entity name and choose the result type and unit. Select “Number (no unit)” if no unit is needed.",
@@ -396,16 +363,8 @@
         "data": {
           "measurement_types": "ecoMain / ecoSub",
           "flow_action": "Action",
-          "solar_measurement_types": "ecoSolarMonitor"
-        }
-      },
-      "measurement_types_legacy": {
-        "title": "Measurement Types",
-        "description": "Firmware version: {firmware_version}\n\nSelect the measurements you want to view. Choose at least one type.\n\nUpgrade to firmware 139 or later for more measurement types.",
-        "data": {
-          "measurement_types": "ecoMain / ecoSub",
-          "flow_action": "Action",
-          "solar_measurement_types": "ecoSolarMonitor"
+          "solar_measurement_types": "ecoSolarMonitor",
+          "firmware_upgrade_hint": "Upgrade to firmware 139 or later for more measurement types."
         }
       },
       "channel_device": {
@@ -525,11 +484,6 @@
       "cannot_connect_local": "Unable to connect to device. Check the address, TCP port 502 and network connection. Firmware below 136 does not support Modbus; update ecoMain with the official tools.",
       "no_measurements_selected": "Select at least one measurement type.",
       "measurement_in_use": "Remove extra entities using this measurement before deselecting it.",
-      "phase_read_failed": "Unable to read channel phases from the device.",
-      "phase_write_failed": "Unable to save the channel phase. Check the device connection and try again.",
-      "phase_verify_failed": "The device’s current phase does not match your selection. Check the channel and try again.",
-      "phase_unavailable": "Channel phase settings are only available for online devices in local mode.",
-      "phase_firmware_too_old": "Channel phase configuration requires firmware 139 or later.",
       "formula_invalid": "Invalid syntax or unsupported expression.",
       "formula_sources_invalid": "Select existing supported source entities.",
       "formula_name_required": "Enter an entity name.",
@@ -541,14 +495,14 @@
       "settings_write_failed": "Unable to save this setting or inverter group. Check the connection and retry. Other successful changes are retained.",
       "settings_verify_failed": "The device readback does not match this setting or inverter group. Check the selection and retry.",
       "settings_unavailable": "These settings require an available ecoMain client in local mode.",
-      "settings_firmware_too_old": "Channel and ecoSolarMonitor configuration requires confirmed firmware 140 or later.",
+      "settings_channel_firmware_too_old": "Channel Configuration requires confirmed firmware 139 or later.",
+      "settings_firmware_too_old": "ecoSolarMonitor configuration requires confirmed firmware 140 or later.",
       "settings_phase_write_failed": "Unable to save the phase in this group. Check the connection and retry; successful changes are retained.",
       "settings_phase_verify_failed": "The device readback for the phase in this group does not match your selection. Retry.",
       "settings_transformer_write_failed": "Unable to save the current transformer in this group. Check the connection and retry; successful changes are retained.",
       "settings_transformer_verify_failed": "The device readback for the current transformer in this group does not match your selection. Retry."
     },
     "abort": {
-      "phase_unavailable": "Channel phase settings are only available for online devices in local mode.",
       "user_cancelled": "Cancelled.",
       "settings_unavailable": "These settings require an available ecoMain client in local mode."
     }
@@ -622,7 +576,7 @@
         "energy": "Active Energy (Accumulated And 1-Minute Increment)"
       }
     },
-    "phase_device": {
+    "channel_device": {
       "options": {
         "0": "ecoMain",
         "1": "ecoSub 1",

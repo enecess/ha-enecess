@@ -1,9 +1,10 @@
 """Validate commissioning schemas, numeric boundaries and navigation with real HA."""
 
 from types import MethodType, SimpleNamespace
+from unittest.mock import AsyncMock, patch
 import json
 
-from homeassistant.data_entry_flow import FlowResultType, section
+from homeassistant.data_entry_flow import FlowResultType, InvalidData, section
 from homeassistant.helpers.data_entry_flow import FlowManagerResourceView
 from homeassistant.helpers.selector import NumberSelector, SelectSelectorMode
 import voluptuous as vol
@@ -52,6 +53,93 @@ class SolarSettingsFlowTests(runtime_fixture.RealHARuntimeFixture):
         return await getattr(self.flow, "async_step_" + result["step_id"])(
             result["data_schema"](values)
         )
+
+    async def open_channel_with_manager(self, firmware):
+        self.transport.values[3009] = firmware
+        self.hass.config_entries.async_update_entry(
+            self.entry,
+            options={**self.entry.options, "ecomain_selected_slaves": [1, 3, 4]},
+        )
+        manager = self.hass.config_entries.options
+
+        async def register_values(address, count):
+            if address == 3009:
+                return SimpleNamespace(registers=[firmware])
+            self.assertEqual(address, 3101)
+            return SimpleNamespace(registers=[1, 1, 0, 1][:count])
+
+        with (
+            patch("homeassistant.config_entries._async_get_flow_handler", AsyncMock(return_value=ConfigFlow)),
+            patch.object(EnecessModbusClient, "read_holding_registers", side_effect=register_values),
+        ):
+            menu = await manager.async_init(self.entry.entry_id)
+        offered = menu["data_schema"].schema["extra_action"].config["options"]
+        self.assertIn("channel_configuration", offered)
+        self.assertNotIn("channel_phases", offered)
+        self.assertEqual("solar_configuration" in offered, firmware >= 140)
+        flow_id = menu["flow_id"]
+        self.addCleanup(manager.async_abort, flow_id)
+        picker = await manager.async_configure(flow_id, {"extra_action": "channel_configuration"})
+        self.assertEqual(picker["step_id"], "channel_device")
+        choices = picker["data_schema"].schema["channel_device"].config["options"]
+        self.assertEqual(choices, ["0", "1"])
+        editor = await manager.async_configure(flow_id, {"channel_device": "0"})
+        self.assertEqual(editor["step_id"], "channel_configuration")
+        self.assertEqual(editor["errors"], {})
+        return manager, editor
+
+    async def test_real_manager_accepts_incomplete_channel_navigation(self):
+        self.transport.values.update({2000: 3, 2043: 0})
+        manager, editor = await self.open_channel_with_manager(140)
+        flow_id = editor["flow_id"]
+        for action, step in (("back", "channel_device"), ("cancel", "init")):
+            channel = self.serialize(editor)[0]
+            self.assertEqual(channel["default"], {})
+            self.assertTrue(all(control["required"] for control in channel["schema"]))
+            self.assertTrue(all("default" not in control for control in channel["schema"]))
+            self.transport.commands.clear()
+            result = await manager.async_configure(
+                flow_id, {"channel_1": {}, "flow_action": action}
+            )
+            self.assertEqual(result["step_id"], step)
+            self.assertEqual(self.transport.commands, [])
+            if action == "back":
+                editor = await manager.async_configure(flow_id, {"channel_device": "0"})
+
+    async def test_real_manager_rejects_incomplete_channel_save_before_io(self):
+        self.transport.values[2043] = 0
+        manager, editor = await self.open_channel_with_manager(140)
+        self.transport.commands.clear()
+        with self.assertRaises(InvalidData) as missing:
+            await manager.async_configure(
+                editor["flow_id"], {"channel_1": {"phase": "L2"}, "flow_action": "save"}
+            )
+        self.assertEqual(missing.exception.path, ["channel_1", "transformer"])
+        with self.assertRaises(InvalidData):
+            await manager.async_configure(
+                editor["flow_id"],
+                {"channel_1": {"phase": "L2", "transformer": "60"}, "flow_action": "save"},
+            )
+        self.assertEqual(self.transport.commands, [])
+
+    async def test_real_manager_serializes_fields_for_confirmed_firmware(self):
+        for firmware, defaults in (
+            (139, {"phase": "L1"}),
+            (140, {"phase": "L1", "transformer": "30"}),
+            (141, {"phase": "L1", "transformer": "30"}),
+        ):
+            with self.subTest(firmware=firmware):
+                _, editor = await self.open_channel_with_manager(firmware)
+                channels = [
+                    item for item in self.serialize(editor)
+                    if item["name"].startswith("channel_")
+                ]
+                self.assertEqual(len(channels), 10)
+                for channel in channels:
+                    self.assertEqual(channel["default"], defaults)
+                    self.assertEqual(
+                        [field["name"] for field in channel["schema"]], list(defaults)
+                    )
 
     async def test_native_channel_sections_serialize_validate_and_keep_back_drafts(
         self,
@@ -269,26 +357,3 @@ class SolarSettingsFlowTests(runtime_fixture.RealHARuntimeFixture):
         result = await self.submit(result, flow_action="cancel")
         self.assertEqual(result["step_id"], "init")
         self.assertEqual(self.transport.commands, [])
-
-    async def test_incomplete_nested_choices_can_back_and_cancel_without_io(self):
-        self.transport.values.update({2000: 3, 2043: 0})
-        result = await self.flow._show_options_menu()
-        result = await self.submit(result, extra_action="channel_configuration")
-        result = await self.submit(result, channel_device="0")
-        for action in ("back", "cancel"):
-            channel = self.serialize(result)[0]
-            self.assertEqual(channel["default"], {})
-            self.assertTrue(all(control["required"] for control in channel["schema"]))
-            self.assertTrue(all("default" not in control for control in channel["schema"]))
-            with self.assertRaises(vol.Invalid):
-                result["data_schema"]({"channel_1": {}, "flow_action": action})
-            self.transport.commands.clear()
-            result = await self.flow.async_step_channel_configuration(
-                {"channel_1": {}, "flow_action": action}
-            )
-            self.assertEqual(self.transport.commands, [])
-            if action == "cancel":
-                self.assertEqual(result["step_id"], "init")
-            else:
-                self.assertEqual(result["step_id"], "channel_device")
-                result = await self.submit(result, channel_device="0")

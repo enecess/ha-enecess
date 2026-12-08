@@ -60,7 +60,7 @@ class MeasurementFlowTests(unittest.IsolatedAsyncioTestCase):
                 result = await flow.async_step_ecomain_local_setup()
             self.assertEqual("ecomain_local_setup", result["step_id"])
             result = await flow.async_step_ecomain_local_setup(result["data_schema"]({}))
-            self.assertEqual("measurement_types_local" if version >= 139 else "measurement_types_legacy", result["step_id"])
+            self.assertEqual("measurement_types_local", result["step_id"])
             choices = next(iter(result["data_schema"].schema.values())).config["options"]
             self.assertEqual(version == 139, "voltage" in choices)
             self.assertEqual(version, flow._entry_data["ecomain_firmware_version"])
@@ -99,10 +99,10 @@ class MeasurementFlowTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(["energy_forward", "energy_reverse", "power"], choices)
         result = await flow._show_options_menu()
         actions = next(value.config["options"] for key, value in result["data_schema"].schema.items() if str(key) == "extra_action")
-        self.assertNotIn("channel_phases", actions)
+        self.assertNotIn("channel_configuration", actions)
 
-    async def test_phase_action_for_139_is_replaced_by_channel_configuration_on_140(self):
-        for version in (None, 135, 136, 138, 139, 140):
+    async def test_channel_configuration_starts_at_139(self):
+        for version, supported in ((None, False), (136, False), (139, True), (140, True), (141, True)):
             with self.subTest(version=version):
                 entry = self.entry()
                 entry.data["ecomain_firmware_version"] = version
@@ -110,8 +110,8 @@ class MeasurementFlowTests(unittest.IsolatedAsyncioTestCase):
                 result = await flow._show_options_menu()
                 actions = next(value.config["options"] for key, value in result["data_schema"].schema.items()
                                if str(key) == "extra_action")
-                self.assertEqual(version == 139, "channel_phases" in actions)
-                self.assertEqual(version is not None and version >= 140, "channel_configuration" in actions)
+                self.assertNotIn("channel_phases", actions)
+                self.assertEqual(supported, "channel_configuration" in actions)
 
     async def test_entry_specs_filter_unsupported_saved_selections(self):
         data = {**self.entry().data, "ecomain_firmware_version": 138}
@@ -154,13 +154,13 @@ class MeasurementFlowTests(unittest.IsolatedAsyncioTestCase):
         result = await flow._show_options_menu()
         actions = next(value.config['options'] for key, value in result['data_schema'].schema.items()
                        if str(key) == 'extra_action')
-        self.assertNotIn('channel_phases', actions)
+        self.assertNotIn('channel_configuration', actions)
 
     async def test_phase_device_tracks_current_selection_and_online_slaves(self):
         flow = self.module.EnecessOptionsFlow(self.entry())
         flow._available_slaves = ["2", "3"]
         flow._options["ecomain_selected_slaves"] = [1, 2]
-        result = await flow.async_step_phase_device()
+        result = await flow.async_step_channel_device()
         values = next(iter(result["data_schema"].schema.values())).config["options"]
         self.assertEqual(["0", "2"], values)
 
@@ -196,7 +196,7 @@ class FirmwareTests(unittest.IsolatedAsyncioTestCase):
                 client.async_close.assert_awaited_once()
 
 
-class PhaseFlowTests(unittest.IsolatedAsyncioTestCase):
+class PhaseOnlyChannelFlowTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         self.module = load_flow(self)
         from test_ecomain_phase import Transport
@@ -212,13 +212,13 @@ class PhaseFlowTests(unittest.IsolatedAsyncioTestCase):
     async def test_programming_errors_in_phase_reads_and_writes_are_not_form_errors(self):
         for operation in ("firmware", "read", "write"):
             with self.subTest(operation=operation):
-                self.flow._phase_device = 0
-                self.flow._phase_values = {}
+                self.flow._channel_device = 0
+                self.flow._channel_values = {}
                 method = "write_register" if operation == "write" else "read_holding_registers"
                 if operation == "write":
-                    result = await self.flow.async_step_channel_phases()
+                    result = await self.flow.async_step_channel_configuration()
                     values = result["data_schema"]({})
-                    values["channel_1"] = "L2"
+                    values["channel_1"]["phase"] = "L2"
                 else:
                     values = None
                 async def request(**kwargs):
@@ -228,75 +228,62 @@ class PhaseFlowTests(unittest.IsolatedAsyncioTestCase):
                     raise TypeError("fictional phase bug")
                 with patch.object(self.transport, method, side_effect=request):
                     with self.assertRaisesRegex(TypeError, "fictional phase bug"):
-                        await self.flow.async_step_channel_phases(values)
+                        await self.flow.async_step_channel_configuration(values)
 
     async def test_old_firmware_blocks_phase_read_and_save(self):
         for version in (135, 136, 138):
             with self.subTest(version=version, operation="read"):
                 self.transport.values[3009] = version
-                result = await self.flow.async_step_phase_device({"phase_device": "0"})
-                self.assertEqual({"base": "phase_firmware_too_old"}, result["errors"])
+                result = await self.flow.async_step_channel_device({"channel_device": "0"})
+                self.assertEqual({"base": "settings_channel_firmware_too_old"}, result["errors"])
                 self.assertFalse(any(2000 <= command[1] <= 2039 for command in self.transport.commands))
         self.transport.values[3009] = 139
-        await self.flow.async_step_channel_phases({})
-        desired = {f"channel_{n}": "L2" for n in range(1, 11)}
+        await self.flow.async_step_channel_configuration({})
+        desired = {f"channel_{n}": {"phase": "L2"} for n in range(1, 11)}
         for version in (135, 136, 138):
             with self.subTest(version=version, operation="write"):
                 self.transport.values[3009] = version
                 self.transport.commands.clear()
-                result = await self.flow.async_step_channel_phases(desired)
-                self.assertEqual({"base": "phase_firmware_too_old"}, result["errors"])
+                result = await self.flow.async_step_channel_configuration(desired)
+                self.assertEqual({"base": "settings_channel_firmware_too_old"}, result["errors"])
                 self.assertFalse(any(2000 <= command[1] <= 2039 for command in self.transport.commands))
                 self.assertFalse(any(command[0] == "write" for command in self.transport.commands))
 
-    async def test_firmware_139_or_later_allows_phase_read_and_write(self):
-        for version in (139, 140):
-            with self.subTest(version=version):
-                self.transport.values[3009] = version
-                self.transport.values[2000] = 0
-                result = await self.flow.async_step_phase_device({"phase_device": "0"})
-                self.assertEqual({}, result["errors"])
-                values = result["data_schema"]({})
-                values["channel_1"] = "L2"
-                result = await self.flow.async_step_channel_phases(values)
-                self.assertEqual("init", result["step_id"])
-                self.assertEqual(1, self.transport.values[2000])
-
     async def test_read_defaults_and_partial_write_retry(self):
-        result = await self.flow.async_step_phase_device({"phase_device": "0"})
+        result = await self.flow.async_step_channel_device({"channel_device": "0"})
         desired = result["data_schema"]({})
-        self.assertEqual({f"channel_{n}": "L1" for n in range(1, 11)},
+        self.assertEqual({f"channel_{n}": {"phase": "L1"} for n in range(1, 11)},
                          {key: value for key, value in desired.items() if key.startswith("channel_")})
         self.assertFalse(any(command[0] == "write" for command in self.transport.commands))
-        desired.update(channel_1="L2", channel_2="L3")
+        desired.update(channel_1={"phase": "L2"}, channel_2={"phase": "L3"})
         self.transport.fail_writes.add(2001)
-        result = await self.flow.async_step_channel_phases(desired)
-        self.assertEqual({"channel_2": "phase_write_failed"}, result["errors"])
+        result = await self.flow.async_step_channel_configuration(desired)
+        self.assertEqual({"channel_2": "settings_phase_write_failed"}, result["errors"])
         self.assertEqual(1, self.transport.values[2000])
         self.transport.fail_writes.clear()
-        result = await self.flow.async_step_channel_phases(desired)
+        result = await self.flow.async_step_channel_configuration(desired)
         self.assertEqual("init", result["step_id"])
         self.assertEqual(2, self.transport.values[2001])
         self.assertEqual(1, sum(command[0] == "write" and command[1] == 2000 for command in self.transport.commands))
 
     async def test_failed_read_retry_only_reads(self):
         self.transport.fail_reads.add(2000)
-        result = await self.flow.async_step_phase_device({"phase_device": "0"})
-        self.assertEqual({"base": "phase_read_failed"}, result["errors"])
+        result = await self.flow.async_step_channel_device({"channel_device": "0"})
+        self.assertEqual({"base": "settings_read_failed"}, result["errors"])
         self.assertFalse(any(str(key).startswith("channel_") for key in result["data_schema"].schema))
         self.assertIn("flow_action", [str(key) for key in result["data_schema"].schema])
         self.transport.fail_reads.clear()
-        result = await self.flow.async_step_channel_phases({})
+        result = await self.flow.async_step_channel_configuration({})
         self.assertEqual({}, result["errors"])
-        self.assertEqual("L1", result["data_schema"]({})["channel_1"])
+        self.assertEqual("L1", result["data_schema"]({})["channel_1"]["phase"])
         self.assertFalse(any(command[0] == "write" for command in self.transport.commands))
 
     async def test_unknown_hardware_phase_can_be_corrected(self):
         self.transport.values[2000] = 3
-        result = await self.flow.async_step_phase_device({"phase_device": "0"})
+        result = await self.flow.async_step_channel_device({"channel_device": "0"})
         self.assertEqual({}, result["errors"])
-        values = result["data_schema"]({"channel_1": "L3"})
-        result = await self.flow.async_step_channel_phases(values)
+        values = result["data_schema"]({"channel_1": {"phase": "L3"}})
+        result = await self.flow.async_step_channel_configuration(values)
         self.assertEqual("init", result["step_id"])
         self.assertEqual(2, self.transport.values[2000])
 

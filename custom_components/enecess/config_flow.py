@@ -11,13 +11,12 @@ from homeassistant.data_entry_flow import FlowResult
 from homeassistant.helpers import device_registry as dr, entity_registry as er, selector
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import SelectSelectorMode
-from pymodbus import ModbusException
 import voluptuous as vol
 from zeroconf import ServiceStateChange
 from zeroconf.asyncio import AsyncServiceBrowser, AsyncServiceInfo
 
 from .client_api import EnecessApi, EnecessApiError, EnecessAuthError
-from .client_modbus import EnecessModbusClient, decode_int16
+from .client_modbus import EnecessModbusClient
 from .const import (
     CONF_CLOUD_BASE_URL,
     CONF_ECOMAIN_EXTENDED_FIRMWARE_VERSION,
@@ -83,7 +82,6 @@ from .ecomain.model import (
     SOLAR_MEASUREMENTS,
     available_local_measurements,
 )
-from .ecomain.phase import async_read_phases, async_write_phases
 from .ecoplug.model import build_plug_options, select_plugs
 from .extra import (
     EXTRA_AGGREGATE_OPERATIONS,
@@ -199,6 +197,17 @@ def _measurement_schema(
             )
         }
     )
+    firmware = entry_data.get(CONST_ECOMAIN_FIRMWARE_VERSION)
+    if (
+        entry_data.get(CONST_ADD_MODE) != CONST_ADD_MODE_CLOUD
+        and firmware is not None
+        and firmware < CONF_ECOMAIN_EXTENDED_FIRMWARE_VERSION
+    ):
+        fields[vol.Optional("firmware_upgrade_hint")] = selector.SelectSelector(
+            selector.SelectSelectorConfig(
+                options=[], multiple=True, mode=SelectSelectorMode.LIST
+            )
+        )
     return vol.Schema(fields)
 
 
@@ -221,13 +230,12 @@ def _has_measurements(entry_data: dict, options: dict) -> bool:
 
 
 def _measurement_form_details(entry_data: dict) -> dict[str, Any]:
-    """Select translated firmware guidance without changing measurement choices."""
+    """Show firmware details on the shared local measurement form."""
     if entry_data.get(CONST_ADD_MODE) == CONST_ADD_MODE_CLOUD:
         return {"step_id": "measurement_types"}
     firmware = entry_data.get(CONST_ECOMAIN_FIRMWARE_VERSION)
-    legacy = firmware is not None and firmware < CONF_ECOMAIN_EXTENDED_FIRMWARE_VERSION
     return {
-        "step_id": "measurement_types_legacy" if legacy else "measurement_types_local",
+        "step_id": "measurement_types_local",
         "description_placeholders": {
             "firmware_version": str(firmware) if firmware is not None else "—"
         },
@@ -1153,11 +1161,6 @@ class ConfigFlow(
         return await self.async_step_measurement_types(user_input)
 
     @navigable_step
-    async def async_step_measurement_types_legacy(self, user_input=None):
-        """Handle the local measurement form with an upgrade hint."""
-        return await self.async_step_measurement_types(user_input)
-
-    @navigable_step
     async def async_step_extra_entities(
         self, user_input: dict[str, Any] | None = None
     ) -> FlowResult:
@@ -1539,8 +1542,6 @@ class EnecessOptionsFlow(
         self._firmware_version = entry.data.get(CONST_ECOMAIN_FIRMWARE_VERSION)
         self._firmware_target = self._local_target
         self._available_slaves: list[str] = []
-        self._phase_device: int | None = None
-        self._phase_values: dict[str, str | None] = {}
         self._channel_device: int | None = None
         self._channel_values: dict[str, dict[str, str | None]] = {}
         self._solar_values: dict[str, int | float | list[str]] = {}
@@ -1619,8 +1620,6 @@ class EnecessOptionsFlow(
             return await self.async_step_extra_formula_edit()
         if action == "measurement_types":
             return await self.async_step_measurement_types()
-        if action == "channel_phases":
-            return await self.async_step_phase_device()
         if action == "channel_configuration":
             self._channel_device = None
             self._channel_values = {}
@@ -1694,122 +1693,6 @@ class EnecessOptionsFlow(
     async def async_step_measurement_types_local(self, user_input=None):
         """Handle the local measurement form with firmware details."""
         return await self.async_step_measurement_types(user_input)
-
-    @navigable_step
-    async def async_step_measurement_types_legacy(self, user_input=None):
-        """Handle the local measurement form with an upgrade hint."""
-        return await self.async_step_measurement_types(user_input)
-
-    @navigable_step
-    async def async_step_phase_device(
-        self, user_input: dict[str, Any] | None = None
-    ) -> FlowResult:
-        """Select the local device whose channel phases will be edited."""
-        choices = [
-            "0",
-            *[
-                str(index)
-                for index in get_entry_slaves(self._entry.data, self._options)
-                if str(index) in self._available_slaves
-            ],
-        ]
-        if user_input is not None:
-            self._phase_device = int(user_input["phase_device"])
-            self._phase_values = {}
-            return await self.async_step_channel_phases()
-        return self.async_show_form(
-            step_id="phase_device",
-            data_schema=vol.Schema(
-                {
-                    vol.Required("phase_device", default="0"): selector.SelectSelector(
-                        selector.SelectSelectorConfig(
-                            options=choices,
-                            translation_key="phase_device",
-                            mode=SelectSelectorMode.LIST,
-                        )
-                    )
-                }
-            ),
-            errors={},
-        )
-
-    @navigable_step
-    async def async_step_channel_phases(
-        self, user_input: dict[str, Any] | None = None
-    ) -> FlowResult:
-        """Read channel phases and verify requested register updates."""
-        if self._entry.data.get(CONST_ADD_MODE) == CONST_ADD_MODE_CLOUD:
-            return self.async_abort(reason="phase_unavailable")
-        available = [
-            0,
-            *[
-                index
-                for index in get_entry_slaves(self._entry.data, self._options)
-                if str(index) in self._available_slaves
-            ],
-        ]
-        if self._phase_device not in available:
-            return await self.async_step_phase_device()
-        errors = {}
-        runtime = getattr(self._entry, "runtime_data", None)
-        client = runtime.modbus_client if runtime is not None else None
-        if client is None:
-            errors["base"] = "phase_unavailable"
-        else:
-            try:
-                response = await client.read_holding_registers(
-                    CONF_ECOMAIN_FIRMWARE_VERSION_REGISTER, 1
-                )
-                if (
-                    decode_int16(response.registers, signed=False)
-                    < CONF_ECOMAIN_PHASE_FIRMWARE_VERSION
-                ):
-                    errors["base"] = "phase_firmware_too_old"
-            except (ModbusException, OSError, TimeoutError):
-                errors["base"] = "phase_read_failed"
-        if not errors and user_input is not None and self._phase_values:
-            desired = {
-                f"channel_{channel}": user_input.get(f"channel_{channel}")
-                for channel in range(1, 11)
-            }
-            try:
-                errors = await async_write_phases(client, self._phase_device, desired)
-            except (ModbusException, OSError, TimeoutError):
-                errors = {"base": "phase_write_failed"}
-            if not errors:
-                return await self._show_options_menu()
-            self._phase_values = desired
-        elif not errors:
-            try:
-                self._phase_values = await async_read_phases(client, self._phase_device)
-            except (ModbusException, OSError, TimeoutError):
-                errors["base"] = "phase_read_failed"
-        fields = {}
-        # A failed read must never turn a default phase into an unintended write.
-        if self._phase_values:
-            for channel in range(1, 11):
-                key = f"channel_{channel}"
-                value = self._phase_values.get(key)
-                field = (
-                    vol.Required(key, default=value)
-                    if value in ("L1", "L2", "L3")
-                    else vol.Required(key)
-                )
-                fields[field] = selector.SelectSelector(
-                    selector.SelectSelectorConfig(
-                        options=["L1", "L2", "L3"], mode=SelectSelectorMode.DROPDOWN
-                    )
-                )
-        return self.async_show_form(
-            step_id="channel_phases",
-            data_schema=vol.Schema(fields),
-            errors=errors,
-            description_placeholders={
-                "device": "ecoMain"
-                if self._phase_device == 0
-                else f"ecoSub {self._phase_device}"
-            },
-        )
 
     @navigable_step
     async def async_step_ecoplug_select(
@@ -2068,12 +1951,12 @@ class EnecessOptionsFlow(
             self._entry.data.get(CONST_ADD_MODE) != CONST_ADD_MODE_CLOUD
             and (self._firmware_version or 0) >= CONF_ECOMAIN_PHASE_FIRMWARE_VERSION
         ):
-            if self._firmware_version >= CONF_ECOMAIN_SOLAR_FIRMWARE_VERSION:
-                actions.append("channel_configuration")
-                if 4 in get_entry_slaves(self._entry.data, self._options):
-                    actions.append("solar_configuration")
-            else:
-                actions.append("channel_phases")
+            actions.append("channel_configuration")
+            if (
+                self._firmware_version >= CONF_ECOMAIN_SOLAR_FIRMWARE_VERSION
+                and 4 in get_entry_slaves(self._entry.data, self._options)
+            ):
+                actions.append("solar_configuration")
         if self._extra_entities:
             actions.append(CONST_EXTRA_ACTION_REMOVE)
         selected_slaves = [

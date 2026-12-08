@@ -203,16 +203,8 @@
         "data": {
           "measurement_types": "ecoMain / ecoSub",
           "flow_action": "Action",
-          "solar_measurement_types": "ecoSolarMonitor"
-        }
-      },
-      "measurement_types_legacy": {
-        "title": "Types de mesures",
-        "description": "Version du micrologiciel : {firmware_version}\n\nSélectionnez les mesures que vous souhaitez consulter. Choisissez au moins un type.\n\nPassez au micrologiciel 139 ou ultérieur pour accéder à davantage de types de mesures.",
-        "data": {
-          "measurement_types": "ecoMain / ecoSub",
-          "flow_action": "Action",
-          "solar_measurement_types": "ecoSolarMonitor"
+          "solar_measurement_types": "ecoSolarMonitor",
+          "firmware_upgrade_hint": "Passez au micrologiciel 139 ou ultérieur pour accéder à davantage de types de mesures."
         }
       }
     },
@@ -318,31 +310,6 @@
           "flow_action": "Action"
         }
       },
-      "phase_device": {
-        "title": "Phases des canaux",
-        "data": {
-          "phase_device": "Appareil",
-          "flow_action": "Action"
-        },
-        "description": "Sélectionnez l’appareil dont vous souhaitez modifier les phases des canaux."
-      },
-      "channel_phases": {
-        "title": "Phases des canaux",
-        "description": "Sélectionnez L1, L2 ou L3 pour chaque canal de {device}. L’enregistrement modifie les phases des canaux sur l’appareil.",
-        "data": {
-          "channel_1": "Canal 1",
-          "channel_2": "Canal 2",
-          "channel_3": "Canal 3",
-          "channel_4": "Canal 4",
-          "channel_5": "Canal 5",
-          "channel_6": "Canal 6",
-          "channel_7": "Canal 7",
-          "channel_8": "Canal 8",
-          "channel_9": "Canal 9",
-          "channel_10": "Canal 10",
-          "flow_action": "Action"
-        }
-      },
       "extra_formula": {
         "title": "Ajouter une entité de formule",
         "description": "Saisissez le nom de l’entité et choisissez le type de résultat et son unité. Choisissez un nombre sans unité si aucune unité n’est nécessaire.",
@@ -396,16 +363,8 @@
         "data": {
           "measurement_types": "ecoMain / ecoSub",
           "flow_action": "Action",
-          "solar_measurement_types": "ecoSolarMonitor"
-        }
-      },
-      "measurement_types_legacy": {
-        "title": "Types de mesures",
-        "description": "Version du micrologiciel : {firmware_version}\n\nSélectionnez les mesures que vous souhaitez consulter. Choisissez au moins un type.\n\nPassez au micrologiciel 139 ou ultérieur pour accéder à davantage de types de mesures.",
-        "data": {
-          "measurement_types": "ecoMain / ecoSub",
-          "flow_action": "Action",
-          "solar_measurement_types": "ecoSolarMonitor"
+          "solar_measurement_types": "ecoSolarMonitor",
+          "firmware_upgrade_hint": "Passez au micrologiciel 139 ou ultérieur pour accéder à davantage de types de mesures."
         }
       },
       "channel_device": {
@@ -525,11 +484,6 @@
       "cannot_connect_local": "Impossible de se connecter à l’appareil. Vérifiez l’adresse, le port TCP 502 et la connexion réseau. Un firmware inférieur à 136 ne prend pas en charge Modbus ; mettez ecoMain à jour avec les outils officiels.",
       "no_measurements_selected": "Sélectionnez au moins un type de mesure.",
       "measurement_in_use": "Supprimez les entités supplémentaires utilisant cette mesure avant de la désélectionner.",
-      "phase_read_failed": "Impossible de lire les phases des canaux sur l’appareil.",
-      "phase_write_failed": "Impossible d’enregistrer la phase du canal. Vérifiez la connexion de l’appareil et réessayez.",
-      "phase_verify_failed": "La phase actuelle de l’appareil ne correspond pas à votre sélection. Vérifiez le canal et réessayez.",
-      "phase_unavailable": "Les phases des canaux ne sont disponibles que pour les appareils en ligne en mode local.",
-      "phase_firmware_too_old": "La configuration des phases des canaux nécessite le firmware 139 ou ultérieur.",
       "formula_invalid": "Syntaxe incorrecte ou expression non prise en charge.",
       "formula_sources_invalid": "Sélectionnez des entités sources existantes et prises en charge.",
       "formula_name_required": "Saisissez un nom d'entité.",
@@ -541,14 +495,14 @@
       "settings_write_failed": "Impossible d’enregistrer ce réglage ou groupe d’onduleur. Vérifiez la connexion et réessayez. Les modifications réussies sont conservées.",
       "settings_verify_failed": "La valeur relue ne correspond pas à ce réglage ou groupe d’onduleur. Vérifiez la sélection et réessayez.",
       "settings_unavailable": "Ces réglages nécessitent un client ecoMain disponible en mode local.",
-      "settings_firmware_too_old": "La configuration des canaux et d’ecoSolarMonitor nécessite un micrologiciel confirmé de version 140 ou ultérieure.",
+      "settings_channel_firmware_too_old": "La configuration des canaux nécessite un micrologiciel confirmé de version 139 ou ultérieure.",
+      "settings_firmware_too_old": "La configuration d’ecoSolarMonitor nécessite un micrologiciel confirmé de version 140 ou ultérieure.",
       "settings_phase_write_failed": "Impossible d’enregistrer la phase dans ce groupe. Vérifiez la connexion et réessayez ; les modifications réussies sont conservées.",
       "settings_phase_verify_failed": "La valeur relue pour la phase dans ce groupe ne correspond pas à votre sélection. Réessayez.",
       "settings_transformer_write_failed": "Impossible d’enregistrer le transformateur de courant dans ce groupe. Vérifiez la connexion et réessayez ; les modifications réussies sont conservées.",
       "settings_transformer_verify_failed": "La valeur relue pour le transformateur de courant dans ce groupe ne correspond pas à votre sélection. Réessayez."
     },
     "abort": {
-      "phase_unavailable": "Les phases des canaux ne sont disponibles que pour les appareils en ligne en mode local.",
       "user_cancelled": "Annulé.",
       "settings_unavailable": "Ces réglages nécessitent un client ecoMain disponible en mode local."
     }
@@ -622,7 +576,7 @@
         "energy": "Énergie Active (Cumul Et Incrément Par Minute)"
       }
     },
-    "phase_device": {
+    "channel_device": {
       "options": {
         "0": "ecoMain",
         "1": "ecoSub 1",

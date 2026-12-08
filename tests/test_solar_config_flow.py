@@ -224,9 +224,10 @@ class SolarFlowTests(unittest.IsolatedAsyncioTestCase):
                 result = await self.submit(flow, result, solar_measurement_types=[])
                 self.assertEqual(result["errors"], {"base": "measurement_in_use"})
 
-    async def test_new_actions_require_local_140_and_selected_solar(self):
+    async def test_channels_and_solar_use_distinct_local_capabilities(self):
         for firmware, mode, selected, expected in [
-            (139, "manual", [4], {"channel_phases"}),
+            (136, "manual", [4], set()),
+            (139, "manual", [4], {"channel_configuration"}),
             (140, "manual", [4], {"channel_configuration", "solar_configuration"}),
             (140, "manual", [], {"channel_configuration"}),
             (140, "cloud", [1], set()),

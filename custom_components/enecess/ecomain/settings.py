@@ -57,11 +57,13 @@ async def _async_write_verified(
 
 
 async def async_read_channel_settings(
-    client: EnecessModbusClient, device_index: int
+    client: EnecessModbusClient, device_index: int, *, include_transformers: bool = True
 ) -> ChannelSettings:
-    """Read phase and CT selections without inventing undefined choices."""
+    """Read phase selections and CTs when the firmware supports them."""
     _validate_device_index(device_index)
     phases = await async_read_phases(client, device_index)
+    if not include_transformers:
+        return ChannelSettings(phases=phases, transformers={})
     transformers = await client.read_holding_registers(2043 + 10 * device_index, 10)
     return ChannelSettings(
         phases=phases,
@@ -73,24 +75,29 @@ async def async_read_channel_settings(
 
 
 async def async_write_channel_settings(
-    client: EnecessModbusClient, device_index: int, desired: ChannelSettings
+    client: EnecessModbusClient,
+    device_index: int,
+    desired: ChannelSettings,
+    *,
+    include_transformers: bool = True,
 ) -> dict[str, str]:
     """Apply a validated patch, retaining successes for a subsequent retry."""
     _validate_device_index(device_index)
     if not isinstance(desired, ChannelSettings):
         raise TypeError("desired must be ChannelSettings")
-    for selections, keys, choices in (
-        (desired.phases, _CHANNELS, ("L1", "L2", "L3")),
-        (desired.transformers, _CHANNELS, ("30", "100")),
+    desired_transformers = desired.transformers if include_transformers else {}
+    for selections, choices in (
+        (desired.phases, ("L1", "L2", "L3")),
+        (desired_transformers, ("30", "100")),
     ):
         if not isinstance(selections, dict) or any(
-            key not in keys or (value is not None and value not in choices)
+            key not in _CHANNELS or (value is not None and value not in choices)
             for key, value in selections.items()
         ):
             raise ValueError("Invalid channel settings choices")
     phases = {key: value for key, value in desired.phases.items() if value is not None}
     transformers = {
-        key: value for key, value in desired.transformers.items() if value is not None
+        key: value for key, value in desired_transformers.items() if value is not None
     }
     fields = [
         *(f"{key}_phase" for key in phases),
@@ -99,14 +106,17 @@ async def async_write_channel_settings(
     if not fields:
         return {}
     try:
-        current = await async_read_channel_settings(client, device_index)
+        current = await async_read_channel_settings(
+            client, device_index, include_transformers=include_transformers
+        )
     except _IO_ERRORS:
         return dict.fromkeys(fields, "write_failed")
 
     phase_errors = await async_write_phases(
         client,
         device_index,
-        {key: value for key, value in phases.items() if value != current.phases[key]},
+        phases,
+        current=current.phases,
     )
     errors = {
         f"{key}_phase": error.removeprefix("phase_")

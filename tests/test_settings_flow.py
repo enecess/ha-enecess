@@ -7,7 +7,7 @@ from unittest.mock import AsyncMock
 import voluptuous as vol
 
 from flow_test_support import load_flow, submit_values
-from test_ecomain_settings import Transport
+from test_ecomain_settings import PhaseOnlyTransport, Transport
 
 
 class SettingsFlowTests(unittest.IsolatedAsyncioTestCase):
@@ -17,6 +17,7 @@ class SettingsFlowTests(unittest.IsolatedAsyncioTestCase):
         self.transport.values[3009] = 140
         client = self.module.EnecessModbusClient("fictional.invalid", 502)
         client._client = self.transport
+        self.client = client
         entry = SimpleNamespace(
             entry_id="fictional-settings-flow",
             data={
@@ -52,6 +53,89 @@ class SettingsFlowTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(
             set(result["errors"]) <= {"base", *map(str, result["data_schema"].schema)}
         )
+
+    async def test_firmware_139_opens_native_phase_only_editor_without_ct_io(self):
+        self.client._client = self.transport = PhaseOnlyTransport()
+        self.transport.values.update({3009: 139, 2039: 0x8003})
+        self.flow._firmware_version = 139
+        self.flow._entry.data["ecomain_selected_slaves"] = [3, 4]
+        self.flow._options["ecomain_selected_slaves"] = [3, 4]
+        self.flow._available_slaves = ["3", "4"]
+
+        picker = await self.open("channel_configuration")
+        self.assertEqual(picker["step_id"], "channel_device")
+        editor = await self.submit(picker, channel_device="3")
+        self.assertEqual(editor["step_id"], "channel_configuration")
+        self.assertEqual(editor["errors"], {})
+        groups = [
+            (key, field) for key, field in editor["data_schema"].schema.items()
+            if str(key).startswith("channel_")
+        ]
+        self.assertEqual(len(groups), 10)
+        for marker, field in groups:
+            self.assertEqual(list(map(str, field.schema.schema)), ["phase"])
+            self.assertEqual(
+                marker.default(), {} if str(marker) == "channel_10" else {"phase": "L1"}
+            )
+        self.assertEqual(
+            self.transport.commands, [("read", 3009, 1, 255), ("read", 2030, 10, 255)]
+        )
+
+        self.transport.commands.clear()
+        result = await self.submit(editor, channel_10={"phase": "L3"})
+        self.assertEqual(result["step_id"], "init")
+        self.assertEqual(self.transport.values[2039], 2)
+        self.assertEqual(
+            self.transport.commands,
+            [("read", 3009, 1, 255), ("read", 2030, 10, 255),
+             ("write", 2039, 2, 255), ("read", 2039, 1, 255)],
+        )
+
+        picker = await self.submit(result, extra_action="channel_configuration")
+        editor = await self.submit(picker, channel_device="3")
+        self.transport.commands.clear()
+        result = await self.submit(editor)
+        self.assertEqual(result["step_id"], "init")
+        self.assertEqual(
+            self.transport.commands, [("read", 3009, 1, 255), ("read", 2030, 10, 255)]
+        )
+
+    async def test_channel_capability_downgrade_discards_transformer_drafts(self):
+        editor = await self.submit(await self.open("channel_configuration"), channel_device="0")
+        self.transport.values[3009] = 139
+        self.transport.fail_writes.add(2000)
+        self.transport.commands.clear()
+        editor = await self.submit(editor, channel_1={"phase": "L3", "transformer": "100"})
+        self.assertEqual(editor["errors"], {"channel_1": "settings_phase_write_failed"})
+        self.assertEqual(
+            editor["data_schema"]({})["channel_1"], {"phase": "L3"}
+        )
+        self.assertEqual(
+            self.transport.commands,
+            [("read", 3009, 1, 255), ("read", 2000, 10, 255), ("write", 2000, 2, 255)],
+        )
+        self.transport.fail_writes.clear()
+        self.transport.values[3009] = 140
+        self.transport.commands.clear()
+        editor = await self.submit(editor)
+        self.assertEqual(editor["step_id"], "channel_configuration")
+        self.assertEqual(editor["data_schema"]({})["channel_1"], {"phase": "L3", "transformer": "30"})
+        self.assertTrue(all(command[0] == "read" for command in self.transport.commands))
+        result = await self.submit(editor)
+        self.assertEqual(result["step_id"], "init")
+        self.assertEqual(self.transport.values[2043], 30)
+
+    async def test_channel_save_stops_when_firmware_recheck_fails(self):
+        editor = await self.submit(await self.open("channel_configuration"), channel_device="0")
+        self.transport.fail_reads.add(3009)
+        self.transport.commands.clear()
+        editor = await self.submit(editor, channel_1={"phase": "L3", "transformer": "100"})
+        self.assertEqual(editor["errors"], {"base": "settings_read_failed"})
+        self.assertEqual(self.transport.commands, [("read", 3009, 1, 255)])
+        self.transport.fail_reads.clear()
+        result = await self.submit(editor)
+        self.assertEqual(result["step_id"], "init")
+        self.assertEqual((self.transport.values[2000], self.transport.values[2043]), (2, 100))
 
     async def test_channel_device_choices_and_ten_native_sections(self):
         self.transport.values.update({2000: 2, 2043: 100})
@@ -255,7 +339,7 @@ class SettingsFlowTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(all(c[0] == "read" for c in self.transport.commands))
 
     async def test_solar_uses_master_and_includes_online_unselected_sub_groups(self):
-        self.flow._phase_device = 1
+        self.flow._channel_device = 1
         self.flow._available_slaves = ["2"]
         result = await self.open("solar_configuration")
         self.assertEqual(result["step_id"], "solar_configuration")

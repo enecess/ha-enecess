@@ -77,6 +77,32 @@ class Transport:
         return WriteMultipleRegistersResponse(address=address, count=len(values))
 
 
+class PhaseOnlyTransport(Transport):
+    async def read_holding_registers(self, *, address, count, device_id):
+        if address <= 2082 and address + count > 2043:
+            self.commands.append(("read", address, count, device_id))
+            raise OSError("CT registers unavailable")
+        return await super().read_holding_registers(
+            address=address, count=count, device_id=device_id
+        )
+
+    async def write_register(self, *, address, value, device_id):
+        if 2043 <= address <= 2082:
+            self.commands.append(("write", address, value, device_id))
+            raise OSError("CT registers unavailable")
+        return await super().write_register(
+            address=address, value=value, device_id=device_id
+        )
+
+    async def write_registers(self, *, address, values, device_id):
+        if address <= 2082 and address + len(values) > 2043:
+            self.commands.append(("write_multiple", address, values, device_id))
+            raise OSError("CT registers unavailable")
+        return await super().write_registers(
+            address=address, values=values, device_id=device_id
+        )
+
+
 class MultipleRegisterTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         self.modbus = load_runtime()
@@ -184,6 +210,7 @@ class ChannelSettingsTests(SettingsTestCase):
             (3, 2030, 2073),
         ]:
             with self.subTest(device=device):
+                self.transport.commands.clear()
                 errors = await self.settings.async_write_channel_settings(
                     self.client,
                     device,
@@ -197,6 +224,21 @@ class ChannelSettingsTests(SettingsTestCase):
                 self.assertEqual(self.transport.values[phase_start + 9], 2)
                 self.assertEqual(self.transport.values[ct_start], 100)
                 self.assertEqual(self.transport.values[ct_start + 9], 100)
+                self.assertEqual(
+                    self.transport.commands,
+                    [
+                        ("read", phase_start, 10, 255),
+                        ("read", ct_start, 10, 255),
+                        ("write", phase_start, 1, 255),
+                        ("read", phase_start, 1, 255),
+                        ("write", phase_start + 9, 2, 255),
+                        ("read", phase_start + 9, 1, 255),
+                        ("write", ct_start, 100, 255),
+                        ("read", ct_start, 1, 255),
+                        ("write", ct_start + 9, 100, 255),
+                        ("read", ct_start + 9, 1, 255),
+                    ],
+                )
 
     async def test_branch_transformer_accepts_30(self):
         self.transport.values[2043] = 100

@@ -28,7 +28,11 @@ async def async_read_phases(
 
 
 async def async_write_phases(
-    client: EnecessModbusClient, device_index: int, desired: dict[str, str]
+    client: EnecessModbusClient,
+    device_index: int,
+    desired: dict[str, str],
+    *,
+    current: dict[str, str | None] | None = None,
 ) -> dict[str, str]:
     """Save changed phases and return per-channel write or verification errors."""
     base = _base_address(device_index)
@@ -37,18 +41,18 @@ async def async_write_phases(
             raise ValueError(f"Invalid channel phase: {channel}={phase!r}")
     if not desired:
         return {}
-    try:
-        current = (await client.read_holding_registers(base, 10)).registers
-    except _IO_ERRORS:
-        return dict.fromkeys(desired, "phase_write_failed")
+    if current is None:
+        try:
+            current = await async_read_phases(client, device_index)
+        except _IO_ERRORS:
+            return dict.fromkeys(desired, "phase_write_failed")
 
     errors = {}
     for channel, phase in desired.items():
-        offset = _CHANNELS.index(channel)
-        value = _PHASES.index(phase)
-        if current[offset] & 3 == value:
+        if current[channel] == phase:
             continue
-        address = base + offset
+        address = base + _CHANNELS.index(channel)
+        value = _PHASES.index(phase)
         try:
             # Never propagate reserved bits into a write.
             await client.write_register(address, value)

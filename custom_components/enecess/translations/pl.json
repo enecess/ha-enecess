@@ -203,16 +203,8 @@
         "data": {
           "measurement_types": "ecoMain / ecoSub",
           "flow_action": "Działanie",
-          "solar_measurement_types": "ecoSolarMonitor"
-        }
-      },
-      "measurement_types_legacy": {
-        "title": "Rodzaje pomiarów",
-        "description": "Wersja oprogramowania: {firmware_version}\n\nWybierz pomiary, które chcesz wyświetlać. Wymagany jest co najmniej jeden typ.\n\nZaktualizuj oprogramowanie do wersji 139 lub nowszej, aby korzystać z dodatkowych typów pomiarów.",
-        "data": {
-          "measurement_types": "ecoMain / ecoSub",
-          "flow_action": "Działanie",
-          "solar_measurement_types": "ecoSolarMonitor"
+          "solar_measurement_types": "ecoSolarMonitor",
+          "firmware_upgrade_hint": "Zaktualizuj oprogramowanie do wersji 139 lub nowszej, aby korzystać z dodatkowych typów pomiarów."
         }
       }
     },
@@ -318,31 +310,6 @@
           "flow_action": "Działanie"
         }
       },
-      "phase_device": {
-        "title": "Fazy kanałów",
-        "data": {
-          "phase_device": "Urządzenie",
-          "flow_action": "Działanie"
-        },
-        "description": "Wybierz urządzenie, którego fazy kanałów chcesz zmienić."
-      },
-      "channel_phases": {
-        "title": "Fazy kanałów",
-        "description": "Wybierz L1, L2 lub L3 dla każdego kanału urządzenia {device}. Zapisanie zmieni fazy kanałów w urządzeniu.",
-        "data": {
-          "channel_1": "Kanał 1",
-          "channel_2": "Kanał 2",
-          "channel_3": "Kanał 3",
-          "channel_4": "Kanał 4",
-          "channel_5": "Kanał 5",
-          "channel_6": "Kanał 6",
-          "channel_7": "Kanał 7",
-          "channel_8": "Kanał 8",
-          "channel_9": "Kanał 9",
-          "channel_10": "Kanał 10",
-          "flow_action": "Działanie"
-        }
-      },
       "extra_formula": {
         "title": "Dodaj encję formuły",
         "description": "Podaj nazwę encji i wybierz typ wyniku oraz jednostkę. Jeśli jednostka nie jest potrzebna, wybierz liczbę bez jednostki.",
@@ -396,16 +363,8 @@
         "data": {
           "measurement_types": "ecoMain / ecoSub",
           "flow_action": "Działanie",
-          "solar_measurement_types": "ecoSolarMonitor"
-        }
-      },
-      "measurement_types_legacy": {
-        "title": "Rodzaje pomiarów",
-        "description": "Wersja oprogramowania: {firmware_version}\n\nWybierz pomiary, które chcesz wyświetlać. Wymagany jest co najmniej jeden typ.\n\nZaktualizuj oprogramowanie do wersji 139 lub nowszej, aby korzystać z dodatkowych typów pomiarów.",
-        "data": {
-          "measurement_types": "ecoMain / ecoSub",
-          "flow_action": "Działanie",
-          "solar_measurement_types": "ecoSolarMonitor"
+          "solar_measurement_types": "ecoSolarMonitor",
+          "firmware_upgrade_hint": "Zaktualizuj oprogramowanie do wersji 139 lub nowszej, aby korzystać z dodatkowych typów pomiarów."
         }
       },
       "channel_device": {
@@ -525,11 +484,6 @@
       "cannot_connect_local": "Nie można połączyć się z urządzeniem. Sprawdź adres, port TCP 502 i połączenie sieciowe. Firmware starszy niż 136 nie obsługuje Modbus; zaktualizuj ecoMain oficjalnymi narzędziami.",
       "no_measurements_selected": "Wybierz co najmniej jeden rodzaj pomiaru.",
       "measurement_in_use": "Przed odznaczeniem usuń dodatkowe encje korzystające z tego pomiaru.",
-      "phase_read_failed": "Nie można odczytać faz kanałów z urządzenia.",
-      "phase_write_failed": "Nie można zapisać fazy kanału. Sprawdź połączenie z urządzeniem i spróbuj ponownie.",
-      "phase_verify_failed": "Aktualna faza urządzenia nie odpowiada wybranej wartości. Sprawdź kanał i spróbuj ponownie.",
-      "phase_unavailable": "Ustawienia faz kanałów są dostępne tylko dla urządzeń online w trybie lokalnym.",
-      "phase_firmware_too_old": "Konfiguracja faz kanałów wymaga oprogramowania w wersji 139 lub nowszej.",
       "formula_invalid": "Nieprawidłowa składnia lub nieobsługiwane wyrażenie.",
       "formula_sources_invalid": "Wybierz istniejące i obsługiwane encje źródłowe.",
       "formula_name_required": "Podaj nazwę encji.",
@@ -541,14 +495,14 @@
       "settings_write_failed": "Nie można zapisać tego ustawienia lub grupy falownika. Sprawdź połączenie i ponów próbę. Udane zmiany zostaną zachowane.",
       "settings_verify_failed": "Odczytana wartość nie odpowiada ustawieniu lub grupie falownika. Sprawdź wybór i ponów próbę.",
       "settings_unavailable": "Te ustawienia wymagają dostępnego klienta ecoMain w trybie lokalnym.",
-      "settings_firmware_too_old": "Konfiguracja kanałów i ecoSolarMonitor wymaga potwierdzonego oprogramowania w wersji 140 lub nowszej.",
+      "settings_channel_firmware_too_old": "Konfiguracja kanałów wymaga potwierdzonego oprogramowania w wersji 139 lub nowszej.",
+      "settings_firmware_too_old": "Konfiguracja ecoSolarMonitor wymaga potwierdzonego oprogramowania w wersji 140 lub nowszej.",
       "settings_phase_write_failed": "Nie można zapisać ustawienia „Faza” w tej grupie. Sprawdź połączenie i ponów próbę; udane zmiany zostaną zachowane.",
       "settings_phase_verify_failed": "Odczytana wartość ustawienia „Faza” w tej grupie nie odpowiada wyborowi. Ponów próbę.",
       "settings_transformer_write_failed": "Nie można zapisać ustawienia „Przekładnik prądowy” w tej grupie. Sprawdź połączenie i ponów próbę; udane zmiany zostaną zachowane.",
       "settings_transformer_verify_failed": "Odczytana wartość ustawienia „Przekładnik prądowy” w tej grupie nie odpowiada wyborowi. Ponów próbę."
     },
     "abort": {
-      "phase_unavailable": "Ustawienia faz kanałów są dostępne tylko dla urządzeń online w trybie lokalnym.",
       "user_cancelled": "Anulowano.",
       "settings_unavailable": "Te ustawienia wymagają dostępnego klienta ecoMain w trybie lokalnym."
     }
@@ -622,7 +576,7 @@
         "energy": "Energia Czynna (Skumulowana I Przyrost Minutowy)"
       }
     },
-    "phase_device": {
+    "channel_device": {
       "options": {
         "0": "ecoMain",
         "1": "ecoSub 1",

@@ -203,16 +203,8 @@
         "data": {
           "measurement_types": "ecoMain / ecoSub",
           "flow_action": "操作",
-          "solar_measurement_types": "ecoSolarMonitor"
-        }
-      },
-      "measurement_types_legacy": {
-        "title": "测量类型",
-        "description": "固件版本：{firmware_version}\n\n选择需要查看的测量类型，至少选择一项。\n\n更多测量类型需升级至固件 139 或以上。",
-        "data": {
-          "measurement_types": "ecoMain / ecoSub",
-          "flow_action": "操作",
-          "solar_measurement_types": "ecoSolarMonitor"
+          "solar_measurement_types": "ecoSolarMonitor",
+          "firmware_upgrade_hint": "更多测量类型需升级至固件 139 或以上。"
         }
       }
     },
@@ -318,31 +310,6 @@
           "flow_action": "操作"
         }
       },
-      "phase_device": {
-        "title": "通道相位",
-        "data": {
-          "phase_device": "设备",
-          "flow_action": "操作"
-        },
-        "description": "选择需要修改通道相位的设备。"
-      },
-      "channel_phases": {
-        "title": "通道相位",
-        "description": "为 {device} 的各通道选择 L1、L2 或 L3。保存后将更新设备的通道相位。",
-        "data": {
-          "channel_1": "通道 1",
-          "channel_2": "通道 2",
-          "channel_3": "通道 3",
-          "channel_4": "通道 4",
-          "channel_5": "通道 5",
-          "channel_6": "通道 6",
-          "channel_7": "通道 7",
-          "channel_8": "通道 8",
-          "channel_9": "通道 9",
-          "channel_10": "通道 10",
-          "flow_action": "操作"
-        }
-      },
       "extra_formula": {
         "title": "添加公式实体",
         "description": "填写实体名称，并选择计算结果的类型和单位。无需单位时，选择“数值（无单位）”。",
@@ -396,16 +363,8 @@
         "data": {
           "measurement_types": "ecoMain / ecoSub",
           "flow_action": "操作",
-          "solar_measurement_types": "ecoSolarMonitor"
-        }
-      },
-      "measurement_types_legacy": {
-        "title": "测量类型",
-        "description": "固件版本：{firmware_version}\n\n选择需要查看的测量类型，至少选择一项。\n\n更多测量类型需升级至固件 139 或以上。",
-        "data": {
-          "measurement_types": "ecoMain / ecoSub",
-          "flow_action": "操作",
-          "solar_measurement_types": "ecoSolarMonitor"
+          "solar_measurement_types": "ecoSolarMonitor",
+          "firmware_upgrade_hint": "更多测量类型需升级至固件 139 或以上。"
         }
       },
       "channel_device": {
@@ -525,11 +484,6 @@
       "cannot_connect_local": "无法连接到设备。请检查设备地址、TCP 502 端口和网络连接。固件低于 136 不支持 Modbus，请使用官方工具更新 ecoMain。",
       "no_measurements_selected": "请至少选择一种测量类型。",
       "measurement_in_use": "请先移除使用此测量类型的额外实体，再取消选择。",
-      "phase_read_failed": "无法读取设备的通道相位。",
-      "phase_write_failed": "无法保存通道相位，请检查设备连接后重试。",
-      "phase_verify_failed": "设备当前相位与所选值不一致，请检查该通道后重试。",
-      "phase_unavailable": "通道相位设置仅适用于本地模式下在线的设备。",
-      "phase_firmware_too_old": "通道相位设置需要固件 139 或更高版本。",
       "formula_invalid": "公式语法无效或包含不支持的表达式。",
       "formula_sources_invalid": "请选择现有且受支持的源实体。",
       "formula_name_required": "请输入实体名称。",
@@ -541,14 +495,14 @@
       "settings_write_failed": "无法保存此设置或逆变器分组。请检查连接后重试，其他已成功的更改会保留。",
       "settings_verify_failed": "此设置或逆变器分组的设备回读值与选择不一致。请核对选择并重试。",
       "settings_unavailable": "此设置需要本地模式下可用的 ecoMain 客户端。",
-      "settings_firmware_too_old": "通道和 ecoSolarMonitor 配置需要已确认的固件版本 140 或更高版本。",
+      "settings_channel_firmware_too_old": "通道配置需要已确认的固件版本 139 或更高版本。",
+      "settings_firmware_too_old": "ecoSolarMonitor 配置需要已确认的固件版本 140 或更高版本。",
       "settings_phase_write_failed": "无法保存此分组的相位。请检查连接后重试；已成功的更改会保留。",
       "settings_phase_verify_failed": "此分组的相位回读值与选择不一致，请重试。",
       "settings_transformer_write_failed": "无法保存此分组的电流互感器。请检查连接后重试；已成功的更改会保留。",
       "settings_transformer_verify_failed": "此分组的电流互感器回读值与选择不一致，请重试。"
     },
     "abort": {
-      "phase_unavailable": "通道相位设置仅适用于本地模式下在线的设备。",
       "user_cancelled": "已取消。",
       "settings_unavailable": "此设置需要本地模式下可用的 ecoMain 客户端。"
     }
@@ -622,7 +576,7 @@
         "energy": "有功电能（累计及每分钟增量）"
       }
     },
-    "phase_device": {
+    "channel_device": {
       "options": {
         "0": "ecoMain",
         "1": "ecoSub 1",

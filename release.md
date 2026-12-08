@@ -9,7 +9,7 @@ v1.2.0 adds ecoSolarMonitor support and expands local ecoMain configuration.
 ### Highlights
 
 - Added ecoSolarMonitor readings for irradiance, tilt, module temperature, and actual and estimated solar production, with energy and performance ratios for today and yesterday.
-- Added branch CT selection to local channel settings, along with solar settings for PV capacity, module temperature coefficient, and inverter channels.
+- Open **Channel Configuration** to set phases on firmware 139 or later. Firmware 140 or later adds branch CT selection and separate **ecoSolarMonitor Configuration** for PV capacity, module temperature coefficient, and inverter channels.
 - Added solar readings as inputs for custom formulas.
 - Choose the local ecoMain refresh interval during setup or later in **Configure**, even when only the main meter is online. The default is 5 seconds.
 
@@ -22,7 +22,7 @@ v1.2.0 adds ecoSolarMonitor support and expands local ecoMain configuration.
 ### Upgrade Notes
 
 - Upgrade through HACS or, on Home Assistant 2026.11 or later, through Marketplace. Restart Home Assistant after upgrading.
-- ecoSolarMonitor and the new installation settings require local ecoMain firmware **140 or later**. Reload the integration after updating the firmware.
+- Reload the integration after updating local ecoMain firmware so Home Assistant can detect the new capabilities.
 
 ---
 

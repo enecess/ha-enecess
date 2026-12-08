@@ -315,21 +315,21 @@ class FlowNavigationTests(unittest.IsolatedAsyncioTestCase):
         flow = self.flow(True)
         flow._entry.runtime_data = types.SimpleNamespace(modbus_client=client)
         await self.menu(flow, True)
-        await self.choose(flow, "channel_phases", True)
-        result = await flow.async_step_phase_device({"phase_device": "0"})
+        await self.choose(flow, "channel_configuration", True)
+        result = await flow.async_step_channel_device({"channel_device": "0"})
         previous_commands = list(transport.commands)
-        result = await flow.async_step_channel_phases(self.navigation_input(result, "back", channel_1="L2"))
-        self.assertEqual("phase_device", result["step_id"])
+        result = await flow.async_step_channel_configuration(self.navigation_input(result, "back", channel_1={"phase": "L2"}))
+        self.assertEqual("channel_device", result["step_id"])
         self.assertEqual(previous_commands, transport.commands)
-        result = await flow.async_step_phase_device(result["data_schema"]({}))
-        self.assertEqual("L2", result["data_schema"]({})["channel_1"])
+        result = await flow.async_step_channel_device(result["data_schema"]({}))
+        self.assertEqual("L2", result["data_schema"]({})["channel_1"]["phase"])
         previous_commands = list(transport.commands)
-        result = await flow.async_step_channel_phases(self.navigation_input(result, "cancel"))
+        result = await flow.async_step_channel_configuration(self.navigation_input(result, "cancel"))
         self.assertEqual("init", result["step_id"])
         self.assertEqual(previous_commands, transport.commands)
         self.assertFalse(any(command[0] == "write" for command in transport.commands))
 
-    async def test_changing_phase_device_does_not_reuse_another_devices_draft(self):
+    async def test_changing_channel_device_does_not_reuse_another_devices_draft(self):
         from test_ecomain_phase import Transport
         transport = Transport()
         transport.values[3009] = 139
@@ -339,14 +339,14 @@ class FlowNavigationTests(unittest.IsolatedAsyncioTestCase):
         flow._options["ecomain_selected_slaves"] = [1]
         flow._available_slaves = ["1"]
         flow._entry.runtime_data = types.SimpleNamespace(modbus_client=client)
-        await flow.async_step_phase_device()
-        result = await flow.async_step_phase_device({"phase_device": "0"})
-        await flow.async_step_channel_phases(self.navigation_input(result, "back", channel_1="L2"))
-        result = await flow.async_step_phase_device({"phase_device": "1"})
-        self.assertEqual("L1", result["data_schema"]({})["channel_1"])
+        await flow.async_step_channel_device()
+        result = await flow.async_step_channel_device({"channel_device": "0"})
+        await flow.async_step_channel_configuration(self.navigation_input(result, "back", channel_1={"phase": "L2"}))
+        result = await flow.async_step_channel_device({"channel_device": "1"})
+        self.assertEqual("L1", result["data_schema"]({})["channel_1"]["phase"])
         self.assertFalse(any(command[0] == "write" for command in transport.commands))
 
-    async def test_changing_phase_device_while_going_back_discards_old_phase_draft(self):
+    async def test_changing_channel_device_while_going_back_discards_old_phase_draft(self):
         from test_ecomain_phase import Transport
         transport = Transport()
         transport.values[3009] = 139
@@ -357,14 +357,14 @@ class FlowNavigationTests(unittest.IsolatedAsyncioTestCase):
         flow._available_slaves = ["1"]
         flow._entry.runtime_data = types.SimpleNamespace(modbus_client=client)
         await self.menu(flow, True)
-        await self.choose(flow, "channel_phases", True)
-        result = await flow.async_step_phase_device({"phase_device": "0"})
-        result = await flow.async_step_channel_phases(self.navigation_input(result, "back", channel_1="L2"))
-        await flow.async_step_phase_device(self.navigation_input(result, "back", phase_device="1"))
-        result = await self.choose(flow, "channel_phases", True)
-        self.assertEqual("1", result["data_schema"]({})["phase_device"])
-        result = await flow.async_step_phase_device(result["data_schema"]({}))
-        self.assertEqual("L1", result["data_schema"]({})["channel_1"])
+        await self.choose(flow, "channel_configuration", True)
+        result = await flow.async_step_channel_device({"channel_device": "0"})
+        result = await flow.async_step_channel_configuration(self.navigation_input(result, "back", channel_1={"phase": "L2"}))
+        await flow.async_step_channel_device(self.navigation_input(result, "back", channel_device="1"))
+        result = await self.choose(flow, "channel_configuration", True)
+        self.assertEqual("1", result["data_schema"]({})["channel_device"])
+        result = await flow.async_step_channel_device(result["data_schema"]({}))
+        self.assertEqual("L1", result["data_schema"]({})["channel_1"]["phase"])
         self.assertFalse(any(command[0] == "write" for command in transport.commands))
 
     async def test_back_to_slave_selection_cannot_remove_formula_sources(self):
