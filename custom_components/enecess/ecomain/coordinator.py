@@ -307,24 +307,31 @@ class EcoMainCloudCoordinator(DataUpdateCoordinator[dict[str, float]]):
         """Fetch raw cloud payload for main + slaves."""
         targets: dict[int, str] = {0: self._serial, **self._slave_map}
 
-        # Keep every request inside the poll deadline, including failed attempts.
-        results = await asyncio.gather(
-            *(self._api.get_passageway(self._token, hw) for hw in targets.values()),
-            return_exceptions=True,
-        )
-        # Cancellation and account errors affect the entire poll, regardless of
-        # which meter reported them.
-        for error_type in (asyncio.CancelledError, EnecessAuthError):
-            for result in results:
-                if isinstance(result, error_type):
-                    raise result
-        received = {}
-        for index, result in zip(targets, results, strict=True):
-            if isinstance(result, (EnecessApiError, OSError)):
-                continue
-            if isinstance(result, BaseException):
-                raise result
-            received[index] = result
+        async def request(hardware_number: str) -> dict[str, object] | None:
+            try:
+                return await self._api.get_passageway(self._token, hardware_number)
+            except (EnecessApiError, OSError):
+                return None
+
+        requests = [asyncio.create_task(request(hw)) for hw in targets.values()]
+        try:
+            results = await asyncio.gather(*requests)
+        except BaseException as err:
+            # Drain the stale attempt before refreshing the account token. A
+            # request already cancelled takes precedence over an auth error.
+            cancelled = any(task.cancelled() for task in requests)
+            for task in requests:
+                task.cancel()
+            await asyncio.gather(*requests, return_exceptions=True)
+            if cancelled and not isinstance(err, asyncio.CancelledError):
+                raise asyncio.CancelledError from err
+            raise
+
+        received = {
+            index: result
+            for index, result in zip(targets, results, strict=True)
+            if result is not None
+        }
         if not received:
             raise EnecessApiError("No cloud meter responded successfully")
         return received

@@ -60,6 +60,48 @@ class CloudAuthTests(runtime.RealHARuntimeFixture):
         self.assertNotIn("main_all_energy_total_1m", coordinator.data)
         api.generate_token.assert_awaited_once()
 
+    async def test_token_rejection_cleans_up_slow_meter_before_refresh(self):
+        entry, api, coordinator = self.meter_coordinator()
+        old_main_started = asyncio.Event()
+        old_main_cancelled = asyncio.Event()
+        refresh_saw_cleanup = []
+
+        async def request(token, serial):
+            old_token = token == "fictional-token"
+            if serial == runtime.SERIAL:
+                if old_token:
+                    old_main_started.set()
+                try:
+                    await asyncio.sleep(0.27)
+                except asyncio.CancelledError:
+                    if old_token:
+                        await asyncio.sleep(0)
+                        old_main_cancelled.set()
+                    raise
+                raise EnecessApiError("Fictional meter outage")
+            if old_token and serial == "FICTIONAL-SUB-1":
+                await old_main_started.wait()
+                raise EnecessAuthError("expired")
+            return {"ch_info": [{"ch_number": 0, "energy": 99 if old_token else 4}]}
+
+        async def refresh(username, password):
+            refresh_saw_cleanup.append(old_main_cancelled.is_set())
+            return "fictional-new-token"
+
+        api.get_passageway.side_effect = request
+        api.generate_token.side_effect = refresh
+        with patch(
+            "custom_components.enecess.ecomain.coordinator.CONF_CLOUD_UPDATE_TIMEOUT",
+            0.45,
+        ):
+            await coordinator.async_config_entry_first_refresh()
+
+        self.assertEqual(refresh_saw_cleanup, [True])
+        self.assertEqual(entry.data[c.CONST_CLOUD_TOKEN], "fictional-new-token")
+        self.assertEqual(coordinator.data["sub1_ch1_energy_accumulated"], 4)
+        self.assertEqual(coordinator.data["sub2_ch1_energy_accumulated"], 4)
+        self.assertNotIn("main_all_energy_total_1m", coordinator.data)
+
     async def test_meter_cancellation_overrides_ordinary_and_auth_errors(self):
         _, api, coordinator = self.meter_coordinator()
         api.get_passageway.side_effect = [
@@ -329,11 +371,22 @@ class CloudApiTests(unittest.IsolatedAsyncioTestCase):
         session.post.return_value.__aenter__.return_value = response
         return EnecessApi(session, "https://example.invalid")
 
-    async def test_login_server_failure_is_not_auth(self):
+    async def test_login_transport_failure_is_not_auth(self):
         with self.assertRaises(EnecessApiError):
             await self.api(503, {"status": 503}).generate_token(
                 "fictional", "fictional"
             )
+        api = self.api(200, None)
+        api.session.post.return_value.__aenter__.side_effect = OSError(
+            "Fictional network failure"
+        )
+        with self.assertRaises(EnecessApiError):
+            await api.generate_token("fictional", "fictional")
+
+    async def test_login_credential_rejection_is_auth(self):
+        api = self.api(200, {"status": 400})
+        with self.assertRaises(EnecessAuthError):
+            await api.generate_token("fictional", "fictional")
 
     async def test_business_auth_codes_are_auth(self):
         for method in ("get_hardware_list", "get_passageway"):
