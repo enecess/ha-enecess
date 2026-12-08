@@ -34,15 +34,9 @@
         "description": "序列号：{ecomain_serial}\n地址：{ecomain_host}\n\n选择要随此 ecoMain 添加的在线 ecoSub 和 ecoSolarMonitor。没有子设备时可直接继续。",
         "data": {
           "ecomain_selected_slaves": "选择要添加的从机",
+          "modbus_polling": "Modbus 轮询间隔",
+          "local_update_interval": "秒数",
           "flow_action": "操作"
-        },
-        "sections": {
-          "modbus_polling": {
-            "name": "Modbus 轮询间隔",
-            "data": {
-              "local_update_interval": "秒数"
-            }
-          }
         }
       },
       "ecomain_manual": {
@@ -260,16 +254,10 @@
         "description": "- 设备类型：{device_type}\n- 添加方式：{mode}\n- ecoMain 序列号：{ecomain_serial}\n- 已配置额外实体：{extra_entities}",
         "data": {
           "ecomain_selected_slaves": "选择要添加的从机",
+          "modbus_polling": "Modbus 轮询间隔",
+          "local_update_interval": "秒数",
           "extra_action": "下一步操作",
           "flow_action": "操作"
-        },
-        "sections": {
-          "modbus_polling": {
-            "name": "Modbus 轮询间隔",
-            "data": {
-              "local_update_interval": "秒数"
-            }
-          }
         }
       },
       "ecomain_cloud_options": {

@@ -7,7 +7,7 @@ from typing import Any, cast
 from homeassistant import config_entries
 from homeassistant.components import zeroconf
 from homeassistant.const import Platform
-from homeassistant.data_entry_flow import FlowResult, section
+from homeassistant.data_entry_flow import FlowResult
 from homeassistant.helpers import device_registry as dr, entity_registry as er, selector
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import SelectSelectorMode
@@ -111,9 +111,6 @@ except ImportError:
     from homeassistant.components.zeroconf import ZeroconfServiceInfo
 
 
-MODBUS_POLLING_SECTION = "modbus_polling"
-
-
 @dataclass(frozen=True)
 class DiscoveredDevice:
     """Describe a local device found through multicast discovery."""
@@ -124,25 +121,21 @@ class DiscoveredDevice:
     ip: str | None
 
 
-def _modbus_polling_fields(interval: int) -> dict[vol.Optional, section]:
+def _modbus_polling_fields(
+    interval: int,
+) -> dict[vol.Optional, str | selector.SelectSelector]:
+    """Show a standalone heading above the seconds dropdown."""
     return {
-        vol.Optional(MODBUS_POLLING_SECTION, default={}): section(
-            vol.Schema(
-                {
-                    vol.Required(
-                        CONST_LOCAL_UPDATE_INTERVAL, default=str(interval)
-                    ): selector.SelectSelector(
-                        selector.SelectSelectorConfig(
-                            options=[
-                                str(value) for value in CONF_LOCAL_UPDATE_INTERVAL_CHOICES
-                            ],
-                            mode=SelectSelectorMode.DROPDOWN,
-                        )
-                    )
-                }
-            ),
-            {"collapsed": False},
-        )
+        # HA renders an empty constant as just its translated field label.
+        vol.Optional("modbus_polling"): "",
+        vol.Optional(
+            CONST_LOCAL_UPDATE_INTERVAL, default=str(interval)
+        ): selector.SelectSelector(
+            selector.SelectSelectorConfig(
+                options=[str(value) for value in CONF_LOCAL_UPDATE_INTERVAL_CHOICES],
+                mode=SelectSelectorMode.DROPDOWN,
+            )
+        ),
     }
 
 
@@ -750,9 +743,9 @@ class ConfigFlow(
             ):
                 return self.async_abort(reason="already_configured")  # type: ignore[return-value]
             else:
-                if MODBUS_POLLING_SECTION in user_input:
+                if CONST_LOCAL_UPDATE_INTERVAL in user_input:
                     local_config[CONST_LOCAL_UPDATE_INTERVAL] = int(
-                        user_input[MODBUS_POLLING_SECTION][CONST_LOCAL_UPDATE_INTERVAL]
+                        user_input[CONST_LOCAL_UPDATE_INTERVAL]
                     )
                 self._entry_data = {
                     CONST_DEVICE_TYPE: CONST_DEVICE_ECOMAIN,
@@ -1594,10 +1587,8 @@ class EnecessOptionsFlow(
             errors = await self._async_refresh_available_slaves()
             return await self._show_options_menu(errors)
 
-        if MODBUS_POLLING_SECTION in user_input:
-            interval = int(
-                user_input[MODBUS_POLLING_SECTION][CONST_LOCAL_UPDATE_INTERVAL]
-            )
+        if CONST_LOCAL_UPDATE_INTERVAL in user_input:
+            interval = int(user_input[CONST_LOCAL_UPDATE_INTERVAL])
             if interval != self._options.get(
                 CONST_LOCAL_UPDATE_INTERVAL, CONF_LOCAL_UPDATE_INTERVAL
             ):

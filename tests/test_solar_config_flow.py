@@ -141,12 +141,12 @@ class SolarFlowTests(unittest.IsolatedAsyncioTestCase):
         result = await flow.async_step_init()
         result = await self.submit(
             flow, result, ecomain_selected_slaves=[], extra_action="finish",
-            modbus_polling={"local_update_interval": "30"},
+            local_update_interval="30",
         )
         self.assertEqual(result["type"], "form")
         self.assertEqual(result["errors"], {"base": "no_measurements_selected"})
         self.assertEqual(flow._options["ecomain_selected_slaves"], [4])
-        self.assertEqual({"local_update_interval": "30"}, result["data_schema"]({})["modbus_polling"])
+        self.assertEqual("30", result["data_schema"]({})["local_update_interval"])
         self.assertEqual(5, flow._entry.options["local_update_interval"])
         flow._update_entry_data.assert_not_called()
         result = await self.submit(flow, result, ecomain_selected_slaves=["4"])

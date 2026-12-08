@@ -141,7 +141,7 @@ class DiscoveryFlowTests(RealHARuntimeFixture):
         self.assertEqual(result["step_id"], "ecomain_local_setup")
         self.assertNotIn("ecomain_selected_slaves", result["data_schema"]({}))
         result = await manager.async_configure(
-            flow_id, {"modbus_polling": {"local_update_interval": "30"}}
+            flow_id, {"local_update_interval": "30"}
         )
         self.assertEqual(result["step_id"], "measurement_types_local")
         result = await manager.async_configure(
@@ -170,7 +170,7 @@ class DiscoveryFlowTests(RealHARuntimeFixture):
         restarted = await manager.async_configure(flow_id, {})
         self.assertEqual(restarted["step_id"], "ecomain_local_setup")
         self.assertEqual(
-            restarted["data_schema"]({})["modbus_polling"], {"local_update_interval": "5"}
+            restarted["data_schema"]({})["local_update_interval"], "5"
         )
         restarted = await manager.async_configure(flow_id, {})
         self.assertEqual(restarted["step_id"], "measurement_types_local")

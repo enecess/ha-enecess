@@ -57,7 +57,7 @@ class JourneyCancellationTests(unittest.IsolatedAsyncioTestCase):
             'ecomain_auto_scan': {'ecomain_serial': 'TEST-JOURNEY-01'},
             'ecomain_local_confirm': {},
             'ecomain_local_setup': {'ecomain_selected_slaves': ['1'],
-                                    'modbus_polling': {'local_update_interval': '30'}},
+                                    'local_update_interval': '30'},
             'ecomain_cloud_login': {'username': 'test@example.invalid', 'password': 'fake-password'},
             'ecoplug_cloud_login': {'username': 'test@example.invalid', 'password': 'fake-password'},
             'ecomain_cloud_master': {'ecomain_cloud_master_id': '1'},
@@ -148,7 +148,7 @@ class JourneyCancellationTests(unittest.IsolatedAsyncioTestCase):
                     self.assertEqual({}, result['errors'])
                     self.assertEqual(calls, transport.commands)
                     defaults = result['data_schema']({})
-                    self.assertEqual({'local_update_interval': '30'}, defaults['modbus_polling'])
+                    self.assertEqual('30', defaults['local_update_interval'])
                     self.assertEqual(['1'] if online else None, defaults.get('ecomain_selected_slaves'))
                     while result['step_id'] != 'extra_entities':
                         result = await self.submit(flow, result)
@@ -187,7 +187,7 @@ class JourneyCancellationTests(unittest.IsolatedAsyncioTestCase):
         with patch.object(self.module, 'EnecessModbusClient', return_value=new_client):
             result = await self.submit(flow, result)
         self.assertTrue(transport.commands)
-        self.assertEqual({'local_update_interval': '5'}, result['data_schema']({})['modbus_polling'])
+        self.assertEqual('5', result['data_schema']({})['local_update_interval'])
         result = await self.submit(flow, result, ecomain_selected_slaves=[])
         result = await self.submit(flow, result, measurement_types=['voltage'])
         result = await self.submit(flow, result, extra_action='finish')

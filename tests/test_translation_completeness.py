@@ -51,18 +51,18 @@ class TranslationCompletenessTests(unittest.TestCase):
                 resources = json.loads(path.read_text(encoding="utf-8"))
                 setup = resources["config"]["step"]["ecomain_local_setup"]
                 options = resources["options"]["step"]["init"]
-                self.assertEqual(setup["title"], options["title"])
-                for step in (setup, options):
-                    sections = step.get("sections", {})
-                    self.assertIn("modbus_polling", sections)
-                    polling = sections["modbus_polling"]
-                    self.assertTrue(polling["name"])
-                    self.assertTrue(polling["data"]["local_update_interval"])
-                    self.assertNotIn("local_update_interval", step["data"])
-                    if path.stem == "zh-Hans":
-                        self.assertEqual("设备设置", step["title"])
-                        self.assertEqual("Modbus 轮询间隔", polling["name"])
-                        self.assertEqual("秒数", polling["data"]["local_update_interval"])
                 cloud = resources["options"]["step"]["ecomain_cloud_options"]
+                self.assertEqual(setup["title"], options["title"])
                 self.assertNotEqual(options["title"], cloud["title"])
-                self.assertNotIn("modbus_polling", cloud.get("sections", {}))
+                for key in ("modbus_polling", "local_update_interval"):
+                    self.assertEqual(setup["data"][key], options["data"][key])
+                    self.assertNotIn(key, cloud["data"])
+                for step in (setup, options):
+                    self.assertNotIn("modbus_polling", step.get("sections", {}))
+                if path.stem in ("strings", "en"):
+                    self.assertEqual("Modbus Polling Interval", setup["data"]["modbus_polling"])
+                    self.assertEqual("Seconds", setup["data"]["local_update_interval"])
+                elif path.stem == "zh-Hans":
+                    self.assertEqual("设备设置", setup["title"])
+                    self.assertEqual("Modbus 轮询间隔", setup["data"]["modbus_polling"])
+                    self.assertEqual("秒数", setup["data"]["local_update_interval"])

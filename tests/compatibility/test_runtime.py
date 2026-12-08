@@ -254,6 +254,18 @@ class RealHARuntimeTests(RealHARuntimeFixture):
         options = config_entries.options
         manager = config_entries.flow
 
+        def assert_polling_controls(form, seconds):
+            controls = FlowManagerResourceView(None)._prepare_result_json(form)["data_schema"]
+            self.assertEqual(
+                [control["name"] for control in controls[-3:-1]],
+                ["modbus_polling", "local_update_interval"],
+            )
+            heading, dropdown = controls[-3:-1]
+            self.assertEqual(heading["type"], "constant")
+            self.assertEqual(heading["value"], "")
+            self.assertEqual(dropdown["selector"]["select"]["mode"], "dropdown")
+            self.assertEqual(dropdown["default"], seconds)
+
         with (
             patch(
                 "homeassistant.config_entries._async_get_flow_handler",
@@ -274,15 +286,8 @@ class RealHARuntimeTests(RealHARuntimeFixture):
             ):
                 form = await manager.async_configure(flow_id, values)
             self.assertEqual(form["step_id"], "ecomain_local_setup")
-            controls = FlowManagerResourceView(None)._prepare_result_json(form)["data_schema"]
-            polling = controls[-2]
-            self.assertEqual(polling["name"], "modbus_polling")
-            self.assertEqual(polling["type"], "expandable")
-            self.assertTrue(polling["expanded"])
-            self.assertEqual(polling["default"], {"local_update_interval": "5"})
-            form = await manager.async_configure(
-                flow_id, {"modbus_polling": {"local_update_interval": "30"}}
-            )
+            assert_polling_controls(form, "5")
+            form = await manager.async_configure(flow_id, {"local_update_interval": "30"})
             self.assertEqual(form["step_id"], "measurement_types_local")
             await manager.async_configure(flow_id, {"measurement_types": ["power"]})
             result = await manager.async_configure(flow_id, {"extra_action": "finish"})
@@ -297,13 +302,9 @@ class RealHARuntimeTests(RealHARuntimeFixture):
 
             form = await options.async_init(entry.entry_id)
             self.assertEqual(form["step_id"], "init")
-            controls = FlowManagerResourceView(None)._prepare_result_json(form)["data_schema"]
-            polling = controls[-2]
-            self.assertEqual(polling["name"], "modbus_polling")
-            self.assertTrue(polling["expanded"])
-            self.assertEqual(polling["default"], {"local_update_interval": "30"})
+            assert_polling_controls(form, "30")
             result = await options.async_configure(
-                form["flow_id"], {"modbus_polling": {"local_update_interval": "60"}}
+                form["flow_id"], {"local_update_interval": "60"}
             )
             self.assertEqual(result["type"], "create_entry")
             self.assertIs(type(entry.options["local_update_interval"]), int)
@@ -316,9 +317,7 @@ class RealHARuntimeTests(RealHARuntimeFixture):
                 entry.runtime_data.coordinator.update_interval, timedelta(seconds=60)
             )
             form = await options.async_init(entry.entry_id)
-            self.assertEqual(
-                form["data_schema"]({})["modbus_polling"], {"local_update_interval": "60"}
-            )
+            self.assertEqual(form["data_schema"]({})["local_update_interval"], "60")
             options.async_abort(form["flow_id"])
             self.assertTrue(await config_entries.async_unload(entry.entry_id))
 

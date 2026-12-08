@@ -34,15 +34,9 @@
         "description": "Numero di serie: {ecomain_serial}\nIndirizzo: {ecomain_host}\n\nSeleziona gli ecoSub e l’ecoSolarMonitor online da aggiungere con questo ecoMain. Se non sono presenti, continua senza selezionare nulla.",
         "data": {
           "ecomain_selected_slaves": "Seleziona i dispositivi secondari da aggiungere",
+          "modbus_polling": "Intervallo di polling Modbus",
+          "local_update_interval": "Secondi",
           "flow_action": "Azione"
-        },
-        "sections": {
-          "modbus_polling": {
-            "name": "Intervallo di polling Modbus",
-            "data": {
-              "local_update_interval": "Secondi"
-            }
-          }
         }
       },
       "ecomain_manual": {
@@ -260,16 +254,10 @@
         "description": "- Tipo di dispositivo: {device_type}\n- Metodo di aggiunta: {mode}\n- Numero di serie ecoMain: {ecomain_serial}\n- Entità aggiuntive configurate: {extra_entities}",
         "data": {
           "ecomain_selected_slaves": "Seleziona i dispositivi secondari da aggiungere",
+          "modbus_polling": "Intervallo di polling Modbus",
+          "local_update_interval": "Secondi",
           "extra_action": "Azione successiva",
           "flow_action": "Azione"
-        },
-        "sections": {
-          "modbus_polling": {
-            "name": "Intervallo di polling Modbus",
-            "data": {
-              "local_update_interval": "Secondi"
-            }
-          }
         }
       },
       "ecomain_cloud_options": {

@@ -39,29 +39,31 @@ class OptionsJourneyTests(unittest.IsolatedAsyncioTestCase):
                 flow = self.options_flow(mode=mode)
                 result = await flow.async_step_init()
                 fields = {str(key): control for key, control in result["data_schema"].schema.items()}
-                self.assertEqual(["ecomain_selected_slaves", "modbus_polling", "extra_action"], list(fields))
-                section = fields["modbus_polling"]
-                self.assertFalse(section.options["collapsed"])
-                interval = next(iter(section.schema.schema.values()))
+                self.assertEqual(
+                    ["ecomain_selected_slaves", "modbus_polling", "local_update_interval", "extra_action"],
+                    list(fields),
+                )
+                self.assertEqual("", fields["modbus_polling"])
+                interval = fields["local_update_interval"]
                 self.assertEqual(["1", "5", "10", "30", "60"], interval.config["options"])
                 self.assertEqual("dropdown", interval.config["mode"])
-                self.assertEqual({"local_update_interval": "5"}, result["data_schema"]({})["modbus_polling"])
+                self.assertEqual("5", result["data_schema"]({})["local_update_interval"])
 
     async def test_local_polling_interval_rejects_unoffered_value(self):
         flow = self.options_flow()
         result = await flow.async_step_init()
-        self.assertIn("modbus_polling", result["data_schema"]({}))
+        self.assertIn("local_update_interval", result["data_schema"]({}))
         with self.assertRaises(vol.Invalid) as error:
-            await self.submit(flow, result, modbus_polling={"local_update_interval": "2"})
-        self.assertEqual(["modbus_polling", "local_update_interval"], error.exception.path)
+            await self.submit(flow, result, local_update_interval="2")
+        self.assertEqual(["local_update_interval"], error.exception.path)
 
     async def test_local_polling_intervals_save_integer_seconds(self):
         for choice in ("1", "5", "10", "30", "60"):
             with self.subTest(choice=choice):
                 flow = self.options_flow(interval=10 if choice == "30" else 30)
                 result = await flow.async_step_init()
-                self.assertIn("modbus_polling", result["data_schema"]({}))
-                result = await self.submit(flow, result, modbus_polling={"local_update_interval": choice})
+                self.assertIn("local_update_interval", result["data_schema"]({}))
+                result = await self.submit(flow, result, local_update_interval=choice)
                 self.assertEqual("create_entry", result["type"])
                 saved = result["data"]["local_update_interval"]
                 self.assertIs(type(saved), int)
@@ -71,7 +73,7 @@ class OptionsJourneyTests(unittest.IsolatedAsyncioTestCase):
     async def test_default_local_polling_interval_can_remain_implicit(self):
         flow = self.options_flow()
         result = await flow.async_step_init()
-        self.assertEqual({"local_update_interval": "5"}, result["data_schema"]({}).get("modbus_polling"))
+        self.assertEqual("5", result["data_schema"]({}).get("local_update_interval"))
         result = await self.submit(flow, result)
         self.assertEqual("create_entry", result["type"])
         self.assertNotIn("local_update_interval", result["data"])
@@ -85,9 +87,9 @@ class OptionsJourneyTests(unittest.IsolatedAsyncioTestCase):
             result = await flow.async_step_init()
         self.assertEqual({"base": "cannot_connect_local"}, result["errors"])
         defaults = result["data_schema"]({})
-        self.assertEqual({"local_update_interval": "5"}, defaults.get("modbus_polling"))
+        self.assertEqual("5", defaults.get("local_update_interval"))
         self.assertEqual(["1", "2"], defaults["ecomain_selected_slaves"])
-        result = await self.submit(flow, result, modbus_polling={"local_update_interval": "10"})
+        result = await self.submit(flow, result, local_update_interval="10")
         self.assertEqual("create_entry", result["type"])
         self.assertEqual(10, result["data"]["local_update_interval"])
         self.assertEqual([1, 2], result["data"]["ecomain_selected_slaves"])
@@ -95,14 +97,14 @@ class OptionsJourneyTests(unittest.IsolatedAsyncioTestCase):
     async def test_cancel_from_options_menu_discards_polling_interval_draft(self):
         flow = self.options_flow(interval=30)
         result = await flow.async_step_init()
-        self.assertEqual({"local_update_interval": "30"}, result["data_schema"]({}).get("modbus_polling"))
+        self.assertEqual("30", result["data_schema"]({}).get("local_update_interval"))
         result = await self.submit(
-            flow, result, modbus_polling={"local_update_interval": "60"}, extra_action="measurement_types"
+            flow, result, local_update_interval="60", extra_action="measurement_types"
         )
         self.assertEqual("measurement_types_local", result["step_id"])
         result = await self.submit(flow, result, measurement_types=["power"])
         self.assertEqual("init", result["step_id"])
-        self.assertEqual({"local_update_interval": "60"}, result["data_schema"]({})["modbus_polling"])
+        self.assertEqual("60", result["data_schema"]({})["local_update_interval"])
         result = await self.submit(flow, result, extra_action="cancel")
         self.assertEqual("abort", result["type"])
         self.assertEqual("user_cancelled", result["reason"])
@@ -121,10 +123,10 @@ class OptionsJourneyTests(unittest.IsolatedAsyncioTestCase):
                 )
                 result = await self.submit(
                     flow, result, ecomain_selected_slaves=[],
-                    modbus_polling={"local_update_interval": "30"}, extra_action="finish",
+                    local_update_interval="30", extra_action="finish",
                 )
                 self.assertEqual({"base": "slave_in_use"}, result["errors"])
-                self.assertEqual({"local_update_interval": "30"}, result["data_schema"]({})["modbus_polling"])
+                self.assertEqual("30", result["data_schema"]({})["local_update_interval"])
                 self.assertEqual(5, flow._entry.options["local_update_interval"])
                 flow._async_remove_stale_sensor_entries.assert_not_called()
                 flow._update_entry_data.assert_not_called()
@@ -160,7 +162,8 @@ class OptionsJourneyTests(unittest.IsolatedAsyncioTestCase):
                 ) as cleanup:
                     result = await flow.async_step_init()
                     self.assertEqual("ecoplug_select", result["step_id"])
-                    self.assertNotIn("modbus_polling", result["data_schema"]({}))
+                    self.assertNotIn("modbus_polling", result["data_schema"].schema)
+                    self.assertNotIn("local_update_interval", result["data_schema"].schema)
                     self.assertEqual(["TEST-PLUG-A"], result["data_schema"]({})["ecoplug_selected"])
                     api.generate_token.assert_awaited_once_with("test@example.invalid", "fake-password")
                     api.get_hardware_list.assert_awaited_once_with("fake-new-token", hardware_type=2)
@@ -344,7 +347,8 @@ class OptionsJourneyTests(unittest.IsolatedAsyncioTestCase):
             result = await flow.async_step_init()
         self.assertEqual("ecomain_cloud_options", result["step_id"])
         self.assertEqual(["1"], flow._available_slaves)
-        self.assertNotIn("modbus_polling", result["data_schema"]({}))
+        self.assertNotIn("modbus_polling", result["data_schema"].schema)
+        self.assertNotIn("local_update_interval", result["data_schema"].schema)
         result = await self.submit(flow, result, extra_action="finish")
         self.assertEqual([1, 2], result["data"]["ecomain_selected_slaves"])
         self.assertEqual({1: "TEST-OPTIONS-JOURNEY_1", 2: "TEST-OPTIONS-JOURNEY_2"},

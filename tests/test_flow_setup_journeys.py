@@ -40,14 +40,14 @@ class SetupJourneyTests(unittest.IsolatedAsyncioTestCase):
         r = await self.submit(f, r)
         self.assertEqual('ecomain_local_setup', r['step_id'])
         defaults = r['data_schema']({})
-        self.assertEqual({'local_update_interval': '5'}, defaults.get('modbus_polling'))
+        self.assertEqual('5', defaults.get('local_update_interval'))
         if slaves:
             self.assertEqual(list(slaves), defaults['ecomain_selected_slaves'])
         else:
             self.assertNotIn('ecomain_selected_slaves', defaults)
         fields = list(map(str, r['data_schema'].schema))
-        self.assertEqual(['modbus_polling', 'flow_action'], fields[-2:])
-        r = await self.submit(f, r, modbus_polling={'local_update_interval': '30'})
+        self.assertEqual(['modbus_polling', 'local_update_interval', 'flow_action'], fields[-3:])
+        r = await self.submit(f, r, local_update_interval='30')
         self.assertEqual('measurement_types_local', r['step_id'])
         r = await self.submit(f, r, measurement_types=['power'])
         return f, r
@@ -135,7 +135,7 @@ class SetupJourneyTests(unittest.IsolatedAsyncioTestCase):
                         r = await self.submit(f, r, flow_action='back')
                         self.assertEqual(expected, r['step_id'])
                         if expected == 'ecomain_local_setup':
-                            self.assertEqual({'local_update_interval': '30'}, r['data_schema']({})['modbus_polling'])
+                            self.assertEqual('30', r['data_schema']({})['local_update_interval'])
                     f._async_validate_local_device.assert_awaited_once()
                     self.assertEqual(1 if mode == 'auto' else 0, f._async_mdns_scan.await_count)
 
@@ -233,7 +233,7 @@ class SetupJourneyTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual([], f._extra_entities)
         self.assertIsNone(f._measurement_types)
         r = await self.submit(f, r)
-        self.assertEqual({'local_update_interval': '5'}, r['data_schema']({})['modbus_polling'])
+        self.assertEqual('5', r['data_schema']({})['local_update_interval'])
         r = await self.submit(f, r, ecomain_selected_slaves=[])
         r = await self.submit(f, r, measurement_types=['voltage'])
         r = await self.submit(f, r, extra_action='finish')
@@ -254,7 +254,8 @@ class SetupJourneyTests(unittest.IsolatedAsyncioTestCase):
                 f._async_validate_local_device = AsyncMock(return_value={'base': 'cannot_connect'})
                 r = await self.submit(f, r)
                 self.assertEqual('cannot_connect', r['errors']['base'])
-                self.assertNotIn('modbus_polling', r['data_schema']({}))
+                self.assertNotIn('modbus_polling', r['data_schema'].schema)
+                self.assertNotIn('local_update_interval', r['data_schema'].schema)
                 if back:
                     r = await self.submit(f, r, flow_action='back')
                     self.assertEqual('ecomain_local_confirm', r['step_id'])
@@ -270,7 +271,7 @@ class SetupJourneyTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual('ecomain_local_setup', r['step_id'])
                 self.assertFalse(r.get('errors'))
                 self.assertNotIn('ecomain_selected_slaves', r['data_schema']({}))
-                r = await self.submit(f, r, modbus_polling={'local_update_interval': '30'})
+                r = await self.submit(f, r, local_update_interval='30')
                 self.assertEqual('measurement_types_local', r['step_id'])
                 r = await self.submit(f, r, measurement_types=['power'])
                 r = await self.submit(f, r, extra_action='finish')
@@ -305,7 +306,7 @@ class SetupJourneyTests(unittest.IsolatedAsyncioTestCase):
         r = await self.submit(f, r, ecomain_serial='TEST-RETRY-AUTO-01')
         r = await self.submit(f, r)
         self.assertEqual('ecomain_local_setup', r['step_id'])
-        self.assertEqual({'local_update_interval': '5'}, r['data_schema']({})['modbus_polling'])
+        self.assertEqual('5', r['data_schema']({})['local_update_interval'])
         r = await self.submit(f, r)
         self.assertEqual('measurement_types_local', r['step_id'])
         r = await self.submit(f, r, measurement_types=['power'])
