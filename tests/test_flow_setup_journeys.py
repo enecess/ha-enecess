@@ -2,7 +2,7 @@
 
 import types
 import unittest
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, MagicMock
 
 from flow_test_support import load_flow, submit_values
 
@@ -98,6 +98,51 @@ class SetupJourneyTests(unittest.IsolatedAsyncioTestCase):
         r = await self.submit(f, r, extra_action='finish')
         self.assertEqual('TEST-CLOUD-02', r['data']['ecomain_serial'])
         self.assertEqual({1: 'TEST-CLOUD-02_1'}, r['data']['ecomain_cloud_slave_map'])
+
+    async def test_cloud_hardware_discovery_preserves_good_choices_and_can_retry(self):
+        flow = self.flow()
+        session = MagicMock()
+        login = MagicMock(status=200)
+        login.json = AsyncMock(return_value={"status": 200, "data": {"token": "fake-token"}})
+        session.post.return_value.__aenter__.return_value = login
+        hardware = MagicMock(status=200)
+        hardware.json = AsyncMock(side_effect=[
+            {"status": 200, "data": [{"id": 16}]},
+            {"status": 200, "data": [
+                None,
+                {"id": None, "hardware_number": "TEST-NIL"},
+                {"id": "17", "hardware_number": "TEST-VALID-MAIN"},
+            ]},
+            {"status": 200, "data": [{"hardware_number": "TEST-BAD-SUFFIX"}]},
+            {"status": 200, "data": [
+                {"hardware_number": "TEST-BAD-SUFFIX"},
+                {"hardware_number": "TEST-VALID-MAIN_2"},
+            ]},
+        ])
+        session.get.return_value.__aenter__.return_value = hardware
+        flow._cloud_api = self.m.EnecessApi(session, "https://example.invalid")
+
+        result = await flow.async_step_user()
+        result = await self.submit(flow, result, device_type="ecomain")
+        result = await self.submit(flow, result, mode="cloud")
+        credentials = {"username": "user@example.invalid", "password": "fake-password"}
+        result = await self.submit(flow, result, **credentials)
+        self.assertEqual("ecomain_cloud_login", result["step_id"])
+        self.assertEqual({"base": "cannot_connect"}, result["errors"])
+        result = await self.submit(flow, result, **credentials)
+        self.assertEqual("17", result["data_schema"]({})["ecomain_cloud_master_id"])
+        result = await self.submit(flow, result, ecomain_cloud_master_id="17")
+        self.assertEqual("ecomain_cloud_master", result["step_id"])
+        self.assertEqual({"base": "cannot_connect"}, result["errors"])
+        result = await self.submit(flow, result, ecomain_cloud_master_id="17")
+        self.assertEqual(["2"], result["data_schema"]({})["ecomain_selected_slaves"])
+        self.assertEqual("17", session.get.call_args.kwargs["params"]["parent_id"])
+        result = await self.submit(flow, result, ecomain_selected_slaves=["2"])
+        result = await self.submit(flow, result, measurement_types=["power"])
+        result = await self.submit(flow, result, extra_action="finish")
+        self.assertEqual("create_entry", result["type"])
+        self.assertEqual("TEST-VALID-MAIN", result["data"]["ecomain_serial"])
+        self.assertEqual({2: "TEST-VALID-MAIN_2"}, result["data"]["ecomain_cloud_slave_map"])
 
     async def test_cloud_credentials_change_refreshes_devices_and_saved_credentials(self):
         f, r = await self.cloud()

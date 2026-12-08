@@ -603,6 +603,7 @@
       "options": {
         "continue": "Weiter",
         "save": "Speichern",
+        "retry": "Erneut versuchen",
         "back": "Zurück",
         "cancel": "Abbrechen"
       }

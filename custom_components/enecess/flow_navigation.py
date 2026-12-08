@@ -246,6 +246,8 @@ class FlowNavigationMixin:
                 **{**form, "data_schema": vol.Schema(fields)}
             )
         action = "save" if step in SAVE_STEPS else "continue"
+        if step == "ecoplug_select" and not fields:
+            action = "retry"
         actions = [action]
         if (
             len(self._navigation_history) > 1

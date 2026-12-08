@@ -15,7 +15,7 @@ import voluptuous as vol
 from zeroconf import ServiceStateChange
 from zeroconf.asyncio import AsyncServiceBrowser, AsyncServiceInfo
 
-from .client_api import EnecessApi, EnecessApiError, EnecessAuthError
+from .client_api import EnecessApi, EnecessApiError, EnecessAuthError, ecosub_index
 from .client_modbus import EnecessModbusClient
 from .const import (
     CONF_CLOUD_BASE_URL,
@@ -970,11 +970,8 @@ class ConfigFlow(
 
         if user_input is None:
             options = {
-                str(int(m["id"])): str(
-                    m.get("name") or m.get("hardware_number") or m["id"]
-                )
+                str(int(m["id"])): str(m.get("name") or m["hardware_number"])
                 for m in masters
-                if "id" in m
             }
             default_master = next(iter(options)) if options else None
             return self.async_show_form(  # type: ignore[return-value]
@@ -991,14 +988,10 @@ class ConfigFlow(
 
         master_id = int(user_input[CONST_ECOMAIN_CLOUD_MASTER_ID])
         ecomain_cloud_master = next(
-            (m for m in masters if int(m.get("id", -1)) == master_id), None
+            (m for m in masters if int(m["id"]) == master_id), None
         )
-        self._ecomain_cloud_config[CONST_ECOMAIN_CLOUD_MASTER] = ecomain_cloud_master
         if ecomain_cloud_master is None:
             return self.async_abort(reason="no_devices_found")  # type: ignore[return-value]
-
-        serial = str(ecomain_cloud_master.get("hardware_number"))
-        self._ecomain_cloud_config[CONST_ECOMAIN_SERIAL] = serial
 
         try:
             ecomain_cloud_slaves = await api.get_hardware_list(
@@ -1015,9 +1008,13 @@ class ConfigFlow(
             result["errors"] = {"base": "cannot_connect"}
             return result
         for slave in ecomain_cloud_slaves:
-            slave_index = self._get_slave_index(slave)
+            slave_index = ecosub_index(slave["hardware_number"])
             if slave_index is not None:
                 slave["index"] = slave_index
+        self._ecomain_cloud_config[CONST_ECOMAIN_CLOUD_MASTER] = ecomain_cloud_master
+        self._ecomain_cloud_config[CONST_ECOMAIN_SERIAL] = ecomain_cloud_master[
+            "hardware_number"
+        ]
         self._ecomain_cloud_config[CONST_ECOMAIN_CLOUD_SLAVES] = ecomain_cloud_slaves
 
         return await self.async_step_ecomain_cloud_confirm()  # type: ignore[return-value]
@@ -1082,7 +1079,7 @@ class ConfigFlow(
 
         cloud_master = self._ecomain_cloud_config.get(CONST_ECOMAIN_CLOUD_MASTER)
         assert cloud_master is not None
-        serial = str(cloud_master.get("hardware_number"))
+        serial = cloud_master["hardware_number"]
 
         cloud_slaves = self._ecomain_cloud_config.get(CONST_ECOMAIN_CLOUD_SLAVES)
 
@@ -1090,11 +1087,11 @@ class ConfigFlow(
         slave_map = {}
         for sid_str in selected_slaves:
             slave = next(
-                (s for s in cloud_slaves if self._get_slave_index(s) == int(sid_str)),
+                (s for s in cloud_slaves if s.get("index") == int(sid_str)),
                 {},
             )
             if slave:
-                slave_map[int(sid_str)] = str(slave["hardware_number"])
+                slave_map[int(sid_str)] = slave["hardware_number"]
 
         if self._entry_by_unique_id(f"ecomain:{serial}:mode_cloud") is not None:
             return self.async_abort(reason="already_configured")  # type: ignore[return-value]
@@ -1495,13 +1492,6 @@ class ConfigFlow(
             allowed.add("4")
         return sorted({int(s) for s in slaves if s in allowed})
 
-    def _get_slave_index(self, slave: dict[str, Any]) -> int | None:
-        hardware_number = str(slave.get("hardware_number") or "")
-        suffix = hardware_number.rsplit("_", maxsplit=1)[-1] if hardware_number else ""
-        if suffix.isdigit():
-            return int(suffix)
-        return None
-
     def _entry_by_unique_id(self, unique_id: str):
         return next(
             (
@@ -1699,7 +1689,7 @@ class EnecessOptionsFlow(
         self, user_input: dict[str, Any] | None = None
     ) -> FlowResult:
         """Choose which cloud ecoPlug devices belong to the entry."""
-        if user_input is None:
+        if user_input is None or not self._ecoplug_devices:
             errors = await self._async_refresh_ecoplug_devices()
             return self._show_ecoplug_select_form(errors=errors)
 
@@ -1752,6 +1742,12 @@ class EnecessOptionsFlow(
         self, errors: dict[str, str] | None = None
     ) -> FlowResult:
         options = build_plug_options(self._ecoplug_devices)
+        if not options:
+            return self.async_show_form(
+                step_id="ecoplug_select",
+                data_schema=vol.Schema({}),
+                errors=errors or {},
+            )
         current = {
             str(device.get("hardware_number"))
             for device in self._entry.data.get(CONST_ECOPLUG_DEVICES, [])
@@ -2052,9 +2048,7 @@ class EnecessOptionsFlow(
             )
             masters = await api.get_hardware_list(token, hardware_type=0)
             serial = str(self._entry.data[CONST_ECOMAIN_SERIAL])
-            master = next(
-                (m for m in masters if str(m.get("hardware_number")) == serial), None
-            )
+            master = next((m for m in masters if m["hardware_number"] == serial), None)
             if master is None:
                 self._available_slaves = []
                 return {"base": "no_devices_found"}
@@ -2073,10 +2067,10 @@ class EnecessOptionsFlow(
         self._available_slaves = []
         # A missing discovery result must not erase a selected device's identity.
         for slave in cloud_slaves:
-            slave_index = self._get_slave_index(slave)
+            slave_index = ecosub_index(slave["hardware_number"])
             if slave_index is not None and str(slave_index) in allowed:
                 self._available_slaves.append(str(slave_index))
-                self._cloud_slave_map[slave_index] = str(slave["hardware_number"])
+                self._cloud_slave_map[slave_index] = slave["hardware_number"]
         self._available_slaves = sorted(set(self._available_slaves), key=int)
         return None
 
@@ -2156,13 +2150,6 @@ class EnecessOptionsFlow(
             return []
         allowed = set(self._available_slaves or self._ecomain_available_slaves)
         return sorted({int(s) for s in slaves if str(s) in allowed})
-
-    def _get_slave_index(self, slave: dict[str, Any]) -> int | None:
-        hardware_number = str(slave.get("hardware_number") or "")
-        suffix = hardware_number.rsplit("_", maxsplit=1)[-1] if hardware_number else ""
-        if suffix.isdigit():
-            return int(suffix)
-        return None
 
     def _normalize_slave_map(self, slave_map: dict[int | str, str]) -> dict[int, str]:
         normalized = {}

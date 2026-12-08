@@ -143,12 +143,12 @@ class CloudRecoveryTests(unittest.IsolatedAsyncioTestCase):
     async def test_device_listing_read_can_recover(self):
         peer = HttpPeer(
             TimeoutError(),
-            (200, {"status": 200, "data": [{"hardware_number": "FICTIONAL-001"}]}),
+            (200, {"status": 200, "data": [{"hardware_number": "FICTIONAL-001_1"}]}),
         )
         result = await EnecessApi(peer, "https://example.invalid").get_hardware_list(
             "fictional", 1
         )
-        self.assertEqual(result, [{"hardware_number": "FICTIONAL-001"}])
+        self.assertEqual(result, [{"hardware_number": "FICTIONAL-001_1"}])
         self.assertEqual(len(peer.calls), 2)
 
 
@@ -353,7 +353,7 @@ class CoordinatorRecoveryTests(RealHARuntimeFixture):
             self.assertIsNone(recovered.state_error)
             self.assertEqual((len(data.calls), len(state.calls)), (3, 5))
 
-    async def test_main_failed_request_does_not_leave_other_reads_running(self):
+    async def test_main_failed_request_keeps_completed_empty_sub_response(self):
         api = AsyncMock()
         pending_finished = asyncio.Event()
 
@@ -373,8 +373,7 @@ class CoordinatorRecoveryTests(RealHARuntimeFixture):
             data={**entry.data, "ecomain_cloud_slave_map": {1: "FICTIONAL-SUB-001"}},
         )
         coordinator = EcoMainCloudCoordinator(self.hass, entry, api)
-        with self.assertRaises(UpdateFailed):
-            await coordinator._async_update_data()
+        self.assertEqual(await coordinator._async_update_data(), {})
         self.assertTrue(pending_finished.is_set())
 
     async def test_local_poll_has_total_deadline_and_recovers(self):

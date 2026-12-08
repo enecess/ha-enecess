@@ -1,5 +1,6 @@
 """Cloud authentication regressions using real Home Assistant contracts."""
 
+import asyncio
 import unittest
 from unittest.mock import AsyncMock, MagicMock, patch
 
@@ -19,6 +20,57 @@ import test_runtime as runtime
 
 
 class CloudAuthTests(runtime.RealHARuntimeFixture):
+    def meter_coordinator(self):
+        entry = self.make_entry("cloud")
+        self.hass.config_entries.async_update_entry(
+            entry,
+            data={
+                **entry.data,
+                c.CONST_ECOMAIN_CLOUD_SLAVE_MAP: {
+                    1: "FICTIONAL-SUB-1",
+                    2: "FICTIONAL-SUB-2",
+                },
+            },
+            options={c.CONST_ECOMAIN_SELECTED_SLAVES: [1, 2]},
+        )
+        api = AsyncMock()
+        coordinator = EcoMainCloudCoordinator(self.hass, entry, api)
+        self.addAsyncCleanup(coordinator.async_shutdown)
+        return entry, api, coordinator
+
+    async def test_meter_auth_overrides_earlier_request_failure(self):
+        entry, api, coordinator = self.meter_coordinator()
+
+        async def request(token, serial):
+            if serial == runtime.SERIAL:
+                raise OSError("Fictional meter outage")
+            if serial == "FICTIONAL-SUB-1" and token == "fictional-token":
+                raise EnecessAuthError("expired")
+            return {"ch_info": [{"ch_number": 0, "energy": 4}]}
+
+        api.get_passageway.side_effect = request
+        api.generate_token.return_value = "fictional-new-token"
+
+        await coordinator.async_config_entry_first_refresh()
+
+        self.assertEqual(entry.data[c.CONST_CLOUD_TOKEN], "fictional-new-token")
+        self.assertEqual(coordinator.data["sub1_ch1_energy_total_1m"], 4)
+        self.assertEqual(coordinator.data["sub2_ch1_energy_total_1m"], 4)
+        self.assertEqual(coordinator.data["sub2_ch1_energy_accumulated"], 4)
+        self.assertNotIn("main_all_energy_total_1m", coordinator.data)
+        api.generate_token.assert_awaited_once()
+
+    async def test_meter_cancellation_overrides_ordinary_and_auth_errors(self):
+        _, api, coordinator = self.meter_coordinator()
+        api.get_passageway.side_effect = [
+            EnecessApiError("Fictional meter outage"),
+            EnecessAuthError("expired"),
+            asyncio.CancelledError(),
+        ]
+        with self.assertRaises(asyncio.CancelledError):
+            await coordinator._async_update_data()
+        api.generate_token.assert_not_awaited()
+
     async def test_unexpected_cloud_bug_is_not_disguised_as_request_failure(self):
         for cls in (EcoMainCloudCoordinator, EcoPlugCloudCoordinator):
             api = AsyncMock()
@@ -296,6 +348,51 @@ class CloudApiTests(unittest.IsolatedAsyncioTestCase):
                     self.assertRaises(EnecessApiError),
                 ):
                     await getattr(self.api(200, payload), method)("fictional", 0)
+
+    async def test_hardware_list_ignores_invalid_records_and_retains_valid_identity(self):
+        cases = (
+            (
+                0,
+                [
+                    None,
+                    {"id": None, "hardware_number": "FICTIONAL-NIL"},
+                    {"id": "invalid", "hardware_number": "FICTIONAL-BAD-ID"},
+                    {"id": True, "hardware_number": "FICTIONAL-BOOL"},
+                    {"id": 1.5, "hardware_number": "FICTIONAL-FRACTION"},
+                    {"id": 12},
+                    {"id": 13, "hardware_number": 123},
+                ],
+                [
+                    {"id": "17", "hardware_number": "FICTIONAL-MAIN"},
+                    {"id": 0, "hardware_number": "FICTIONAL-MAIN-2"},
+                    {"id": 18.0, "hardware_number": "FICTIONAL-MAIN-3"},
+                ],
+            ),
+            (
+                1,
+                ["bad", {}, {"hardware_number": "FICTIONAL-SUB-invalid"}],
+                [{"hardware_number": "FICTIONAL-SUB_2"}, {"hardware_number": "3"}],
+            ),
+            (
+                2,
+                [[], {}, {"hardware_number": " "}, {"hardware_number": None}],
+                [{"hardware_number": "FICTIONAL-PLUG", "name": "Fixture"}],
+            ),
+        )
+        for kind, invalid, valid in cases:
+            with self.subTest(kind=kind):
+                api = self.api(200, {"status": 200, "data": invalid + valid})
+                self.assertEqual(await api.get_hardware_list("fictional", kind), valid)
+
+    async def test_hardware_list_distinguishes_all_invalid_records_from_empty(self):
+        for kind in (0, 1, 2):
+            with self.subTest(kind=kind):
+                for data in ([{}, None], [{}], None):
+                    api = self.api(200, {"status": 200, "data": data})
+                    with self.assertRaises(EnecessApiError):
+                        await api.get_hardware_list("fictional", kind)
+                api = self.api(200, {"status": 200, "data": []})
+                self.assertEqual(await api.get_hardware_list("fictional", kind), [])
 
     async def test_api_errors_do_not_echo_response_secrets(self):
         with self.assertRaises(EnecessApiError) as error:

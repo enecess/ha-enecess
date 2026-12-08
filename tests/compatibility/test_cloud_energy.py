@@ -7,6 +7,7 @@ from unittest.mock import AsyncMock, patch
 from homeassistant.helpers import entity_registry
 from homeassistant.components.sensor import SensorExtraStoredData
 from homeassistant.core import State
+from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers import restore_state
 from homeassistant.helpers.entity_platform import EntityPlatform
 from homeassistant.helpers.storage import Store
@@ -135,6 +136,98 @@ class CloudEnergyTests(RealHARuntimeFixture):
         api.get_passageway.side_effect = None
         await coordinator.async_refresh()
         self.assertEqual(coordinator.data["main_all_energy_accumulated"], 15)
+
+    async def test_failed_meter_snapshot_and_restored_total_recover_independently(self):
+        entry = self.make_entry("cloud")
+        self.hass.config_entries.async_update_entry(
+            entry,
+            data={
+                **entry.data,
+                "ecomain_cloud_slave_map": {1: "FICTIONAL-SUB-1", 2: "FICTIONAL-SUB-2"},
+            },
+            options={"ecomain_selected_slaves": [1, 2]},
+        )
+        _, api, coordinator = self.make_coordinator(entry)
+        saved = {
+            "main_all_energy_accumulated": 20,
+            "sub1_ch1_energy_accumulated": 30,
+            "sub2_ch1_energy_accumulated": 40,
+        }
+        await coordinator._energy._store.async_save(saved)
+        readings = {
+            SERIAL: {"household_electricity": {"power": 7, "energy": 1}},
+            "FICTIONAL-SUB-1": {"ch_info": [{"ch_number": 0, "power": 8, "energy": 2}]},
+            "FICTIONAL-SUB-2": {"ch_info": [{"ch_number": 0, "power": 9, "energy": 3}]},
+        }
+        failures = {"FICTIONAL-SUB-1"}
+
+        async def request(token, serial):
+            if serial in failures:
+                raise EnecessApiError("Fictional meter outage")
+            return readings[serial]
+
+        api.get_passageway.side_effect = request
+        await coordinator.async_config_entry_first_refresh()
+        self.assertEqual(
+            {key: coordinator.data.get(key) for key in saved},
+            {
+                "main_all_energy_accumulated": 20,
+                "sub1_ch1_energy_accumulated": None,
+                "sub2_ch1_energy_accumulated": 40,
+            },
+        )
+        keys = ("sub1_ch1_power_avg_1m", "sub1_ch1_energy_accumulated")
+        sensors = {
+            desc.key: EcoMainSensor(coordinator, "cloud", SERIAL, desc)
+            for desc in build_sensor_descriptions(coordinator.specs)
+            if desc.key in (*keys, "sub2_ch1_energy_accumulated")
+        }
+        for key in keys:
+            self.assertFalse(sensors[key].available)
+        self.assertTrue(sensors["sub2_ch1_energy_accumulated"].available)
+
+        failures.clear()
+        await coordinator.async_refresh()
+        self.assertEqual(coordinator.data["sub1_ch1_power_avg_1m"], 8)
+        self.assertEqual(coordinator.data["sub1_ch1_energy_accumulated"], 30)
+        self.assertEqual(coordinator.data["sub2_ch1_energy_accumulated"], 43)
+        for key in keys:
+            self.assertTrue(sensors[key].available)
+
+        failures.add("FICTIONAL-SUB-1")
+        await coordinator.async_refresh()
+        self.assertTrue(coordinator.last_update_success)
+        self.assertNotIn("sub1_ch1_energy_total_1m", coordinator.data)
+        for key in keys:
+            self.assertNotIn(key, coordinator.data)
+            self.assertFalse(sensors[key].available)
+        self.assertEqual(coordinator.data["main_all_energy_accumulated"], 22)
+        self.assertEqual(coordinator.data["sub2_ch1_energy_accumulated"], 46)
+
+        failures.clear()
+        await coordinator.async_refresh()
+        self.assertEqual(coordinator.data["sub1_ch1_energy_accumulated"], 32)
+        self.assertEqual(coordinator.data["sub2_ch1_energy_accumulated"], 49)
+        await coordinator.async_shutdown()
+        self.assertEqual(
+            await coordinator._energy._store.async_load(),
+            {
+                "main_all_energy_accumulated": 23,
+                "sub1_ch1_energy_accumulated": 32,
+                "sub2_ch1_energy_accumulated": 49,
+            },
+        )
+
+    async def test_total_outage_across_meters_defers_startup(self):
+        entry = self.make_entry("cloud")
+        self.hass.config_entries.async_update_entry(
+            entry,
+            data={**entry.data, "ecomain_cloud_slave_map": {1: "FICTIONAL-SUB-1"}},
+        )
+        _, api, coordinator = self.make_coordinator(entry)
+        api.get_passageway.side_effect = [OSError("Fictional outage"), TimeoutError()]
+        with self.assertRaises(ConfigEntryNotReady):
+            await coordinator.async_config_entry_first_refresh()
 
     async def test_invalid_delta_hides_total_then_zero_recovers_without_reset(self):
         _, api, coordinator = self.make_coordinator()

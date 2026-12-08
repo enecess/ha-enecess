@@ -17,6 +17,7 @@ v1.2.0 adds ecoSolarMonitor support and expands local ecoMain configuration.
 
 - Improved local ecoMain refresh efficiency and adjusted sensor display precision.
 - Improved cloud sign-in and compatibility with newer Home Assistant versions, and fixed issues when reloading or stopping the integration.
+- If a cloud ecoMain meter stops responding, other meters keep updating. If ecoPlug discovery fails, use **Retry** in **Configure**.
 - Updated setup guides, screenshots, and translations in all six supported languages.
 
 ### Upgrade Notes

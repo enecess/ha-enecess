@@ -307,20 +307,30 @@ class EcoMainCloudCoordinator(DataUpdateCoordinator[dict[str, float]]):
         """Fetch raw cloud payload for main + slaves."""
         targets: dict[int, str] = {0: self._serial, **self._slave_map}
 
-        async def _get(idx: int, hw: str) -> tuple[int, dict[str, object]]:
-            return idx, await self._api.get_passageway(self._token, hw)
-
         # Keep every request inside the poll deadline, including failed attempts.
         results = await asyncio.gather(
-            *(_get(i, hw) for i, hw in targets.items()), return_exceptions=True
+            *(self._api.get_passageway(self._token, hw) for hw in targets.values()),
+            return_exceptions=True,
         )
-        for result in results:
+        # Cancellation and account errors affect the entire poll, regardless of
+        # which meter reported them.
+        for error_type in (asyncio.CancelledError, EnecessAuthError):
+            for result in results:
+                if isinstance(result, error_type):
+                    raise result
+        received = {}
+        for index, result in zip(targets, results, strict=True):
+            if isinstance(result, (EnecessApiError, OSError)):
+                continue
             if isinstance(result, BaseException):
                 raise result
-        return dict(results)
+            received[index] = result
+        if not received:
+            raise EnecessApiError("No cloud meter responded successfully")
+        return received
 
-    async def _fetch_and_transform(self) -> dict[str, float]:
-        data = await self._fetch()
+    @staticmethod
+    def _transform(data: dict[int, dict[str, object]]) -> dict[str, float]:
         values: dict[str, float] = {}
 
         def _store(key: str, raw: object) -> None:
@@ -333,8 +343,7 @@ class EcoMainCloudCoordinator(DataUpdateCoordinator[dict[str, float]]):
             if math.isfinite(value):
                 values[key] = value
 
-        def _apply(index: int) -> None:
-            hw_data = data.get(index) or {}
+        def _apply(index: int, hw_data: dict[str, object]) -> None:
             if index == 0:
                 prefix = "main"
                 main_data = hw_data.get("household_electricity", {}) or {}
@@ -371,9 +380,8 @@ class EcoMainCloudCoordinator(DataUpdateCoordinator[dict[str, float]]):
                 _store(f"{prefix}_ch{ch_no}_power_avg_1m", power)
                 _store(f"{prefix}_ch{ch_no}_energy_total_1m", energy)
 
-        _apply(0)
-        for idx in sorted(self._slave_map):
-            _apply(idx)
+        for index, hw_data in sorted(data.items()):
+            _apply(index, hw_data)
 
         return values
 
@@ -386,11 +394,15 @@ class EcoMainCloudCoordinator(DataUpdateCoordinator[dict[str, float]]):
         try:
             async with asyncio.timeout(CONF_CLOUD_UPDATE_TIMEOUT):
                 try:
-                    values = await self._fetch_and_transform()
+                    data = await self._fetch()
                 except EnecessAuthError:
                     await self._refresh_token_and_store()
-                    values = await self._fetch_and_transform()
-                self._energy.async_accumulate(values, self.specs)
+                    data = await self._fetch()
+                values = self._transform(data)
+                # An unreachable meter has not used its first sample after restoration.
+                self._energy.async_accumulate(
+                    values, [spec for spec in self.specs if spec.device_index in data]
+                )
                 return values
         except EnecessAuthError as err:
             raise ConfigEntryAuthFailed("Cloud authentication failed") from err

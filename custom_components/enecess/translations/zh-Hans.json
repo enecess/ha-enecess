@@ -603,6 +603,7 @@
       "options": {
         "continue": "下一步",
         "save": "保存",
+        "retry": "重试",
         "back": "返回上一步",
         "cancel": "取消"
       }

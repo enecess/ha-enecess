@@ -603,6 +603,7 @@
       "options": {
         "continue": "Avanti",
         "save": "Salva",
+        "retry": "Riprova",
         "back": "Indietro",
         "cancel": "Annulla"
       }

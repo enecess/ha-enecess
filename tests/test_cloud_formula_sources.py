@@ -6,16 +6,8 @@ from test_ecomain_registers import load_runtime
 
 class CloudFormulaSourcesTests(unittest.IsolatedAsyncioTestCase):
     async def values(self, payload):
-        model, runtime = load_runtime()
-        coordinator = object.__new__(runtime.EcoMainCloudCoordinator)
-        coordinator.specs = model.build_specs_cloud([1])
-        coordinator._slave_map = {1: "TEST_CLOUD_SUB_001"}
-
-        async def fetch():
-            return payload
-
-        coordinator._fetch = fetch
-        return await coordinator._fetch_and_transform()
+        _, runtime = load_runtime()
+        return runtime.EcoMainCloudCoordinator._transform(payload)
 
     async def test_missing_cloud_measurements_are_absent_but_real_zero_is_retained(self):
         self.assertEqual(await self.values({}), {})

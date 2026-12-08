@@ -2,7 +2,7 @@
 
 import types
 import unittest
-from unittest.mock import AsyncMock, Mock, patch
+from unittest.mock import AsyncMock, MagicMock, Mock, patch
 
 import voluptuous as vol
 
@@ -189,6 +189,79 @@ class OptionsJourneyTests(unittest.IsolatedAsyncioTestCase):
                         self.assertEqual(devices[1:], persisted["ecoplug_devices"])
                         self.assertEqual("fake-new-token", persisted[self.module.CONST_CLOUD_TOKEN])
                         self.assertEqual(persisted, cleanup.call_args.kwargs["data"])
+
+    async def test_ecoplug_options_retry_discovery_before_saving(self):
+        current = [{"hardware_number": "TEST-PLUG-OLD", "name": "Old plug"}]
+        new = [{"hardware_number": "TEST-PLUG-NEW", "name": "New plug"}]
+        for failed_payload in (
+            {"status": 500},
+            {"status": 200, "data": []},
+            {"status": 200, "data": [{}]},
+        ):
+            for cancel in (False, True):
+                with self.subTest(failed_payload=failed_payload, cancel=cancel):
+                    data = {
+                        "device_type": "ecoplug",
+                        "username": "test@example.invalid",
+                        "password": "fake-password",
+                        "token": "fake-old-token",
+                        "ecoplug_devices": current,
+                    }
+                    entry = types.SimpleNamespace(data=data, options={}, entry_id="offline-plug")
+                    flow = self.module.EnecessOptionsFlow(entry)
+                    update = Mock()
+                    flow.hass = types.SimpleNamespace(
+                        config_entries=types.SimpleNamespace(async_update_entry=update)
+                    )
+                    session = MagicMock()
+                    login = MagicMock(status=200)
+                    login.json = AsyncMock(return_value={
+                        "status": 200, "data": {"token": "fake-new-token"}
+                    })
+                    session.post.return_value.__aenter__.return_value = login
+                    hardware = MagicMock(status=200)
+                    hardware.json = AsyncMock(side_effect=[
+                        failed_payload,
+                        {"status": 200, "data": [None, {}, *new]},
+                    ])
+                    session.get.return_value.__aenter__.return_value = hardware
+                    with patch.object(
+                        self.module, "async_get_clientsession", return_value=session
+                    ), patch.object(
+                        self.module, "async_remove_unconfigured_registry_entries"
+                    ) as cleanup:
+                        result = await flow.async_step_init()
+                        self.assertEqual("ecoplug_select", result["step_id"])
+                        self.assertEqual(
+                            {"base": "no_devices_found" if failed_payload.get("data") == []
+                             else "cannot_connect"},
+                            result["errors"],
+                        )
+                        if cancel:
+                            result = await self.submit(flow, result, flow_action="cancel")
+                            self.assertEqual("user_cancelled", result["reason"])
+                            hardware.json.assert_awaited_once()
+                            update.assert_not_called()
+                            cleanup.assert_not_called()
+                            continue
+
+                        self.assertEqual({"flow_action": "retry"}, result["data_schema"]({}))
+                        result = await self.submit(flow, result, flow_action="retry")
+                        self.assertEqual("ecoplug_select", result["step_id"])
+                        self.assertEqual({}, result["errors"])
+                        update.assert_not_called()
+                        cleanup.assert_not_called()
+                        self.assertEqual(current, entry.data["ecoplug_devices"])
+                        hardware.json.assert_awaited()
+                        self.assertEqual(2, hardware.json.await_count)
+                        result = await self.submit(
+                            flow, result, ecoplug_selected=["TEST-PLUG-NEW"],
+                        )
+                        self.assertEqual("create_entry", result["type"])
+                        update.assert_called_once_with(
+                            entry, data={**data, "token": "fake-new-token", "ecoplug_devices": new}
+                        )
+                        cleanup.assert_called_once()
 
     async def test_phase_read_failure_retry_save_and_cancel_journey(self):
         from test_ecomain_phase import Transport

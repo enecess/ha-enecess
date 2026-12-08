@@ -23,6 +23,17 @@ class _TransientApiError(EnecessApiError):
     """A transport failure that permits one retry of a read-only operation."""
 
 
+def ecosub_index(hardware_number: str) -> int | None:
+    """Return the device index encoded in a cloud ecoSub serial."""
+    suffix = hardware_number.rsplit("_", maxsplit=1)[-1]
+    if not suffix.isdecimal():
+        return None
+    try:
+        return int(suffix)
+    except ValueError:
+        return None
+
+
 @dataclass
 class EnecessApi:
     """Wrap authenticated cloud requests and validate response envelopes."""
@@ -103,14 +114,10 @@ class EnecessApi:
         if status != 200:
             raise EnecessApiError("Cloud API request failed")
         payload = data.get("data")
-        if payload is None and not login:
+        if payload is None and not login and expected_type is dict:
             return expected_type()
         if not isinstance(payload, expected_type):
             raise EnecessApiError("Invalid cloud response data")
-        if isinstance(payload, list) and any(
-            not isinstance(item, dict) for item in payload
-        ):
-            raise EnecessApiError("Invalid cloud hardware list")
         return payload
 
     async def _request_data(
@@ -157,7 +164,7 @@ class EnecessApi:
             params["parent_id"] = str(parent_id)
         params.update({k: str(v) for k, v in kwargs.items()})
 
-        return await self._request_payload(
+        records = await self._request_payload(
             "get",
             "/api/v1/hardware/",
             list,
@@ -166,6 +173,31 @@ class EnecessApi:
             params=params,
             timeout=20,
         )
+        devices = []
+        for record in records:
+            if not isinstance(record, dict):
+                continue
+            serial = record.get("hardware_number")
+            if not isinstance(serial, str) or not serial.strip():
+                continue
+            if hardware_type == 0:
+                hardware_id = record.get("id")
+                if isinstance(hardware_id, bool) or not isinstance(
+                    hardware_id, (int, str, float)
+                ):
+                    continue
+                if isinstance(hardware_id, float) and not hardware_id.is_integer():
+                    continue
+                try:
+                    int(hardware_id)
+                except ValueError:
+                    continue
+            elif hardware_type == 1 and ecosub_index(serial) is None:
+                continue
+            devices.append(record)
+        if records and not devices:
+            raise EnecessApiError("Invalid cloud hardware list")
+        return devices
 
     async def get_passageway(self, token: str, hardware_number: str) -> dict[str, Any]:
         """Read ecoMain channel measurements for one hardware serial."""
