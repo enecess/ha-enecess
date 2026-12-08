@@ -2,7 +2,7 @@
 
 ## v1.2.0
 
-Release date: 2026-12-04
+Release date: 2026-12-08
 
 v1.2.0 adds ecoSolarMonitor support and expands local ecoMain configuration.
 
