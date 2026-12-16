@@ -50,6 +50,11 @@ class FixtureResolver(ThreadedResolver):
         await self.close()
 
 
+def device_info_fields(info: device_registry.DeviceInfo):
+    """Return only explicitly set fields across HA's dict and dataclass versions."""
+    return info if isinstance(info, dict) else info.as_dict()
+
+
 def entry_data(kind):
     data = {
         c.CONST_DEVICE_TYPE: c.CONST_DEVICE_ECOMAIN,
@@ -464,7 +469,8 @@ class RealHARuntimeTests(RealHARuntimeFixture):
                 len({entity.unique_id for entity in entities}), len(entities)
             )
             for entity in entities:
-                self.assertTrue(entity.device_info["identifiers"])
+                fields = device_info_fields(entity.device_info)
+                self.assertTrue(fields["identifiers"])
                 self.assertIsInstance(entity, (SensorEntity, SwitchEntity))
             if kind == "plug":
                 self.assertEqual(coordinator.update_interval, timedelta(seconds=60))

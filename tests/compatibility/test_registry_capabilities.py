@@ -15,7 +15,7 @@ from custom_components.enecess.ecomain.coordinator import (
 )
 from custom_components.enecess.extra import build_entry_specs
 from custom_components.enecess.registry import async_remove_unconfigured_registry_entries
-from test_runtime import PLUG_SERIAL, RealHARuntimeFixture, SERIAL
+from test_runtime import PLUG_SERIAL, RealHARuntimeFixture, SERIAL, device_info_fields
 
 
 class DeviceRegistryTests(RealHARuntimeFixture):
@@ -84,16 +84,18 @@ class DeviceRegistryTests(RealHARuntimeFixture):
                     await sensor_platform.async_setup_entry(
                         self.hass, entry, added.extend
                     )
-                    children = [
-                        entity
-                        for entity in added
-                        if child_identifier in entity.device_info["identifiers"]
-                    ]
-                    self.assertTrue(children)
-                    link_field = "via_device_id" if scoped_registry else "via_device"
-                    self.assertTrue(
-                        all(link_field in entity.device_info for entity in children)
+                    device_fields = (
+                        device_info_fields(entity.device_info) for entity in added
                     )
+                    child_fields = [
+                        fields
+                        for fields in device_fields
+                        if child_identifier in fields["identifiers"]
+                    ]
+                    self.assertTrue(child_fields)
+                    link_field = "via_device_id" if scoped_registry else "via_device"
+                    for fields in child_fields:
+                        self.assertIn(link_field, fields)
                     with self.assertNoLogs("homeassistant.helpers.frame", level="WARNING"):
                         await platform.async_add_entities(added)
                     owned = device_registry.async_entries_for_config_entry(

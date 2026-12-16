@@ -259,13 +259,14 @@ class SolarRuntimeTests(runtime_fixture.RealHARuntimeFixture):
             4,
         )
         for entity in (sensor, derived):
-            self.assertEqual(entity.device_info["model"], "ecoSolarMonitor")
+            fields = runtime_fixture.device_info_fields(entity.device_info)
+            self.assertEqual(fields["model"], "ecoSolarMonitor")
             self.assertEqual(
-                entity.device_info["name"],
+                fields["name"],
                 f"ecoSolarMonitor {runtime_fixture.SERIAL} (Local)",
             )
             self.assertEqual(
-                entity.device_info["via_device"],
+                fields["via_device"],
                 ("enecess", f"ecomain:{runtime_fixture.SERIAL}:mode_local"),
             )
         identity = sensor.unique_id
