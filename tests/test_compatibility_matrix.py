@@ -68,21 +68,7 @@ class CompatibilityMatrixTests(unittest.TestCase):
                 recorded = json.loads((work / "results/matrix.json").read_text())
                 self.assertEqual(list(recorded.items()), list(expected.items()))
             if command[1:3] == ["pip", "install"]:
-                version = next(
-                    arg.removeprefix("homeassistant==")
-                    for arg in command
-                    if arg.startswith("homeassistant==")
-                )
-                installs.append(version)
-                constraint = Path(command[command.index("--constraint") + 1])
-                self.assertIn(
-                    f"/{version}/homeassistant/package_constraints.txt",
-                    constraint.read_text(),
-                )
-                self.assertEqual(
-                    [arg for arg in command if arg.startswith(("pymodbus", "pycares"))],
-                    ["pymodbus>=3.11.2"],
-                )
+                installs.append(command)
             return SimpleNamespace(returncode=0)
 
         with (
@@ -100,7 +86,16 @@ class CompatibilityMatrixTests(unittest.TestCase):
         ):
             work = Path(directory)
             self.assertEqual(run_matrix.main(), 0)
-            self.assertEqual(installs, list(expected))
+            for version, command in zip(expected, installs, strict=True):
+                constraint = Path(command[command.index("--constraint") + 1])
+                self.assertIn(
+                    f"/{version}/homeassistant/package_constraints.txt",
+                    constraint.read_text(),
+                )
+                self.assertEqual(
+                    command[command.index("--constraint") + 2 :],
+                    [f"homeassistant=={version}", "pymodbus>=3.11.2"],
+                )
 
     def test_unavailable_required_endpoint_fails_before_install(self):
         for unavailable in ("2025.12.5", "2026.12.2"):
