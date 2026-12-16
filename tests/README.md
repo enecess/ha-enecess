@@ -54,7 +54,7 @@ checks run in the real-HA compatibility suite instead of using sensor doubles.
 
 For isolated checks against installed Home Assistant releases, see
 [the compatibility matrix](compatibility/README.md). It tests the exact endpoints
-2025.9.0 and 2026.11.1 and the newest available stable patch in each intervening
+2025.12.5 and 2026.12.2 and the newest available stable patch in each intervening
 quarterly sample month. Its smoke suite uses real HA objects and runs separately
 from the framework doubles above.
 

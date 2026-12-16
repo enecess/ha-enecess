@@ -4,7 +4,7 @@
 
 To repozytorium udostępnia niestandardową integrację Home Assistant (HA) dla produktów marki **enecess**.
 
-> **Wymagana wersja Home Assistant: 2025.9.0 lub nowsza.**
+> **Wymagana wersja Home Assistant: 2025.12.5 lub nowsza.**
 
 ## Obsługiwane urządzenia
 

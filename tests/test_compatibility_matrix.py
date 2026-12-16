@@ -1,4 +1,4 @@
-"""Release sampling follows the support policy rather than fixed old patches."""
+"""Check the Home Assistant support window and constrained installs."""
 
 import contextlib
 import io
@@ -14,129 +14,102 @@ from tests.compatibility import run_matrix
 
 class CompatibilityMatrixTests(unittest.TestCase):
     def test_fixed_endpoints_and_newest_intervening_quarterly_patches(self):
+        versions = [
+            "2027.3.2",
+            "2026.3.10",
+            "2025.9.7",
+            "2025.12.4",
+            "2025.12.5",
+            "2025.12.5",
+            "2025.12.6",
+            "2026.1.3",
+            "2026.3.9",
+            "2026.6.0",
+            "2026.6.4",
+            "2026.6.4",
+            "2026.9.4",
+            "2026.12.1",
+            "2026.12.2",
+            "2026.12.2",
+            "2026.12.3",
+        ]
         self.assertEqual(
-            run_matrix.select_versions(
-                [
-                    "2025.8.9",
-                    "2025.9.0",
-                    "2025.9.7",
-                    "2025.10.4",
-                    "2025.12.0",
-                    "2025.12.5",
-                    "2026.1.3",
-                    "2026.3.0",
-                    "2026.3.4",
-                    "2026.6.0",
-                    "2026.6.4",
-                    "2026.9.4",
-                    "2026.11.0",
-                    "2026.11.1",
-                    "2026.11.2",
-                    "2026.12.1",
-                ]
-            ),
-            ["2025.9.0", "2025.12.5", "2026.3.4", "2026.6.4", "2026.9.4", "2026.11.1"],
+            run_matrix.select_versions(versions),
+            ["2025.12.5", "2026.3.10", "2026.6.4", "2026.9.4", "2026.12.2"],
         )
+        hacs = json.loads((Path(__file__).parents[1] / "hacs.json").read_text())
+        self.assertEqual(hacs["homeassistant"], run_matrix.MINIMUM_VERSION)
 
-    def test_sampling_crosses_years_and_sorts_numeric_versions(self):
-        self.assertEqual(
-            run_matrix.select_versions(
-                [
-                    "2027.3.2",
-                    "2026.3.9",
-                    "2025.9.0",
-                    "2026.3.10",
-                    "2025.12.5",
-                    "2026.11.1",
-                ]
-            ),
-            ["2025.9.0", "2025.12.5", "2026.3.10", "2026.11.1"],
-        )
-
-    def test_quarterly_samples_and_endpoints_are_deduplicated(self):
-        self.assertEqual(
-            run_matrix.select_versions(
-                [
-                    "2025.9.0",
-                    "2025.9.0",
-                    "2025.12.5",
-                    "2025.12.5",
-                    "2026.11.1",
-                    "2026.11.1",
-                ]
-            ),
-            ["2025.9.0", "2025.12.5", "2026.11.1"],
-        )
-
-    def test_metadata_filters_prereleases_and_wholly_yanked_releases_before_install(
-        self,
-    ):
+    def test_available_stable_releases_use_their_own_constraints(self):
         releases = {
-            version: [{"yanked": False}]
-            for version in ("2025.9.0", "2025.12.4", "2025.12.5", "2026.1.2", "2026.11.1")
+            "2025.12.5": [{"yanked": False}],
+            "2026.3.4": [{"yanked": True}, {"yanked": False}],
+            "2026.3.5": [{"yanked": True}],
+            "2026.6.4": [{"yanked": False}],
+            "2026.6.5": [],
+            "2026.9.4": [{"yanked": False}],
+            "2026.9.5b1": [{"yanked": False}],
+            "2026.9.5rc1": [{"yanked": False}],
+            "2026.9.5.dev0": [{"yanked": False}],
+            "2026.12.2": [{"yanked": False}],
         }
-        releases.update(
-            {
-                "2025.12.6": [{"yanked": True}],
-                "2026.2.0b1": [{"yanked": False}],
-                "2026.2.0rc1": [{"yanked": False}],
-                "2026.2.0.dev0": [{"yanked": False}],
-                "2026.2.0": [],
-                "2026.13.0": [{"yanked": False}],
-            }
-        )
-        # A partially yanked release still has an available distribution.
-        releases["2025.12.5"].append({"yanked": True})
         metadata = json.dumps({"releases": releases}).encode()
+        expected = {
+            "2025.12.5": "3.13",
+            "2026.3.4": "3.14",
+            "2026.6.4": "3.14",
+            "2026.9.4": "3.14",
+            "2026.12.2": "3.14",
+        }
         installs = []
 
-        def command(command, **kwargs):
-            if command[1:3] == ["pip", "install"]:
-                installs.append(command)
+        def run(command, **kwargs):
+            if not installs:
                 recorded = json.loads((work / "results/matrix.json").read_text())
-                self.assertEqual(list(recorded), ["2025.9.0", "2025.12.5", "2026.11.1"])
+                self.assertEqual(list(recorded.items()), list(expected.items()))
+            if command[1:3] == ["pip", "install"]:
+                version = next(
+                    arg.removeprefix("homeassistant==")
+                    for arg in command
+                    if arg.startswith("homeassistant==")
+                )
+                installs.append(version)
+                constraint = Path(command[command.index("--constraint") + 1])
+                self.assertIn(
+                    f"/{version}/homeassistant/package_constraints.txt",
+                    constraint.read_text(),
+                )
+                self.assertEqual(
+                    [arg for arg in command if arg.startswith(("pymodbus", "pycares"))],
+                    ["pymodbus>=3.11.2"],
+                )
             return SimpleNamespace(returncode=0)
 
-        with tempfile.TemporaryDirectory(dir="/dev-tmp") as directory:
+        with (
+            tempfile.TemporaryDirectory(dir="/dev-tmp") as directory,
+            patch("sys.argv", ["run_matrix.py", "--work-dir", directory, "--uv", "uv"]),
+            patch.object(
+                run_matrix.urllib.request,
+                "urlopen",
+                side_effect=lambda url, **kwargs: io.BytesIO(
+                    metadata if url.endswith("/json") else f"# {url}\n".encode()
+                ),
+            ),
+            patch.object(run_matrix.subprocess, "run", side_effect=run),
+            contextlib.redirect_stdout(io.StringIO()),
+        ):
             work = Path(directory)
-            with (
-                patch(
-                    "sys.argv", ["run_matrix.py", "--work-dir", directory, "--uv", "uv"]
-                ),
-                patch.object(
-                    run_matrix.urllib.request,
-                    "urlopen",
-                    side_effect=lambda url, **kwargs: io.BytesIO(
-                        metadata if url.endswith("/json") else b"# constraints\n"
-                    ),
-                ),
-                patch.object(run_matrix.subprocess, "run", side_effect=command),
-                contextlib.redirect_stdout(io.StringIO()),
-            ):
-                self.assertEqual(run_matrix.main(), 0)
-            self.assertEqual(
-                [
-                    next(item for item in args if item.startswith("homeassistant=="))
-                    for args in installs
-                ],
-                [
-                    "homeassistant==2025.9.0",
-                    "homeassistant==2025.12.5",
-                    "homeassistant==2026.11.1",
-                ],
-            )
+            self.assertEqual(run_matrix.main(), 0)
+            self.assertEqual(installs, list(expected))
 
     def test_unavailable_required_endpoint_fails_before_install(self):
-        for unavailable in ("2025.9.0", "2026.11.1"):
+        for unavailable in ("2025.12.5", "2026.12.2"):
             with self.subTest(unavailable=unavailable):
-                metadata = json.dumps(
-                    {
-                        "releases": {
-                            version: [{"yanked": version == unavailable}]
-                            for version in ("2025.9.0", "2026.11.1", "2026.11.2")
-                        }
-                    }
-                ).encode()
+                releases = {
+                    version: [{"yanked": version == unavailable}]
+                    for version in ("2025.12.5", "2025.12.6", "2026.12.2", "2026.12.3")
+                }
+                metadata = json.dumps({"releases": releases}).encode()
                 stderr = io.StringIO()
                 with (
                     tempfile.TemporaryDirectory(dir="/dev-tmp") as directory,
@@ -146,15 +119,9 @@ class CompatibilityMatrixTests(unittest.TestCase):
                     patch.object(
                         run_matrix.urllib.request,
                         "urlopen",
-                        side_effect=lambda url, **kwargs: io.BytesIO(
-                            metadata if url.endswith("/json") else b"# constraints\n"
-                        ),
+                        return_value=io.BytesIO(metadata),
                     ),
-                    patch.object(
-                        run_matrix.subprocess,
-                        "run",
-                        return_value=SimpleNamespace(returncode=0),
-                    ) as command,
+                    patch.object(run_matrix.subprocess, "run") as command,
                     contextlib.redirect_stderr(stderr),
                     contextlib.redirect_stdout(io.StringIO()),
                 ):

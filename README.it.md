@@ -4,7 +4,7 @@
 
 Questa integrazione personalizzata per Home Assistant supporta i prodotti **enecess**.
 
-> **Versione richiesta di Home Assistant: 2025.9.0 o successiva.**
+> **Versione richiesta di Home Assistant: 2025.12.5 o successiva.**
 
 ## Dispositivi supportati
 

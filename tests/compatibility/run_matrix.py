@@ -9,8 +9,8 @@ import subprocess
 import sys
 import urllib.request
 
-MINIMUM_VERSION = "2025.9.0"
-MAXIMUM_VERSION = "2026.11.1"
+MINIMUM_VERSION = "2025.12.5"
+MAXIMUM_VERSION = "2026.12.2"
 
 
 def select_versions(versions: list[str]) -> list[str]:
@@ -114,10 +114,6 @@ def main():
             )
             if result["venv"]:
                 continue
-        requirements = [f"homeassistant=={version}", *manifest["requirements"]]
-        if version.startswith("2025."):
-            # aiodns 3.5.0 imports APIs removed by pycares 5.
-            requirements.append("pycares==4.11.0")
         result["install"] = run(
             [
                 args.uv,
@@ -127,7 +123,8 @@ def main():
                 python,
                 "--constraint",
                 str(constraints),
-                *requirements,
+                f"homeassistant=={version}",
+                *manifest["requirements"],
             ],
             f"install-{version}.log",
         )

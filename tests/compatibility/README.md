@@ -1,12 +1,11 @@
 # Home Assistant compatibility checks
 
-The matrix tests the exact Home Assistant endpoints **2025.9.0** and
-**2026.11.1**. The minimum is also declared in `hacs.json`. Between the endpoints,
-each run selects the newest available stable patch in December 2025 and in
-March, June, and September 2026. Selection uses PyPI release metadata and
-excludes prereleases and releases whose distributions are all yanked. The
-runner exits before creating environments or installing packages if either
-exact endpoint is unavailable.
+The matrix tests Home Assistant **2025.12.5** and **2026.12.2** plus the
+newest available stable patch for March, June, and September 2026. The minimum
+is also declared in `hacs.json`. The upper endpoint is a test target only.
+The runner uses PyPI release metadata and requires at least one distribution
+that has not been yanked. If either exact endpoint is unavailable, the runner
+exits before creating environments or installing packages.
 
 ## Run in WSL
 
@@ -34,19 +33,16 @@ and constraint downloads have bounded response sizes and a 30-second timeout.
 Any failed command produces a nonzero final exit status. `uv` can download
 Python 3.13/3.14 when a suitable interpreter is unavailable.
 
-The runner uses Python 3.13 below the supported HA 2026.3 boundary and
-Python 3.14 from that boundary onward; the sampled 2026 releases require
-Python 3.14.2 or newer. The matrix installs integration dependencies from its
-production manifest under each release's official `homeassistant/package_constraints.txt`.
-The manifest requires `pymodbus>=3.11.1`; HA selects the exact compatible version.
-Each release's exact resolved dependencies are retained in its freeze log.
-The plain offline unit-test environment separately pins 3.15.0 for
-reproducibility; it does not replace the constrained HA matrix.
-For the sampled HA 2025 releases, the runner fixes `pycares==4.11.0` because
-their `aiodns==3.5.0` imports APIs removed in pycares 5. This is an old-HA test
-environment constraint, not a production integration dependency.
-Do not install `tests/requirements.txt` over these HA environments: it pins
-HA-owned dependencies to different versions.
+The runner uses Python 3.13 for HA 2025.12.5 and Python 3.14 for the sampled
+2026 releases, which require Python 3.14.2 or newer. The matrix installs
+dependencies from the production manifest under each release's official
+`homeassistant/package_constraints.txt`. The manifest requires `pymodbus>=3.11.2`.
+Each HA release selects its compatible version. The freeze log records the
+resolved dependencies for each environment.
+
+The standalone offline suite pins `pymodbus==3.15.0` for reproducibility.
+Keep `tests/requirements.txt` out of HA environments because it pins HA-owned
+dependencies to different versions.
 
 ## Coverage and limits
 
@@ -148,7 +144,7 @@ and queued controls during unload or shutdown, and reject new requests after
 shutdown. Cloud channel parsing rejects invalid identifiers while retaining valid
 readings and zero values.
 
-The current six-release matrix covers protocol 1.0.6. Its logs and
+The five-release matrix covers protocol 1.0.6. Its logs and
 `results/summary.json` report the test counts and outcomes for each run. Passing
 these checks does not imply that uncovered behavior or all HA quality-scale
 requirements are correct.
