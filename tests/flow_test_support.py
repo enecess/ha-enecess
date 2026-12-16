@@ -71,6 +71,7 @@ def load_flow(test):
     module('homeassistant', ROOT)
     module('homeassistant.components', ROOT)
     module('homeassistant.helpers', ROOT)
+    module('homeassistant.helpers.service_info', ROOT)
 
     class Flow:
         def __init_subclass__(cls, **kwargs):
@@ -111,7 +112,8 @@ def load_flow(test):
 
     module('homeassistant.data_entry_flow', FlowResult=dict, section=Section)
     module('homeassistant.core', HomeAssistant=object, callback=lambda f: f)
-    module('homeassistant.components.zeroconf', ZeroconfServiceInfo=object)
+    module('homeassistant.components.zeroconf')
+    module('homeassistant.helpers.service_info.zeroconf', ZeroconfServiceInfo=object)
     module('homeassistant.helpers.device_registry')
     module('homeassistant.helpers.entity_registry')
     module('homeassistant.helpers.aiohttp_client', async_get_clientsession=lambda h: None)

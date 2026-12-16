@@ -1,11 +1,13 @@
 """Exercise discovery identity and cancellation with the real HA flow manager."""
 
 import asyncio
+from ipaddress import ip_address
 from string import Formatter
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
 from homeassistant.config_entries import SOURCE_IGNORE
+from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
 from homeassistant.helpers.translation import async_get_translations
 from test_runtime import RealHARuntimeFixture
 
@@ -38,14 +40,18 @@ class DiscoveryFlowTests(RealHARuntimeFixture):
 
     async def discover(self, host="192.0.2.10", serial="FICTIONAL-DISCOVERY-001"):
         config = c.DEVICE_CONFIGS[c.CONST_DEVICE_ECOMAIN].discovery
+        address = ip_address(host)
         return await self.hass.config_entries.flow.async_init(
             c.DOMAIN,
             context={"source": "zeroconf"},
-            data=SimpleNamespace(
+            data=ZeroconfServiceInfo(
+                ip_address=address,
+                ip_addresses=[address],
+                port=80,
                 type=config.mdns_type,
                 name=f"{config.mdns_prefix}{serial}.{config.mdns_type}",
                 hostname="fictional-discovery.local.",
-                host=host,
+                properties={},
             ),
         )
 
