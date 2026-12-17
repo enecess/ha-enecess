@@ -243,7 +243,29 @@
     "step": {
       "init": {
         "title": "Konfiguracja urządzenia",
-        "description": "- Typ urządzenia: {device_type}\n- Metoda dodawania: {mode}\n- Numer seryjny ecoMain: {ecomain_serial}\n- Skonfigurowane dodatkowe encje: {extra_entities}",
+        "description": "- Typ urządzenia: {device_type}\n- Metoda dodawania: Konfiguracja ręczna (lokalnie)\n- Numer seryjny ecoMain: {ecomain_serial}\n- Skonfigurowane dodatkowe encje: {extra_entities}",
+        "data": {
+          "ecomain_selected_slaves": "Wybierz urządzenia podrzędne do dodania",
+          "modbus_polling": "Interwał odpytywania Modbus",
+          "local_update_interval": "Sekundy",
+          "extra_action": "Następna akcja",
+          "flow_action": "Działanie"
+        }
+      },
+      "ecomain_auto_options": {
+        "title": "Konfiguracja urządzenia",
+        "description": "- Typ urządzenia: {device_type}\n- Metoda dodawania: Automatyczne wykrywanie (lokalnie)\n- Numer seryjny ecoMain: {ecomain_serial}\n- Skonfigurowane dodatkowe encje: {extra_entities}",
+        "data": {
+          "ecomain_selected_slaves": "Wybierz urządzenia podrzędne do dodania",
+          "modbus_polling": "Interwał odpytywania Modbus",
+          "local_update_interval": "Sekundy",
+          "extra_action": "Następna akcja",
+          "flow_action": "Działanie"
+        }
+      },
+      "ecomain_local_options": {
+        "title": "Konfiguracja urządzenia",
+        "description": "- Typ urządzenia: {device_type}\n- Metoda dodawania: Lokalnie\n- Numer seryjny ecoMain: {ecomain_serial}\n- Skonfigurowane dodatkowe encje: {extra_entities}",
         "data": {
           "ecomain_selected_slaves": "Wybierz urządzenia podrzędne do dodania",
           "modbus_polling": "Interwał odpytywania Modbus",
@@ -254,7 +276,7 @@
       },
       "ecomain_cloud_options": {
         "title": "Dostosuj ecoMain",
-        "description": "- Typ urządzenia: {device_type}\n- Metoda dodawania: {mode}\n- Numer seryjny ecoMain: {ecomain_serial}\n- Skonfigurowane dodatkowe encje: {extra_entities}",
+        "description": "- Typ urządzenia: {device_type}\n- Metoda dodawania: Logowanie do konta (chmura)\n- Numer seryjny ecoMain: {ecomain_serial}\n- Skonfigurowane dodatkowe encje: {extra_entities}",
         "data": {
           "ecomain_selected_slaves": "Wybierz urządzenia podrzędne do dodania",
           "extra_action": "Następna akcja",

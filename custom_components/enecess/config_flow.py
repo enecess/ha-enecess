@@ -1518,8 +1518,12 @@ class EnecessOptionsFlow(
             self._ecoplug_devices: list[dict[str, Any]] = []
             return
 
-        if entry.data.get(CONST_ADD_MODE) == CONST_ADD_MODE_CLOUD:
-            self._navigation_root = "ecomain_cloud_options"
+        # The frontend translates the overview using the viewer's language.
+        self._navigation_root = {
+            CONST_ADD_MODE_LOCAL_MANUAL: "init",
+            CONST_ADD_MODE_LOCAL_AUTO: "ecomain_auto_options",
+            CONST_ADD_MODE_CLOUD: "ecomain_cloud_options",
+        }.get(entry.data.get(CONST_ADD_MODE), "ecomain_local_options")
         self._options = {
             **entry.options,
             CONST_MEASUREMENT_TYPES: get_entry_measurement_types(
@@ -1626,6 +1630,20 @@ class EnecessOptionsFlow(
         self._async_remove_stale_sensor_entries()
         self._update_entry_data()
         return self.async_create_entry(title="", data=self._options)
+
+    @navigable_step
+    async def async_step_ecomain_auto_options(
+        self, user_input: dict[str, Any] | None = None
+    ) -> FlowResult:
+        """Handle options for an automatically discovered ecoMain."""
+        return await self.async_step_init(user_input)
+
+    @navigable_step
+    async def async_step_ecomain_local_options(
+        self, user_input: dict[str, Any] | None = None
+    ) -> FlowResult:
+        """Handle local options when the original add method is unknown."""
+        return await self.async_step_init(user_input)
 
     @navigable_step
     async def async_step_ecomain_cloud_options(
@@ -2000,7 +2018,6 @@ class EnecessOptionsFlow(
                 CONST_DEVICE_TYPE: {"ecomain": "ecoMain", "ecoplug": "ecoPlug"}.get(
                     self._entry.data.get(CONST_DEVICE_TYPE), ""
                 ),
-                CONST_ADD_MODE: str(self._entry.data.get(CONST_ADD_MODE)),
                 CONST_ECOMAIN_SERIAL: str(self._entry.data.get(CONST_ECOMAIN_SERIAL)),
                 CONST_EXTRA_ENTITIES: str(len(self._extra_entities)),
             },

@@ -156,6 +156,18 @@ class TranslationCompletenessTests(unittest.TestCase):
         source = json.loads((ROOT / "strings.json").read_text(encoding="utf-8"))
         self.assertNotIn("channel_phases", source["selector"]["extra_action"]["options"])
 
+    def test_local_options_share_controls(self):
+        for path in sorted((ROOT / "translations").glob("*.json")):
+            resources = json.loads(path.read_text(encoding="utf-8"))
+            steps = resources["options"]["step"]
+            manual = steps["init"]
+            for step in ("ecomain_auto_options", "ecomain_local_options"):
+                with self.subTest(language=path.stem, step=step):
+                    self.assertIn(step, list(steps))
+                    local = steps[step]
+                    self.assertEqual(local["title"], manual["title"])
+                    self.assertEqual(local["data"], manual["data"])
+
     def test_device_settings_share_local_title_and_polling_labels(self):
         for path in (ROOT / "strings.json", *sorted((ROOT / "translations").glob("*.json"))):
             with self.subTest(language=path.stem):

@@ -243,7 +243,29 @@
     "step": {
       "init": {
         "title": "设备设置",
-        "description": "- 设备类型：{device_type}\n- 添加方式：{mode}\n- ecoMain 序列号：{ecomain_serial}\n- 已配置额外实体：{extra_entities}",
+        "description": "- 设备类型：{device_type}\n- 添加方式：手动设置（本地）\n- ecoMain 序列号：{ecomain_serial}\n- 已配置额外实体：{extra_entities}",
+        "data": {
+          "ecomain_selected_slaves": "选择要添加的从机",
+          "modbus_polling": "Modbus 轮询间隔",
+          "local_update_interval": "秒数",
+          "extra_action": "下一步操作",
+          "flow_action": "操作"
+        }
+      },
+      "ecomain_auto_options": {
+        "title": "设备设置",
+        "description": "- 设备类型：{device_type}\n- 添加方式：自动发现（本地）\n- ecoMain 序列号：{ecomain_serial}\n- 已配置额外实体：{extra_entities}",
+        "data": {
+          "ecomain_selected_slaves": "选择要添加的从机",
+          "modbus_polling": "Modbus 轮询间隔",
+          "local_update_interval": "秒数",
+          "extra_action": "下一步操作",
+          "flow_action": "操作"
+        }
+      },
+      "ecomain_local_options": {
+        "title": "设备设置",
+        "description": "- 设备类型：{device_type}\n- 添加方式：本地\n- ecoMain 序列号：{ecomain_serial}\n- 已配置额外实体：{extra_entities}",
         "data": {
           "ecomain_selected_slaves": "选择要添加的从机",
           "modbus_polling": "Modbus 轮询间隔",
@@ -254,7 +276,7 @@
       },
       "ecomain_cloud_options": {
         "title": "调整 ecoMain",
-        "description": "- 设备类型：{device_type}\n- 添加方式：{mode}\n- ecoMain 序列号：{ecomain_serial}\n- 已配置额外实体：{extra_entities}",
+        "description": "- 设备类型：{device_type}\n- 添加方式：账号登录（云端）\n- ecoMain 序列号：{ecomain_serial}\n- 已配置额外实体：{extra_entities}",
         "data": {
           "ecomain_selected_slaves": "选择要添加的从机",
           "extra_action": "下一步操作",

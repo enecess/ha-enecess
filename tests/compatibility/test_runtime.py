@@ -35,6 +35,7 @@ from homeassistant.config_entries import (
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry, entity_registry, frame
 from homeassistant.helpers.data_entry_flow import FlowManagerResourceView
+from homeassistant.helpers.translation import async_get_translations
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 
 SERIAL = "FICTIONAL-COMPAT-MAIN-001"
@@ -258,6 +259,74 @@ class RealHARuntimeTests(RealHARuntimeFixture):
         measurement = await flow.async_step_measurement_types()
         self.assertEqual(measurement["step_id"], "measurement_types_local")
         self.assertTrue(measurement["data_schema"]({})[c.CONST_MEASUREMENT_TYPES])
+
+    async def test_options_overview_matches_setup_mode_in_each_language(self):
+        self.register_integration()
+        self.hass.config.language = "en"
+        entry = self.make_entry("local")
+        config_entries = self.hass.config_entries
+        manager = config_entries.options
+        self.mocks["get_hardware_list"].side_effect = [
+            [{"id": 1, "hardware_number": SERIAL}],
+            [],
+        ]
+        for mode in ("manual", "auto", "cloud", "local", None):
+            data = entry_data("cloud" if mode == "cloud" else "local")
+            if mode is None:
+                del data["mode"]
+            else:
+                data["mode"] = mode
+            config_entries.async_update_entry(entry, data=data)
+            with patch(
+                "homeassistant.config_entries._async_get_flow_handler",
+                AsyncMock(return_value=ConfigFlow),
+            ):
+                form = await manager.async_init(entry.entry_id)
+            self.assertFalse(form["errors"])
+            for language, local in {
+                "en": "Local",
+                "zh-Hans": "本地",
+                "de": "Lokal",
+                "fr": "Local",
+                "it": "Locale",
+                "pl": "Lokalnie",
+            }.items():
+                with self.subTest(mode=mode, language=language):
+                    options = await async_get_translations(
+                        self.hass, language, "options", {c.DOMAIN}
+                    )
+                    selectors = await async_get_translations(
+                        self.hass, language, "selector", {c.DOMAIN}
+                    )
+                    expected_mode = (
+                        local
+                        if mode in ("local", None)
+                        else selectors[f"component.enecess.selector.mode.options.{mode}"]
+                    )
+                    key = f"component.enecess.options.step.{form['step_id']}.description"
+                    lines = options[key].format_map(
+                        form["description_placeholders"]
+                    ).splitlines()
+                    self.assertEqual(len(lines), 4)
+                    self.assertIn("ecoMain", lines[0])
+                    self.assertTrue(lines[1].endswith(expected_mode), lines[1])
+                    self.assertIn(SERIAL, lines[2])
+                    self.assertTrue(lines[3].endswith("0"), lines[3])
+                    if language == "en":
+                        self.assertEqual(
+                            lines,
+                            [
+                                "- Device Type: ecoMain",
+                                f"- Add Method: {expected_mode}",
+                                f"- ecoMain Serial Number: {SERIAL}",
+                                "- Configured Extra Entities: 0",
+                            ],
+                        )
+            result = await manager.async_configure(
+                form["flow_id"], {"extra_action": "finish"}
+            )
+            self.assertEqual(result["type"], "create_entry")
+            self.assertEqual(entry.data, data)
 
     async def test_local_polling_interval_persists_and_applies_after_reload(self):
         self.register_integration()

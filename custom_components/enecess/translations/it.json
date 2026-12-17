@@ -243,7 +243,29 @@
     "step": {
       "init": {
         "title": "Configura dispositivo",
-        "description": "- Tipo di dispositivo: {device_type}\n- Metodo di aggiunta: {mode}\n- Numero di serie ecoMain: {ecomain_serial}\n- Entità aggiuntive configurate: {extra_entities}",
+        "description": "- Tipo di dispositivo: {device_type}\n- Metodo di aggiunta: Configurazione manuale (locale)\n- Numero di serie ecoMain: {ecomain_serial}\n- Entità aggiuntive configurate: {extra_entities}",
+        "data": {
+          "ecomain_selected_slaves": "Seleziona i dispositivi secondari da aggiungere",
+          "modbus_polling": "Intervallo di polling Modbus",
+          "local_update_interval": "Secondi",
+          "extra_action": "Azione successiva",
+          "flow_action": "Azione"
+        }
+      },
+      "ecomain_auto_options": {
+        "title": "Configura dispositivo",
+        "description": "- Tipo di dispositivo: {device_type}\n- Metodo di aggiunta: Rilevamento automatico (locale)\n- Numero di serie ecoMain: {ecomain_serial}\n- Entità aggiuntive configurate: {extra_entities}",
+        "data": {
+          "ecomain_selected_slaves": "Seleziona i dispositivi secondari da aggiungere",
+          "modbus_polling": "Intervallo di polling Modbus",
+          "local_update_interval": "Secondi",
+          "extra_action": "Azione successiva",
+          "flow_action": "Azione"
+        }
+      },
+      "ecomain_local_options": {
+        "title": "Configura dispositivo",
+        "description": "- Tipo di dispositivo: {device_type}\n- Metodo di aggiunta: Locale\n- Numero di serie ecoMain: {ecomain_serial}\n- Entità aggiuntive configurate: {extra_entities}",
         "data": {
           "ecomain_selected_slaves": "Seleziona i dispositivi secondari da aggiungere",
           "modbus_polling": "Intervallo di polling Modbus",
@@ -254,7 +276,7 @@
       },
       "ecomain_cloud_options": {
         "title": "Modifica ecoMain",
-        "description": "- Tipo di dispositivo: {device_type}\n- Metodo di aggiunta: {mode}\n- Numero di serie ecoMain: {ecomain_serial}\n- Entità aggiuntive configurate: {extra_entities}",
+        "description": "- Tipo di dispositivo: {device_type}\n- Metodo di aggiunta: Accesso all’account (cloud)\n- Numero di serie ecoMain: {ecomain_serial}\n- Entità aggiuntive configurate: {extra_entities}",
         "data": {
           "ecomain_selected_slaves": "Seleziona i dispositivi secondari da aggiungere",
           "extra_action": "Azione successiva",

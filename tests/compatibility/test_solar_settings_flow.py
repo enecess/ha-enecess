@@ -109,7 +109,7 @@ class SolarSettingsFlowTests(runtime_fixture.RealHARuntimeFixture):
         result = await manager.async_configure(
             editor["flow_id"], {"channel_1": {"phase": "L2"}, "flow_action": "save"}
         )
-        self.assertEqual(result["step_id"], "init")
+        self.assertEqual(result["step_id"], "ecomain_local_options")
         self.assertEqual(self.transport.values[2010], 1)
         self.assertFalse(
             any(2043 <= command[1] <= 2082 for command in self.transport.commands)
@@ -138,7 +138,7 @@ class SolarSettingsFlowTests(runtime_fixture.RealHARuntimeFixture):
         result = await manager.async_configure(
             flow_id, {"capacity": 2500, "flow_action": "save"}
         )
-        self.assertEqual(result["step_id"], "init")
+        self.assertEqual(result["step_id"], "ecomain_local_options")
         self.assertEqual(self.transport.values[5000], 2500)
 
     async def test_cloud_entry_cannot_open_either_commissioning_editor(self):
@@ -173,7 +173,7 @@ class SolarSettingsFlowTests(runtime_fixture.RealHARuntimeFixture):
         self.transport.values.update({2000: 3, 2002: 3, 2043: 0, 2044: 0})
         manager, editor = await self.open_channel_with_manager(140)
         flow_id = editor["flow_id"]
-        for action, step in (("back", "channel_device"), ("cancel", "init")):
+        for action, step in (("back", "channel_device"), ("cancel", "ecomain_local_options")):
             channels = [
                 field for field in self.serialize(editor)
                 if field.get("type") == "expandable"
@@ -226,7 +226,7 @@ class SolarSettingsFlowTests(runtime_fixture.RealHARuntimeFixture):
             editor["flow_id"],
             {"channel_1": {"phase": "L2", "transformer": "100"}, "flow_action": "save"},
         )
-        self.assertEqual(result["step_id"], "init")
+        self.assertEqual(result["step_id"], "ecomain_local_options")
         self.assertEqual((self.transport.values[2000], self.transport.values[2043]), (1, 100))
 
     async def test_real_manager_serializes_fields_for_confirmed_firmware(self):
@@ -252,7 +252,7 @@ class SolarSettingsFlowTests(runtime_fixture.RealHARuntimeFixture):
                 result = await manager.async_configure(
                     editor["flow_id"], {"channel_1": defaults, "flow_action": "cancel"}
                 )
-                self.assertEqual(result["step_id"], "init")
+                self.assertEqual(result["step_id"], "ecomain_local_options")
                 self.assertEqual(self.transport.commands, [])
 
     async def test_native_channel_sections_serialize_validate_and_keep_back_drafts(
@@ -317,7 +317,7 @@ class SolarSettingsFlowTests(runtime_fixture.RealHARuntimeFixture):
         )
         self.transport.commands.clear()
         result = await self.submit(result, flow_action="cancel")
-        self.assertEqual(result["step_id"], "init")
+        self.assertEqual(result["step_id"], "ecomain_local_options")
         self.assertEqual(self.transport.commands, [])
 
     async def test_blank_and_null_native_channel_choices_fail_without_io(self):
@@ -390,7 +390,7 @@ class SolarSettingsFlowTests(runtime_fixture.RealHARuntimeFixture):
             inverter_channels_0=["1"],
             inverter_channels_2=["10"],
         )
-        self.assertEqual(result["step_id"], "init")
+        self.assertEqual(result["step_id"], "ecomain_local_options")
         self.assertEqual(
             [
                 self.transport.values[address]
@@ -424,7 +424,7 @@ class SolarSettingsFlowTests(runtime_fixture.RealHARuntimeFixture):
                 result = await self.flow.async_step_solar_configuration(
                     {"capacity": capacity, "temperature_coefficient": 0}
                 )
-                self.assertEqual(result["step_id"], "init")
+                self.assertEqual(result["step_id"], "ecomain_local_options")
                 self.assertEqual(
                     [self.transport.values[5000], self.transport.values[5001]], words
                 )
@@ -468,5 +468,5 @@ class SolarSettingsFlowTests(runtime_fixture.RealHARuntimeFixture):
         self.assertTrue(set(result["errors"]) <= {item["name"] for item in serialized})
         self.transport.commands.clear()
         result = await self.submit(result, flow_action="cancel")
-        self.assertEqual(result["step_id"], "init")
+        self.assertEqual(result["step_id"], "ecomain_local_options")
         self.assertEqual(self.transport.commands, [])

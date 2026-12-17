@@ -11,7 +11,13 @@ import voluptuous as vol
 from .const import CONST_EXTRA_ACTION
 
 FLOW_ACTION = "flow_action"
-CANCEL_MENUS = {"init", "ecomain_cloud_options", "extra_entities"}
+CANCEL_MENUS = {
+    "init",
+    "ecomain_auto_options",
+    "ecomain_local_options",
+    "ecomain_cloud_options",
+    "extra_entities",
+}
 MENU_STEPS = CANCEL_MENUS | {"user"}
 SAVE_STEPS = {
     "extra_formula_expression",

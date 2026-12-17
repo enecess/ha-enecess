@@ -8,6 +8,14 @@ import voluptuous as vol
 
 from flow_test_support import load_flow, submit_values
 
+OPTIONS_STEPS = {
+    "manual": "init",
+    "auto": "ecomain_auto_options",
+    "cloud": "ecomain_cloud_options",
+    "local": "ecomain_local_options",
+    None: "ecomain_local_options",
+}
+
 
 class OptionsJourneyTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
@@ -340,7 +348,7 @@ class OptionsJourneyTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(2, transport.values[2010])
 
     async def test_options_reject_removing_slave_used_by_each_extra_entity(self):
-        for mode in ("manual", "cloud"):
+        for mode, expected_step in OPTIONS_STEPS.items():
             for operation in ("add_formula", "add_transform", "add_aggregate"):
                 with self.subTest(mode=mode, operation=operation):
                     flow = self.options_flow(mode=mode)
@@ -361,6 +369,7 @@ class OptionsJourneyTests(unittest.IsolatedAsyncioTestCase):
                             extra_entity_operation="sum", extra_entity_sources=[source, source2])
                     result = await self.submit(flow, result, extra_action="finish", ecomain_selected_slaves=[])
                     self.assertEqual("form", result["type"])
+                    self.assertEqual(result["step_id"], expected_step)
                     self.assertEqual("slave_in_use", result["errors"]["base"])
                     self.assertEqual([1], flow._options["ecomain_selected_slaves"])
                     flow._async_remove_stale_sensor_entries.assert_not_called()
@@ -432,22 +441,31 @@ class OptionsJourneyTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual({1: "TEST-OPTIONS-JOURNEY_1", 2: "TEST-OPTIONS-JOURNEY_2"},
                          update.call_args.kwargs["data"]["ecomain_cloud_slave_map"])
 
-    async def test_cloud_options_home_accepts_back_and_cancel_from_child(self):
-        for action in ("back", "cancel"):
-            with self.subTest(action=action):
-                flow = self.options_flow(mode="cloud")
-                result = await flow.async_step_init()
-                result = await self.submit(flow, result, extra_action="measurement_types")
-                self.assertEqual("measurement_types", result["step_id"])
-                result = await self.submit(flow, result, flow_action=action)
-                self.assertEqual("ecomain_cloud_options", result["step_id"])
-                self.assertEqual(["ecomain_selected_slaves", "extra_action"],
-                                 list(map(str, result["data_schema"].schema)))
-                result = await self.submit(flow, result, extra_action="cancel")
-                self.assertEqual("abort", result["type"])
-                self.assertEqual("user_cancelled", result["reason"])
-                flow._async_refresh_available_slaves.assert_awaited_once()
-                flow._update_entry_data.assert_not_called()
+    async def test_options_menu_by_add_method(self):
+        for mode, expected_step in OPTIONS_STEPS.items():
+            for action in ("back", "cancel"):
+                with self.subTest(mode=mode, action=action):
+                    flow = self.options_flow(mode=mode)
+                    form = await flow.async_step_init()
+                    self.assertEqual(form["step_id"], expected_step)
+                    self.assertNotIn("mode", form["description_placeholders"])
+                    child = await self.submit(flow, form, extra_action="measurement_types")
+                    self.assertEqual(
+                        child["step_id"],
+                        "measurement_types" if mode == "cloud" else "measurement_types_local",
+                    )
+                    after_back = await self.submit(flow, child, flow_action=action)
+                    self.assertEqual(after_back["step_id"], expected_step)
+                    if mode == "cloud":
+                        self.assertEqual(
+                            list(map(str, after_back["data_schema"].schema)),
+                            ["ecomain_selected_slaves", "extra_action"],
+                        )
+                    cancelled = await self.submit(flow, after_back, extra_action="cancel")
+                    self.assertEqual(cancelled["type"], "abort")
+                    self.assertEqual(cancelled["reason"], "user_cancelled")
+                    flow._async_refresh_available_slaves.assert_awaited_once()
+                    flow._update_entry_data.assert_not_called()
 
     async def test_aggregate_final_kind_is_locked_and_back_can_reselect(self):
         for options in (False, True):

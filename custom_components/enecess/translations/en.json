@@ -243,7 +243,29 @@
     "step": {
       "init": {
         "title": "Setup Device",
-        "description": "- Device type: {device_type}\n- Add method: {mode}\n- ecoMain serial number: {ecomain_serial}\n- Configured extra entities: {extra_entities}",
+        "description": "- Device Type: {device_type}\n- Add Method: Manual Setup (Local)\n- ecoMain Serial Number: {ecomain_serial}\n- Configured Extra Entities: {extra_entities}",
+        "data": {
+          "ecomain_selected_slaves": "Select Slaves to Add",
+          "modbus_polling": "Modbus Polling Interval",
+          "local_update_interval": "Seconds",
+          "extra_action": "Next Action",
+          "flow_action": "Action"
+        }
+      },
+      "ecomain_auto_options": {
+        "title": "Setup Device",
+        "description": "- Device Type: {device_type}\n- Add Method: Automatic Discovery (Local)\n- ecoMain Serial Number: {ecomain_serial}\n- Configured Extra Entities: {extra_entities}",
+        "data": {
+          "ecomain_selected_slaves": "Select Slaves to Add",
+          "modbus_polling": "Modbus Polling Interval",
+          "local_update_interval": "Seconds",
+          "extra_action": "Next Action",
+          "flow_action": "Action"
+        }
+      },
+      "ecomain_local_options": {
+        "title": "Setup Device",
+        "description": "- Device Type: {device_type}\n- Add Method: Local\n- ecoMain Serial Number: {ecomain_serial}\n- Configured Extra Entities: {extra_entities}",
         "data": {
           "ecomain_selected_slaves": "Select Slaves to Add",
           "modbus_polling": "Modbus Polling Interval",
@@ -254,7 +276,7 @@
       },
       "ecomain_cloud_options": {
         "title": "Adjust ecoMain",
-        "description": "- Device type: {device_type}\n- Add method: {mode}\n- ecoMain serial number: {ecomain_serial}\n- Configured extra entities: {extra_entities}",
+        "description": "- Device Type: {device_type}\n- Add Method: Account Login (Cloud)\n- ecoMain Serial Number: {ecomain_serial}\n- Configured Extra Entities: {extra_entities}",
         "data": {
           "ecomain_selected_slaves": "Select Slaves to Add",
           "extra_action": "Next Action",
