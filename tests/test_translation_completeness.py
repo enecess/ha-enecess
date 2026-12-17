@@ -45,6 +45,113 @@ class TranslationCompletenessTests(unittest.TestCase):
             json.loads((ROOT / "translations/en.json").read_text(encoding="utf-8")),
         )
 
+    def test_extra_entities_match_measurement_labels(self):
+        for language, expected_energy in {
+            "en": "Active Energy",
+            "zh-Hans": "有功电能",
+            "de": "Wirkenergie",
+            "fr": "Énergie Active",
+            "it": "Energia Attiva",
+            "pl": "Energia Czynna",
+        }.items():
+            with self.subTest(language=language):
+                path = ROOT / "translations" / f"{language}.json"
+                resources = json.loads(path.read_text(encoding="utf-8"))
+                selectors = resources["selector"]
+                kinds = selectors["extra_entity_source_kind"]["options"]
+                measurements = selectors["measurement_types"]["options"]
+                actions = selectors["extra_action"]["options"]
+                self.assertEqual(kinds["power"], measurements["power"])
+                self.assertEqual(kinds["energy"], expected_energy)
+
+                setup = resources["config"]["step"]
+                source = setup["extra_entities"]["data"]["extra_entity_source"]
+                self.assertEqual(
+                    resources["options"]["step"]["extra_transform"]["title"],
+                    setup["extra_transform"]["title"],
+                )
+                for flow in ("config", "options"):
+                    with self.subTest(flow=flow):
+                        steps = resources[flow]["step"]
+                        self.assertEqual(steps["extra_aggregate"]["title"], actions["add_aggregate"])
+                        transform = steps["extra_transform"]
+                        self.assertEqual(transform["data"]["extra_entity_source"], source)
+                        if language == "zh-Hans":
+                            self.assertIn("源实体", resources[flow]["error"]["aggregate_sources_required"])
+
+                if language == "en":
+                    self.assertEqual(actions["add_transform"], "Add Invert/Absolute Active Power Entity")
+                    self.assertEqual(actions["add_aggregate"], "Add Sum/Average Entity")
+                    self.assertEqual(setup["extra_transform"]["title"], "Add Active Power Transform Entity")
+                    self.assertEqual(source, "Source Active Power Entity")
+                    self.assertEqual(setup["reauth_confirm"]["title"], "Reauthenticate Cloud Account")
+                elif language == "zh-Hans":
+                    self.assertEqual(kinds["power"], "有功功率")
+                    self.assertIn("有功功率", actions["add_transform"])
+                    self.assertIn("有功功率", setup["extra_transform"]["title"])
+                    self.assertIn("有功功率", source)
+
+    def test_formula_labels_match_measurements_and_units(self):
+        for language, (reactive, cumulative, increment) in {
+            "en": ("Reactive Energy", "Cumulative", "1-Minute Increment"),
+            "zh-Hans": ("无功电能", "累计量", "每分钟增量"),
+            "de": ("Blindenergie", "Kumuliert", "Minuteninkrement"),
+            "fr": ("Énergie Réactive", "Cumulée", "Incrément Par Minute"),
+            "it": ("Energia Reattiva", "Cumulativa", "Incremento Al Minuto"),
+            "pl": ("Energia Bierna", "Skumulowana", "Przyrost Minutowy"),
+        }.items():
+            with self.subTest(language=language):
+                path = ROOT / "translations" / f"{language}.json"
+                resources = json.loads(path.read_text(encoding="utf-8"))
+                selectors = resources["selector"]
+                measurements = selectors["measurement_types"]["options"]
+                solar = selectors["solar_measurement_types"]["options"]
+                results = selectors["extra_formula_result_type"]["options"]
+                energy = selectors["extra_entity_source_kind"]["options"]["energy"]
+                self.assertEqual(results["energy"], f"{energy} (Wh)")
+                self.assertEqual(results["reactive_energy"], f"{reactive} (varh)")
+                self.assertEqual(results["power_factor"], measurements["power_factor"])
+                for key, unit in {
+                    "power": "W",
+                    "apparent_energy": "VAh",
+                    "apparent_power": "VA",
+                    "reactive_power": "var",
+                    "voltage": "V",
+                    "current": "A",
+                    "frequency": "Hz",
+                }.items():
+                    self.assertEqual(results[key], f"{measurements[key]} ({unit})")
+
+                for flow in ("config", "options"):
+                    with self.subTest(flow=flow):
+                        steps = resources[flow]["step"]
+                        sources = steps["extra_formula_sources"]["data"]
+                        for key in results.keys() - {"energy", "reactive_energy", "number"}:
+                            self.assertEqual(sources[f"extra_formula_sources_{key}"], results[key])
+                        for key, measurement, unit in (
+                            ("irradiance", "solar_irradiance", "W/m²"),
+                            ("temperature", "solar_module_temperature", "°C"),
+                            ("tilt_angle", "solar_tilt_angle", "°"),
+                            ("performance_ratio", "solar_performance_ratio", "%"),
+                        ):
+                            self.assertEqual(
+                                sources[f"extra_formula_sources_{key}"],
+                                f"{solar[measurement]} ({unit})",
+                            )
+                        for key, label, qualifier, unit in (
+                            ("energy", energy, cumulative, "Wh"),
+                            ("reactive_energy", reactive, cumulative, "varh"),
+                            ("energy_delta", energy, increment, "Wh"),
+                        ):
+                            expected = (
+                                f"{label}（{qualifier}，{unit}）" if language == "zh-Hans"
+                                else f"{label} ({qualifier}, {unit})"
+                            )
+                            self.assertEqual(sources[f"extra_formula_sources_{key}"], expected)
+                        if language == "en":
+                            self.assertEqual(results["number"], "Number (No Unit)")
+                            self.assertIn(results["number"], steps["extra_formula"]["description"])
+
     def test_retired_channel_phases_label_is_absent(self):
         source = json.loads((ROOT / "strings.json").read_text(encoding="utf-8"))
         self.assertNotIn("channel_phases", source["selector"]["extra_action"]["options"])

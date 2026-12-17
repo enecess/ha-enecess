@@ -111,7 +111,7 @@ Per ecoMain e Home Assistant sulla stessa LAN, con rilevamento mDNS consentito:
 2. Scegli ecoMain usando numero di serie e IP / nome host, poi conferma i dati.
 3. In **Configura dispositivo**, scegli gli ecoSub o **ecoSolarMonitor** online che vuoi aggiungere. Imposta **Intervallo di polling Modbus → Secondi** (valore predefinito **5**) e seleziona **Avanti**. Puoi impostare l’intervallo anche senza dispositivi secondari online.
 4. In **Tipi di misurazione**, scegli separatamente i tipi di misurazione per **ecoSolarMonitor** (se selezionato) ed **ecoMain / ecoSub**, poi **Salva**.
-5. Configura eventuali **Entità aggiuntive**, come potenza invertita, valore assoluto, somme o medie. Infine scegli **Fine**.
+5. Configura eventuali **Entità aggiuntive**, per esempio per invertire il segno della potenza attiva, ricavarne il valore assoluto o calcolare somme e medie. Infine scegli **Fine**.
 
 Se non viene trovato nulla, prova **Configurazione manuale (locale)**. Verifica che i dispositivi condividano sottorete / VLAN e che il router consenta multicast / mDNS.
 
@@ -234,7 +234,7 @@ ecoPlug supporta **solo il cloud enecess**, senza configurazione locale o entit�
 3. Inserisci nome utente e password dell’app enecess.
 4. Seleziona **una o più** prese: ogni opzione mostra nome e numero di serie.
 5. Termina per creare una voce ecoPlug per l’account con tutte le prese selezionate.
-6. Per cambiare la scelta, apri **Impostazioni → Dispositivi e servizi → enecess → Configura**, aggiungi o rimuovi prese e salva le opzioni.
+6. Per cambiare la scelta, apri **Impostazioni → Dispositivi e servizi → enecess → Configura**. In **Seleziona le prese da mantenere**, scegli almeno una presa e salva le modifiche.
 
 > ![enecess: Add Device with ecoPlug selected](docs/images/ecoplug-select-device-type.png)
 
@@ -258,7 +258,7 @@ Ogni presa selezionata offre:
 
 - Un **interruttore** per accenderla e spegnerla tramite cloud.
 - `power_rt`: potenza attiva in **W**.
-- `energy_total`: energia cumulativa in **kWh**.
+- `energy_total`: energia attiva cumulativa in **kWh**.
 
 Aggiornamento circa ogni **60 secondi**. Dopo un comando riuscito lo stato richiesto appare subito; gli aggiornamenti cloud successivi determinano lo stato corrente.
 
@@ -312,20 +312,20 @@ I tipi di misurazione locali per ecoMain / ecoSub sono elencati di seguito. Per 
 | Fattore Di Potenza | Rapporto tra potenza attiva e apparente, senza unità | No |
 | Frequenza | Frequenza di rete (Hz), solo ecoMain | No |
 
-Le tabelle delle entità indicano fasi, totali e canali disponibili. Il cloud offre solo **Potenza Attiva** ed **Energia Attiva (Cumulativa E Incremento Al Minuto)**, entrambe selezionate inizialmente. ecoPlug ha entità fisse per interruttore, potenza ed energia.
+Le tabelle delle entità indicano fasi, totali e canali disponibili. Il cloud offre solo **Potenza Attiva** ed **Energia Attiva (Cumulativa E Incremento Al Minuto)**, entrambe selezionate inizialmente. ecoPlug ha entità fisse per l’interruttore, la potenza attiva e l’energia attiva cumulativa.
 
 ### Entità formula personalizzate
 
-Crea sensori dalle misurazioni, per esempio la differenza o la media di due potenze.
+Crea sensori dalle misurazioni, per esempio la differenza o la media di due misure di potenza attiva.
 
 1. Abilita i tipi di misurazione necessari in **Tipi di misurazione**, poi scegli **Aggiungi entità formula**.
 2. Inserisci un nome e scegli **Tipo di risultato / unità**.
 3. In **Seleziona le entità sorgente**, scegli almeno una sorgente. Le sorgenti sono raggruppate per misurazione e puoi combinarle tra gruppi.
 4. Compila **Espressione** con le variabili mostrate `a`, `b`, ecc., e verifica l’unità del risultato.
 
-Le letture di potenza ecoSolarMonitor sono in **Potenza attiva (W)**, le energie cumulative e di ieri/oggi in **Energia attiva (cumulativa, Wh)**. Irradianza, temperatura del modulo, inclinazione e rapporto di prestazione hanno gruppi dedicati. Le opzioni mostrano nomi reali e unità, per esempio `solar_today_actual_energy (Wh)`.
+Le letture di potenza di ecoSolarMonitor si trovano in **Potenza Attiva (W)**. L’energia cumulativa e i totali di ieri e di oggi si trovano in **Energia Attiva (Cumulativa, Wh)**. Irradianza, temperatura del modulo, inclinazione e rapporto di prestazione hanno gruppi dedicati. Le opzioni mostrano nomi reali e unità, per esempio `solar_today_actual_energy (Wh)`.
 
-Proseguire dalla pagina delle sorgenti cancella l’espressione precedente, anche durante la modifica: inseriscila nuovamente. Per risultati senza unità scegli **Numero (senza unità)**.
+Proseguire dalla pagina delle sorgenti cancella l’espressione precedente, anche durante la modifica. Inseriscila nuovamente. Per risultati senza unità scegli **Numero (Senza Unità)**.
 
 > ![ecoMain: Extra Entities with Add Formula Entity selected](docs/images/ecomain-formula-add.png)
 
@@ -341,10 +341,10 @@ Proseguire dalla pagina delle sorgenti cancella l’espressione precedente, anch
 
 > ![ecoMain: Expression with source variables and a formula](docs/images/ecomain-formula-expression.png)
 
-| Formula | Risultato per due potenze |
+| Formula | Risultato per due misure di potenza attiva |
 | --- | --- |
 | `max(a-b,0)` | a meno b, portato a 0 se negativo |
-| `(a+b)/2` | Potenza media di a e b |
+| `(a+b)/2` | Potenza attiva media di a e b |
 
 - Supporta `+`, `-`, `*`, `/`, parentesi, `abs`, `min`, `max` e `round`.
 - Usa **Modifica entità formula** per cambiare nome, sorgenti o formula. Crea una nuova entità per cambiare tipo o unità del risultato.
@@ -484,8 +484,8 @@ Ogni ecoPlug offre tre entità cloud fisse:
 | Significato | Nome dell’entità HA | Unità |
 | --- | --- | --- |
 | Interruttore della presa | Usa il nome del dispositivo | — |
-| Potenza attiva | `power_rt` | W |
-| Energia attiva cumulativa | `energy_total` | kWh |
+| Potenza Attiva | `power_rt` | W |
+| Energia Attiva Cumulativa | `energy_total` | kWh |
 
 ecoPlug usa kWh per l’energia, ecoMain Wh.
 

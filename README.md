@@ -121,7 +121,7 @@ Use this when ecoMain and Home Assistant share a LAN that allows mDNS discovery.
 2. Select ecoMain by serial number and IP / hostname, then confirm the device details.
 3. In **Setup Device**, select any online ecoSub devices or **ecoSolarMonitor** you want to add. Set **Modbus Polling Interval → Seconds** (default **5**) and select **Continue**. When there are no online sub-devices, the page still lets you set the interval.
 4. In **Measurement Types**, choose measurement types separately for **ecoSolarMonitor** (when selected) and **ecoMain / ecoSub**, then select **Save**.
-5. Configure **Extra Entities** if needed, such as inverted or absolute power, sums or averages. Select **Finish** when done.
+5. If needed, use **Extra Entities** to invert the sign of active power, take its absolute value or calculate sums and averages. Select **Finish** when done.
 
 If discovery finds nothing, try **Manual Setup (Local)**. Check that Home Assistant and ecoMain share a subnet / VLAN and that your router allows multicast / mDNS.
 
@@ -244,7 +244,7 @@ ecoPlug supports **enecess cloud only**, without local setup or extra entity con
 3. Enter your enecess app username and password.
 4. Select **one or more** plugs; each option shows its name and serial number.
 5. Finish to create one ecoPlug integration entry for the account and all selected plugs.
-6. To change the selection later, open **Settings → Devices & services → enecess → Configure**, add or remove plugs and save the options.
+6. To change the selection later, open **Settings → Devices & services → enecess → Configure**. Under **Select Plugs to Keep**, choose at least one plug and save your changes.
 
 > ![enecess: Add Device with ecoPlug selected](docs/images/ecoplug-select-device-type.png)
 
@@ -268,7 +268,7 @@ Each selected plug provides:
 
 - A **switch** to turn the plug on or off through the cloud.
 - `power_rt`: active power in **W**.
-- `energy_total`: cumulative energy in **kWh**.
+- `energy_total`: cumulative active energy in **kWh**.
 
 Data updates about every **60 seconds**. After a successful switch command, the target state appears immediately; subsequent cloud updates determine the current state.
 
@@ -322,20 +322,20 @@ Local measurement types for ecoMain / ecoSub are listed below. For ecoSolarMonit
 | Power Factor | Ratio of active power to apparent power, without a unit | No |
 | Frequency | Grid frequency (Hz), ecoMain only | No |
 
-See the entity tables below for supported phases, totals and channels. Cloud mode offers only **Active Power** and **Active Energy (Accumulated And 1-Minute Increment)**, both selected by default. ecoPlug has its fixed switch, power and energy entities.
+See the entity tables below for supported phases, totals and channels. Cloud mode offers only **Active Power** and **Active Energy (Accumulated And 1-Minute Increment)**, both selected by default. ecoPlug has fixed entities for the switch, active power and cumulative active energy.
 
 ### Custom Formula Entities
 
-Create sensors from your measurements, such as the difference or average of two power readings.
+Create sensors from your measurements, such as the difference or average of two active power readings.
 
 1. Enable the required measurement types in **Measurement Types**, then choose **Add Formula Entity**.
 2. Enter a name and select **Result Type / Unit**.
 3. In **Select Source Entities**, choose at least one source. Sources are grouped by measurement type, and you can select across groups.
 4. Enter the **Expression** using the displayed `a`, `b`, etc. variables, and check the result's unit.
 
-ecoSolarMonitor power readings are under **Active power (W)**; cumulative and yesterday/today energy are under **Active energy (cumulative, Wh)**. Irradiance, module temperature, tilt angle and performance ratio have their own groups. Options show actual names and units, such as `solar_today_actual_energy (Wh)`.
+ecoSolarMonitor power readings are under **Active Power (W)**. Cumulative energy and the totals for yesterday and today are under **Active Energy (Cumulative, Wh)**. Irradiance, module temperature, tilt angle and performance ratio have their own groups. Options show actual names and units, such as `solar_today_actual_energy (Wh)`.
 
-Continuing from the source page clears the previous expression, including when editing. Enter it again. For a result without a unit, choose **Number (no unit)**.
+Continuing from the source page clears the previous expression, including when editing. Enter it again. For a result without a unit, choose **Number (No Unit)**.
 
 > ![ecoMain: Extra Entities with Add Formula Entity selected](docs/images/ecomain-formula-add.png)
 
@@ -351,10 +351,10 @@ Continuing from the source page clears the previous expression, including when e
 
 > ![ecoMain: Expression with source variables and a formula](docs/images/ecomain-formula-expression.png)
 
-| Formula | Result for two power readings |
+| Formula | Result for two active power readings |
 | --- | --- |
 | `max(a-b,0)` | a minus b, with negative results set to 0 |
-| `(a+b)/2` | Average power of a and b |
+| `(a+b)/2` | Average active power of a and b |
 
 - Supports `+`, `-`, `*`, `/`, parentheses, `abs`, `min`, `max` and `round`.
 - Use **Edit Formula Entity** to change the name, sources or expression. Create a new entity to change result type or unit.
@@ -494,8 +494,8 @@ Each ecoPlug has three fixed cloud entities:
 | Meaning | HA entity name | Unit |
 | --- | --- | --- |
 | Plug switch | Uses the plug's device name | — |
-| Active power | `power_rt` | W |
-| Cumulative active energy | `energy_total` | kWh |
+| Active Power | `power_rt` | W |
+| Cumulative Active Energy | `energy_total` | kWh |
 
 ecoPlug energy uses kWh; ecoMain uses Wh.
 

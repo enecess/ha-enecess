@@ -65,7 +65,7 @@
       },
       "ecoplug_select": {
         "title": "ecoPlug auswählen",
-        "description": "Wähle die hinzuzufügenden Steckdosen. Danach kannst du sie ein- und ausschalten sowie Leistung und kumulierte Wirkenergie anzeigen.",
+        "description": "Wähle die hinzuzufügenden Steckdosen. Danach kannst du sie ein- und ausschalten sowie Wirkleistung und kumulierte Wirkenergie anzeigen.",
         "data": {
           "ecoplug_selected": "Hinzuzufügende Steckdosen auswählen",
           "flow_action": "Aktion"
@@ -93,7 +93,7 @@
           "extra_action": "Nächste Aktion",
           "extra_entity_name": "Entitätsname",
           "extra_entity_operation": "Operation",
-          "extra_entity_source": "Quell-Leistungsentität",
+          "extra_entity_source": "Quellentität für Wirkleistung",
           "extra_entity_source_kind": "Quelltyp",
           "extra_entity_sources": "Quellentitäten",
           "extra_entity_remove": "Zusätzliche Entität",
@@ -101,11 +101,11 @@
         }
       },
       "extra_transform": {
-        "title": "Leistungstransformations-Entität hinzufügen",
+        "title": "Entität zur Transformation der Wirkleistung hinzufügen",
         "data": {
           "extra_entity_name": "Entitätsname",
           "extra_entity_operation": "Operation",
-          "extra_entity_source": "Quell-Leistungsentität",
+          "extra_entity_source": "Quellentität für Wirkleistung",
           "flow_action": "Aktion"
         }
       },
@@ -117,7 +117,7 @@
         }
       },
       "extra_aggregate": {
-        "title": "Aggregationsentität hinzufügen",
+        "title": "Summen-/Durchschnittsentität hinzufügen",
         "data": {
           "extra_entity_source_kind": "Quelltyp",
           "extra_entity_name": "Entitätsname",
@@ -155,8 +155,8 @@
         "description": "Wähle die Quellentitäten für die Formel. Du kannst mehrere auswählen; mindestens eine ist erforderlich.",
         "data": {
           "extra_formula_sources_power": "Wirkleistung (W)",
-          "extra_formula_sources_energy": "Wirkenergie (kumuliert, Wh)",
-          "extra_formula_sources_reactive_energy": "Blindenergie (kumuliert, varh)",
+          "extra_formula_sources_energy": "Wirkenergie (Kumuliert, Wh)",
+          "extra_formula_sources_reactive_energy": "Blindenergie (Kumuliert, varh)",
           "extra_formula_sources_apparent_energy": "Scheinenergie (VAh)",
           "extra_formula_sources_apparent_power": "Scheinleistung (VA)",
           "extra_formula_sources_reactive_power": "Blindleistung (var)",
@@ -265,16 +265,16 @@
         "title": "ecoPlug anpassen",
         "description": "Wähle die Steckdosen, die in dieser Integration bleiben sollen. Abgewählte Steckdosen werden aus der Integration entfernt.",
         "data": {
-          "ecoplug_selected": "Hinzuzufügende Steckdosen auswählen",
+          "ecoplug_selected": "Steckdosen auswählen, die bleiben sollen",
           "flow_action": "Aktion"
         }
       },
       "extra_transform": {
-        "title": "Leistungstransformations-Entität hinzufügen",
+        "title": "Entität zur Transformation der Wirkleistung hinzufügen",
         "data": {
           "extra_entity_name": "Entitätsname",
           "extra_entity_operation": "Operation",
-          "extra_entity_source": "Quell-Leistungsentität",
+          "extra_entity_source": "Quellentität für Wirkleistung",
           "flow_action": "Aktion"
         }
       },
@@ -286,7 +286,7 @@
         }
       },
       "extra_aggregate": {
-        "title": "Aggregationsentität hinzufügen",
+        "title": "Summen-/Durchschnittsentität hinzufügen",
         "data": {
           "extra_entity_source_kind": "Quelltyp",
           "extra_entity_name": "Entitätsname",
@@ -324,8 +324,8 @@
         "description": "Wähle die Quellentitäten für die Formel. Du kannst mehrere auswählen; mindestens eine ist erforderlich.",
         "data": {
           "extra_formula_sources_power": "Wirkleistung (W)",
-          "extra_formula_sources_energy": "Wirkenergie (kumuliert, Wh)",
-          "extra_formula_sources_reactive_energy": "Blindenergie (kumuliert, varh)",
+          "extra_formula_sources_energy": "Wirkenergie (Kumuliert, Wh)",
+          "extra_formula_sources_reactive_energy": "Blindenergie (Kumuliert, varh)",
           "extra_formula_sources_apparent_energy": "Scheinenergie (VAh)",
           "extra_formula_sources_apparent_power": "Scheinleistung (VA)",
           "extra_formula_sources_reactive_power": "Blindleistung (var)",
@@ -478,7 +478,7 @@
       "no_source_entities": "Keine kompatiblen Quellentitäten verfügbar.",
       "no_extra_entities": "Es wurden keine zusätzlichen Entitäten konfiguriert.",
       "no_devices_found": "Keine kompatiblen Geräte gefunden.",
-      "no_devices_selected": "Wählen Sie mindestens eine hinzuzufügende Steckdose aus.",
+      "no_devices_selected": "Wähle mindestens eine Steckdose aus, die in der Integration bleiben soll.",
       "auth_failed": "Ungültiger Benutzername oder Passwort.",
       "cannot_connect": "Verbindung zum Cloud-Dienst fehlgeschlagen.",
       "cannot_connect_local": "Verbindung zum Gerät nicht möglich. Prüfe Adresse, TCP-Port 502 und Netzwerkverbindung. Firmware unter 136 unterstützt kein Modbus; aktualisiere ecoMain mit den offiziellen Werkzeugen.",
@@ -498,9 +498,9 @@
       "settings_channel_firmware_too_old": "Die Kanalkonfiguration benötigt bestätigte Firmware 139 oder neuer.",
       "settings_firmware_too_old": "Die ecoSolarMonitor-Konfiguration benötigt bestätigte Firmware 140 oder neuer.",
       "settings_phase_write_failed": "Die Phase in dieser Gruppe konnte nicht gespeichert werden. Verbindung prüfen und erneut versuchen; erfolgreiche Änderungen bleiben erhalten.",
-      "settings_phase_verify_failed": "Der zurückgelesene Wert für Die Phase in dieser Gruppe entspricht nicht Ihrer Auswahl. Erneut versuchen.",
+      "settings_phase_verify_failed": "Der zurückgelesene Wert für die Phase in dieser Gruppe entspricht nicht Ihrer Auswahl. Erneut versuchen.",
       "settings_transformer_write_failed": "Der Stromwandler in dieser Gruppe konnte nicht gespeichert werden. Verbindung prüfen und erneut versuchen; erfolgreiche Änderungen bleiben erhalten.",
-      "settings_transformer_verify_failed": "Der zurückgelesene Wert für Der Stromwandler in dieser Gruppe entspricht nicht Ihrer Auswahl. Erneut versuchen."
+      "settings_transformer_verify_failed": "Der zurückgelesene Wert für den Stromwandler in dieser Gruppe entspricht nicht Ihrer Auswahl. Erneut versuchen."
     },
     "abort": {
       "user_cancelled": "Abgebrochen.",
@@ -539,7 +539,7 @@
         "back": "Zurück",
         "cancel": "Abbrechen",
         "finish": "Fertigstellen",
-        "add_transform": "Invertierte/absolute Leistungsentität hinzufügen",
+        "add_transform": "Entität für Wirkleistung hinzufügen (Vorzeichenwechsel oder Absolutwert)",
         "add_aggregate": "Summen-/Durchschnittsentität hinzufügen",
         "remove": "Zusätzliche Entität entfernen",
         "measurement_types": "Messgrößen",
@@ -559,7 +559,7 @@
     },
     "extra_entity_source_kind": {
       "options": {
-        "power": "Leistung",
+        "power": "Wirkleistung",
         "energy": "Wirkenergie"
       }
     },
@@ -600,7 +600,7 @@
         "current": "Strom (A)",
         "power_factor": "Leistungsfaktor",
         "frequency": "Frequenz (Hz)",
-        "number": "Zahl (ohne Einheit)"
+        "number": "Zahl (Ohne Einheit)"
       }
     },
     "flow_action": {

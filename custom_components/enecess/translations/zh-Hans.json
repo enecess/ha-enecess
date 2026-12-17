@@ -65,7 +65,7 @@
       },
       "ecoplug_select": {
         "title": "选择 ecoPlug",
-        "description": "选择要添加的插座。添加后可控制通断，并查看功率和累计有功电能。",
+        "description": "选择要添加的插座。添加后可控制通断，并查看有功功率和累计有功电能。",
         "data": {
           "ecoplug_selected": "选择要添加的插座",
           "flow_action": "操作"
@@ -93,7 +93,7 @@
           "extra_action": "下一步操作",
           "extra_entity_name": "实体名称",
           "extra_entity_operation": "运算",
-          "extra_entity_source": "源功率实体",
+          "extra_entity_source": "有功功率源实体",
           "extra_entity_source_kind": "源类型",
           "extra_entity_sources": "源实体",
           "extra_entity_remove": "额外实体",
@@ -101,11 +101,11 @@
         }
       },
       "extra_transform": {
-        "title": "添加功率转换实体",
+        "title": "添加有功功率转换实体",
         "data": {
           "extra_entity_name": "实体名称",
           "extra_entity_operation": "运算",
-          "extra_entity_source": "源功率实体",
+          "extra_entity_source": "有功功率源实体",
           "flow_action": "操作"
         }
       },
@@ -117,7 +117,7 @@
         }
       },
       "extra_aggregate": {
-        "title": "添加聚合实体",
+        "title": "添加总和/平均实体",
         "data": {
           "extra_entity_source_kind": "源类型",
           "extra_entity_name": "实体名称",
@@ -210,7 +210,7 @@
     },
     "error": {
       "extra_name_required": "请输入实体名称。",
-      "aggregate_sources_required": "请至少选择两个来源实体。",
+      "aggregate_sources_required": "请至少选择两个源实体。",
       "no_devices_found": "未找到兼容的设备。",
       "invalid_input": "输入无效。",
       "auto_discovery_not_supported": "此设备类型不支持自动发现。",
@@ -265,16 +265,16 @@
         "title": "调整 ecoPlug",
         "description": "选择要保留在此集成中的插座。取消选择的插座将从此集成移除。",
         "data": {
-          "ecoplug_selected": "选择要添加的插座",
+          "ecoplug_selected": "选择要保留的插座",
           "flow_action": "操作"
         }
       },
       "extra_transform": {
-        "title": "添加功率转换实体",
+        "title": "添加有功功率转换实体",
         "data": {
           "extra_entity_name": "实体名称",
           "extra_entity_operation": "运算",
-          "extra_entity_source": "源功率实体",
+          "extra_entity_source": "有功功率源实体",
           "flow_action": "操作"
         }
       },
@@ -286,7 +286,7 @@
         }
       },
       "extra_aggregate": {
-        "title": "添加聚合实体",
+        "title": "添加总和/平均实体",
         "data": {
           "extra_entity_source_kind": "源类型",
           "extra_entity_name": "实体名称",
@@ -474,11 +474,11 @@
     },
     "error": {
       "extra_name_required": "请输入实体名称。",
-      "aggregate_sources_required": "请至少选择两个来源实体。",
+      "aggregate_sources_required": "请至少选择两个源实体。",
       "no_source_entities": "没有可用的兼容源实体。",
       "no_extra_entities": "尚未配置额外实体。",
       "no_devices_found": "未找到兼容的设备。",
-      "no_devices_selected": "请至少选择一个要添加的插座。",
+      "no_devices_selected": "请至少选择一个要保留的插座。",
       "auth_failed": "用户名或密码无效。",
       "cannot_connect": "无法连接到云服务。",
       "cannot_connect_local": "无法连接到设备。请检查设备地址、TCP 502 端口和网络连接。固件低于 136 不支持 Modbus，请使用官方工具更新 ecoMain。",
@@ -539,7 +539,7 @@
         "back": "返回上一步",
         "cancel": "取消",
         "finish": "完成",
-        "add_transform": "添加取反/绝对值功率实体",
+        "add_transform": "添加有功功率取反/绝对值实体",
         "add_aggregate": "添加总和/平均实体",
         "remove": "移除额外实体",
         "measurement_types": "测量类型",
@@ -559,7 +559,7 @@
     },
     "extra_entity_source_kind": {
       "options": {
-        "power": "功率",
+        "power": "有功功率",
         "energy": "有功电能"
       }
     },

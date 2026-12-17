@@ -121,7 +121,7 @@ Für ecoMain und Home Assistant im selben LAN mit erlaubter mDNS-Erkennung:
 2. Wähle ecoMain anhand von Seriennummer und IP / Hostname und bestätige die Gerätedaten.
 3. Wähle unter **Gerät konfigurieren** die gewünschten verfügbaren ecoSub oder **ecoSolarMonitor**. Stelle unter **Modbus-Abfrageintervall → Sekunden** das Intervall ein (Standard **5**) und wähle **Weiter**. Die Intervalleinstellung ist auch ohne verfügbare Untergeräte sichtbar.
 4. Wähle unter **Messgrößen** getrennt die Messgrößen für **ecoSolarMonitor** (falls ausgewählt) und **ecoMain / ecoSub**, dann **Speichern**.
-5. Konfiguriere bei Bedarf **Zusätzliche Entitäten**, etwa invertierte oder absolute Leistung, Summen oder Mittelwerte. Wähle abschließend **Fertigstellen**.
+5. Konfiguriere bei Bedarf **Zusätzliche Entitäten**, etwa für den Vorzeichenwechsel oder den Absolutwert der Wirkleistung sowie für Summen oder Mittelwerte. Wähle abschließend **Fertigstellen**.
 
 Wird nichts gefunden, verwende **Manuelle Einrichtung (Lokal)**. Prüfe das gemeinsame Subnetz / VLAN und ob dein Router Multicast / mDNS zulässt.
 
@@ -244,7 +244,7 @@ ecoPlug unterstützt **nur die enecess-Cloud**, ohne lokale Einrichtung oder zus
 3. Melde dich mit Benutzername und Passwort der enecess-App an.
 4. Wähle **eine oder mehrere** Steckdosen; jede Option zeigt Name und Seriennummer.
 5. Schließe die Einrichtung ab. Für das Konto entsteht ein ecoPlug-Eintrag mit allen ausgewählten Steckdosen.
-6. Ändere die Auswahl später unter **Einstellungen → Geräte & Dienste → enecess → Konfigurieren** und speichere die Optionen.
+6. Öffne für spätere Änderungen **Einstellungen → Geräte & Dienste → enecess → Konfigurieren**. Wähle unter **Steckdosen auswählen, die bleiben sollen** mindestens eine Steckdose aus und speichere die Änderungen.
 
 > ![enecess: Add Device with ecoPlug selected](docs/images/ecoplug-select-device-type.png)
 
@@ -268,7 +268,7 @@ Jede ausgewählte Steckdose bietet:
 
 - Einen **Schalter** zum Ein- und Ausschalten über die Cloud.
 - `power_rt`: Wirkleistung in **W**.
-- `energy_total`: kumulierte Energie in **kWh**.
+- `energy_total`: kumulierte Wirkenergie in **kWh**.
 
 Die Daten aktualisieren sich etwa alle **60 Sekunden**. Nach erfolgreichem Schalten erscheint der Zielstatus sofort; spätere Cloud-Daten bestimmen den aktuellen Status.
 
@@ -322,20 +322,20 @@ Die lokalen Messgrößen für ecoMain / ecoSub sind unten aufgeführt. Die Messg
 | Leistungsfaktor | Verhältnis von Wirk- zu Scheinleistung, ohne Einheit | Nein |
 | Frequenz | Netzfrequenz (Hz), nur ecoMain | Nein |
 
-Die Entitätstabellen unten zeigen die verfügbaren Phasen, Gesamtwerte und Kanäle. Die Cloud bietet nur **Wirkleistung** und **Wirkenergie (Kumuliert Und Minuteninkrement)**, beide standardmäßig ausgewählt. ecoPlug hat feste Schalter-, Leistungs- und Energieentitäten.
+Die Entitätstabellen unten zeigen die verfügbaren Phasen, Gesamtwerte und Kanäle. Die Cloud bietet nur **Wirkleistung** und **Wirkenergie (Kumuliert Und Minuteninkrement)**, beide standardmäßig ausgewählt. ecoPlug hat feste Entitäten für den Schalter, die Wirkleistung und die kumulierte Wirkenergie.
 
 ### Benutzerdefinierte Formelentitäten
 
-Erstelle Sensoren aus Messwerten, etwa die Differenz oder den Mittelwert zweier Leistungen.
+Erstelle Sensoren aus Messwerten, etwa die Differenz oder den Mittelwert zweier Wirkleistungswerte.
 
 1. Aktiviere die benötigten Messgrößen unter **Messgrößen**, dann wähle **Formelentität hinzufügen**.
 2. Gib einen Namen ein und wähle **Ergebnistyp / Einheit**.
 3. Wähle unter **Quellentitäten auswählen** mindestens eine Quelle. Die Quellen sind nach Messgröße gruppiert; du kannst Gruppen kombinieren.
 4. Gib unter **Formelausdruck** die Formel mit den angezeigten Variablen `a`, `b` usw. ein und prüfe die Ergebniseinheit.
 
-ecoSolarMonitor-Leistungswerte stehen unter **Wirkleistung (W)**, kumulierte und gestrige/heutige Energie unter **Wirkenergie (kumuliert, Wh)**. Bestrahlungsstärke, Modultemperatur, Neigungswinkel und Performance Ratio haben eigene Gruppen. Die Optionen zeigen tatsächliche Namen und Einheiten, etwa `solar_today_actual_energy (Wh)`.
+Die Leistungswerte des ecoSolarMonitor findest du unter **Wirkleistung (W)**. Die kumulierte Energie und die Tageswerte für gestern und heute findest du unter **Wirkenergie (Kumuliert, Wh)**. Bestrahlungsstärke, Modultemperatur, Neigungswinkel und Performance Ratio haben eigene Gruppen. Die Optionen zeigen tatsächliche Namen und Einheiten, etwa `solar_today_actual_energy (Wh)`.
 
-Beim Fortfahren von der Quellenseite wird der bisherige Ausdruck gelöscht, auch beim Bearbeiten. Gib ihn erneut ein. Für Ergebnisse ohne Einheit wähle **Zahl (ohne Einheit)**.
+Beim Fortfahren von der Quellenseite wird der bisherige Ausdruck gelöscht, auch beim Bearbeiten. Gib ihn erneut ein. Für Ergebnisse ohne Einheit wähle **Zahl (Ohne Einheit)**.
 
 > ![ecoMain: Extra Entities with Add Formula Entity selected](docs/images/ecomain-formula-add.png)
 
@@ -351,10 +351,10 @@ Beim Fortfahren von der Quellenseite wird der bisherige Ausdruck gelöscht, auch
 
 > ![ecoMain: Expression with source variables and a formula](docs/images/ecomain-formula-expression.png)
 
-| Formel | Ergebnis für zwei Leistungswerte |
+| Formel | Ergebnis für zwei Wirkleistungswerte |
 | --- | --- |
 | `max(a-b,0)` | a minus b; negative Ergebnisse werden zu 0 |
-| `(a+b)/2` | Mittlere Leistung von a und b |
+| `(a+b)/2` | Mittlere Wirkleistung von a und b |
 
 - Unterstützt: `+`, `-`, `*`, `/`, Klammern, `abs`, `min`, `max` und `round`.
 - Mit **Formelentität bearbeiten** änderst du Name, Quellen oder Formel. Für einen anderen Ergebnistyp oder eine andere Einheit erstelle eine neue Entität.

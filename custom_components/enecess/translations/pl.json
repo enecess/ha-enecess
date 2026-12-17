@@ -65,7 +65,7 @@
       },
       "ecoplug_select": {
         "title": "Wybierz ecoPlug",
-        "description": "Wybierz gniazdka do dodania. Następnie będzie można je włączać i wyłączać oraz sprawdzać ich moc i skumulowaną energię czynną.",
+        "description": "Wybierz gniazdka do dodania. Następnie będzie można je włączać i wyłączać oraz sprawdzać ich moc czynną i skumulowaną energię czynną.",
         "data": {
           "ecoplug_selected": "Wybierz gniazdka do dodania",
           "flow_action": "Działanie"
@@ -93,7 +93,7 @@
           "extra_action": "Następna akcja",
           "extra_entity_name": "Nazwa encji",
           "extra_entity_operation": "Operacja",
-          "extra_entity_source": "Źródłowa encja mocy",
+          "extra_entity_source": "Encja źródłowa mocy czynnej",
           "extra_entity_source_kind": "Typ źródła",
           "extra_entity_sources": "Encje źródłowe",
           "extra_entity_remove": "Dodatkowa encja",
@@ -101,11 +101,11 @@
         }
       },
       "extra_transform": {
-        "title": "Dodaj encję przekształcenia mocy",
+        "title": "Dodaj encję przekształcenia mocy czynnej",
         "data": {
           "extra_entity_name": "Nazwa encji",
           "extra_entity_operation": "Operacja",
-          "extra_entity_source": "Źródłowa encja mocy",
+          "extra_entity_source": "Encja źródłowa mocy czynnej",
           "flow_action": "Działanie"
         }
       },
@@ -117,7 +117,7 @@
         }
       },
       "extra_aggregate": {
-        "title": "Dodaj encję agregującą",
+        "title": "Dodaj encję sumy/średniej",
         "data": {
           "extra_entity_source_kind": "Typ źródła",
           "extra_entity_name": "Nazwa encji",
@@ -154,21 +154,21 @@
         "title": "Wybierz encje źródłowe",
         "description": "Wybierz encje źródłowe używane w formule. Możesz wybrać kilka; wymagana jest co najmniej jedna.",
         "data": {
-          "extra_formula_sources_power": "Moc czynna (W)",
-          "extra_formula_sources_energy": "Energia czynna (skumulowana, Wh)",
-          "extra_formula_sources_reactive_energy": "Energia bierna (skumulowana, varh)",
-          "extra_formula_sources_apparent_energy": "Energia pozorna (VAh)",
-          "extra_formula_sources_apparent_power": "Moc pozorna (VA)",
-          "extra_formula_sources_reactive_power": "Moc bierna (var)",
+          "extra_formula_sources_power": "Moc Czynna (W)",
+          "extra_formula_sources_energy": "Energia Czynna (Skumulowana, Wh)",
+          "extra_formula_sources_reactive_energy": "Energia Bierna (Skumulowana, varh)",
+          "extra_formula_sources_apparent_energy": "Energia Pozorna (VAh)",
+          "extra_formula_sources_apparent_power": "Moc Pozorna (VA)",
+          "extra_formula_sources_reactive_power": "Moc Bierna (var)",
           "extra_formula_sources_voltage": "Napięcie (V)",
           "extra_formula_sources_current": "Prąd (A)",
-          "extra_formula_sources_power_factor": "Współczynnik mocy",
+          "extra_formula_sources_power_factor": "Współczynnik Mocy",
           "extra_formula_sources_frequency": "Częstotliwość (Hz)",
-          "extra_formula_sources_energy_delta": "Energia czynna (przyrost minutowy, Wh)",
-          "extra_formula_sources_irradiance": "Natężenie promieniowania (W/m²)",
-          "extra_formula_sources_temperature": "Temperatura modułu (°C)",
-          "extra_formula_sources_tilt_angle": "Kąt nachylenia (°)",
-          "extra_formula_sources_performance_ratio": "Współczynnik wydajności (%)",
+          "extra_formula_sources_energy_delta": "Energia Czynna (Przyrost Minutowy, Wh)",
+          "extra_formula_sources_irradiance": "Natężenie Promieniowania (W/m²)",
+          "extra_formula_sources_temperature": "Temperatura Modułu (°C)",
+          "extra_formula_sources_tilt_angle": "Kąt Nachylenia (°)",
+          "extra_formula_sources_performance_ratio": "Współczynnik Wydajności (%)",
           "flow_action": "Działanie"
         }
       },
@@ -265,16 +265,16 @@
         "title": "Dostosuj ecoPlug",
         "description": "Wybierz gniazdka, które mają pozostać w tej integracji. Odznaczone gniazdka zostaną z niej usunięte.",
         "data": {
-          "ecoplug_selected": "Wybierz gniazdka do dodania",
+          "ecoplug_selected": "Wybierz gniazdka, które mają pozostać",
           "flow_action": "Działanie"
         }
       },
       "extra_transform": {
-        "title": "Dodaj encję przekształcenia mocy",
+        "title": "Dodaj encję przekształcenia mocy czynnej",
         "data": {
           "extra_entity_name": "Nazwa encji",
           "extra_entity_operation": "Operacja",
-          "extra_entity_source": "Źródłowa encja mocy",
+          "extra_entity_source": "Encja źródłowa mocy czynnej",
           "flow_action": "Działanie"
         }
       },
@@ -286,7 +286,7 @@
         }
       },
       "extra_aggregate": {
-        "title": "Dodaj encję agregującą",
+        "title": "Dodaj encję sumy/średniej",
         "data": {
           "extra_entity_source_kind": "Typ źródła",
           "extra_entity_name": "Nazwa encji",
@@ -323,21 +323,21 @@
         "title": "Wybierz encje źródłowe",
         "description": "Wybierz encje źródłowe używane w formule. Możesz wybrać kilka; wymagana jest co najmniej jedna.",
         "data": {
-          "extra_formula_sources_power": "Moc czynna (W)",
-          "extra_formula_sources_energy": "Energia czynna (skumulowana, Wh)",
-          "extra_formula_sources_reactive_energy": "Energia bierna (skumulowana, varh)",
-          "extra_formula_sources_apparent_energy": "Energia pozorna (VAh)",
-          "extra_formula_sources_apparent_power": "Moc pozorna (VA)",
-          "extra_formula_sources_reactive_power": "Moc bierna (var)",
+          "extra_formula_sources_power": "Moc Czynna (W)",
+          "extra_formula_sources_energy": "Energia Czynna (Skumulowana, Wh)",
+          "extra_formula_sources_reactive_energy": "Energia Bierna (Skumulowana, varh)",
+          "extra_formula_sources_apparent_energy": "Energia Pozorna (VAh)",
+          "extra_formula_sources_apparent_power": "Moc Pozorna (VA)",
+          "extra_formula_sources_reactive_power": "Moc Bierna (var)",
           "extra_formula_sources_voltage": "Napięcie (V)",
           "extra_formula_sources_current": "Prąd (A)",
-          "extra_formula_sources_power_factor": "Współczynnik mocy",
+          "extra_formula_sources_power_factor": "Współczynnik Mocy",
           "extra_formula_sources_frequency": "Częstotliwość (Hz)",
-          "extra_formula_sources_energy_delta": "Energia czynna (przyrost minutowy, Wh)",
-          "extra_formula_sources_irradiance": "Natężenie promieniowania (W/m²)",
-          "extra_formula_sources_temperature": "Temperatura modułu (°C)",
-          "extra_formula_sources_tilt_angle": "Kąt nachylenia (°)",
-          "extra_formula_sources_performance_ratio": "Współczynnik wydajności (%)",
+          "extra_formula_sources_energy_delta": "Energia Czynna (Przyrost Minutowy, Wh)",
+          "extra_formula_sources_irradiance": "Natężenie Promieniowania (W/m²)",
+          "extra_formula_sources_temperature": "Temperatura Modułu (°C)",
+          "extra_formula_sources_tilt_angle": "Kąt Nachylenia (°)",
+          "extra_formula_sources_performance_ratio": "Współczynnik Wydajności (%)",
           "flow_action": "Działanie"
         }
       },
@@ -478,7 +478,7 @@
       "no_source_entities": "Brak zgodnych encji źródłowych.",
       "no_extra_entities": "Nie skonfigurowano żadnych dodatkowych encji.",
       "no_devices_found": "Nie znaleziono zgodnych urządzeń.",
-      "no_devices_selected": "Wybierz co najmniej jedno gniazdko do dodania.",
+      "no_devices_selected": "Wybierz co najmniej jedno gniazdko, które ma pozostać w integracji.",
       "auth_failed": "Nieprawidłowa nazwa użytkownika lub hasło.",
       "cannot_connect": "Nie można połączyć się z usługą chmury.",
       "cannot_connect_local": "Nie można połączyć się z urządzeniem. Sprawdź adres, port TCP 502 i połączenie sieciowe. Firmware starszy niż 136 nie obsługuje Modbus; zaktualizuj ecoMain oficjalnymi narzędziami.",
@@ -539,7 +539,7 @@
         "back": "Wstecz",
         "cancel": "Anuluj",
         "finish": "Zakończ",
-        "add_transform": "Dodaj encję odwrócenia/wartości bezwzględnej mocy",
+        "add_transform": "Dodaj encję mocy czynnej (zmiana znaku lub wartość bezwzględna)",
         "add_aggregate": "Dodaj encję sumy/średniej",
         "remove": "Usuń dodatkową encję",
         "measurement_types": "Rodzaje pomiarów",
@@ -559,8 +559,8 @@
     },
     "extra_entity_source_kind": {
       "options": {
-        "power": "Moc",
-        "energy": "Energia czynna"
+        "power": "Moc Czynna",
+        "energy": "Energia Czynna"
       }
     },
     "measurement_types": {
@@ -590,17 +590,17 @@
     },
     "extra_formula_result_type": {
       "options": {
-        "power": "Moc czynna (W)",
-        "energy": "Energia czynna (Wh)",
-        "reactive_energy": "Energia bierna (varh)",
-        "apparent_energy": "Energia pozorna (VAh)",
-        "apparent_power": "Moc pozorna (VA)",
-        "reactive_power": "Moc bierna (var)",
+        "power": "Moc Czynna (W)",
+        "energy": "Energia Czynna (Wh)",
+        "reactive_energy": "Energia Bierna (varh)",
+        "apparent_energy": "Energia Pozorna (VAh)",
+        "apparent_power": "Moc Pozorna (VA)",
+        "reactive_power": "Moc Bierna (var)",
         "voltage": "Napięcie (V)",
         "current": "Prąd (A)",
-        "power_factor": "Współczynnik mocy",
+        "power_factor": "Współczynnik Mocy",
         "frequency": "Częstotliwość (Hz)",
-        "number": "Liczba (bez jednostki)"
+        "number": "Liczba (Bez Jednostki)"
       }
     },
     "flow_action": {

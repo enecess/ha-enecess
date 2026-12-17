@@ -65,7 +65,7 @@
       },
       "ecoplug_select": {
         "title": "Select ecoPlug",
-        "description": "Select the plugs to add. You can then switch them on or off and view their power and cumulative active energy.",
+        "description": "Select the plugs to add. You can then switch them on or off and view their active power and cumulative active energy.",
         "data": {
           "ecoplug_selected": "Select Plugs to Add",
           "flow_action": "Action"
@@ -93,7 +93,7 @@
           "extra_action": "Next Action",
           "extra_entity_name": "Entity Name",
           "extra_entity_operation": "Operation",
-          "extra_entity_source": "Source Power Entity",
+          "extra_entity_source": "Source Active Power Entity",
           "extra_entity_source_kind": "Source Type",
           "extra_entity_sources": "Source Entities",
           "extra_entity_remove": "Extra Entity",
@@ -101,11 +101,11 @@
         }
       },
       "extra_transform": {
-        "title": "Add Power Transform Entity",
+        "title": "Add Active Power Transform Entity",
         "data": {
           "extra_entity_name": "Entity Name",
           "extra_entity_operation": "Operation",
-          "extra_entity_source": "Source Power Entity",
+          "extra_entity_source": "Source Active Power Entity",
           "flow_action": "Action"
         }
       },
@@ -117,7 +117,7 @@
         }
       },
       "extra_aggregate": {
-        "title": "Add Aggregate Entity",
+        "title": "Add Sum/Average Entity",
         "data": {
           "extra_entity_source_kind": "Source Type",
           "extra_entity_name": "Entity Name",
@@ -143,7 +143,7 @@
       },
       "extra_formula": {
         "title": "Add Formula Entity",
-        "description": "Enter an entity name and choose the result type and unit. Select “Number (no unit)” if no unit is needed.",
+        "description": "Enter an entity name and choose the result type and unit. Select “Number (No Unit)” if no unit is needed.",
         "data": {
           "extra_entity_name": "Entity Name",
           "extra_formula_result_type": "Result Type / Unit",
@@ -154,21 +154,21 @@
         "title": "Select Source Entities",
         "description": "Select the source entities to use in the formula. You can select multiple entities; at least one is required.",
         "data": {
-          "extra_formula_sources_power": "Active power (W)",
-          "extra_formula_sources_energy": "Active energy (cumulative, Wh)",
-          "extra_formula_sources_reactive_energy": "Reactive energy (cumulative, varh)",
-          "extra_formula_sources_apparent_energy": "Apparent energy (VAh)",
-          "extra_formula_sources_apparent_power": "Apparent power (VA)",
-          "extra_formula_sources_reactive_power": "Reactive power (var)",
+          "extra_formula_sources_power": "Active Power (W)",
+          "extra_formula_sources_energy": "Active Energy (Cumulative, Wh)",
+          "extra_formula_sources_reactive_energy": "Reactive Energy (Cumulative, varh)",
+          "extra_formula_sources_apparent_energy": "Apparent Energy (VAh)",
+          "extra_formula_sources_apparent_power": "Apparent Power (VA)",
+          "extra_formula_sources_reactive_power": "Reactive Power (var)",
           "extra_formula_sources_voltage": "Voltage (V)",
           "extra_formula_sources_current": "Current (A)",
-          "extra_formula_sources_power_factor": "Power factor",
+          "extra_formula_sources_power_factor": "Power Factor",
           "extra_formula_sources_frequency": "Frequency (Hz)",
-          "extra_formula_sources_energy_delta": "Active energy (1-minute increment, Wh)",
+          "extra_formula_sources_energy_delta": "Active Energy (1-Minute Increment, Wh)",
           "extra_formula_sources_irradiance": "Irradiance (W/m²)",
-          "extra_formula_sources_temperature": "Module temperature (°C)",
-          "extra_formula_sources_tilt_angle": "Tilt angle (°)",
-          "extra_formula_sources_performance_ratio": "Performance ratio (%)",
+          "extra_formula_sources_temperature": "Module Temperature (°C)",
+          "extra_formula_sources_tilt_angle": "Tilt Angle (°)",
+          "extra_formula_sources_performance_ratio": "Performance Ratio (%)",
           "flow_action": "Action"
         }
       },
@@ -189,7 +189,7 @@
         "description": "Select the formula entity to edit. You will need to enter the expression again. To change the result type, create a new formula entity."
       },
       "reauth_confirm": {
-        "title": "Reauthenticate cloud account",
+        "title": "Reauthenticate Cloud Account",
         "description": "Sign in again using the same cloud account to restore access.",
         "data": {
           "username": "Username",
@@ -265,16 +265,16 @@
         "title": "Adjust ecoPlug",
         "description": "Select the plugs to keep in this integration. Deselected plugs will be removed from the integration.",
         "data": {
-          "ecoplug_selected": "Select Plugs to Add",
+          "ecoplug_selected": "Select Plugs to Keep",
           "flow_action": "Action"
         }
       },
       "extra_transform": {
-        "title": "Add Power Transform Entity",
+        "title": "Add Active Power Transform Entity",
         "data": {
           "extra_entity_name": "Entity Name",
           "extra_entity_operation": "Operation",
-          "extra_entity_source": "Source Power Entity",
+          "extra_entity_source": "Source Active Power Entity",
           "flow_action": "Action"
         }
       },
@@ -286,7 +286,7 @@
         }
       },
       "extra_aggregate": {
-        "title": "Add Aggregate Entity",
+        "title": "Add Sum/Average Entity",
         "data": {
           "extra_entity_source_kind": "Source Type",
           "extra_entity_name": "Entity Name",
@@ -312,7 +312,7 @@
       },
       "extra_formula": {
         "title": "Add Formula Entity",
-        "description": "Enter an entity name and choose the result type and unit. Select “Number (no unit)” if no unit is needed.",
+        "description": "Enter an entity name and choose the result type and unit. Select “Number (No Unit)” if no unit is needed.",
         "data": {
           "extra_entity_name": "Entity Name",
           "extra_formula_result_type": "Result Type / Unit",
@@ -323,21 +323,21 @@
         "title": "Select Source Entities",
         "description": "Select the source entities to use in the formula. You can select multiple entities; at least one is required.",
         "data": {
-          "extra_formula_sources_power": "Active power (W)",
-          "extra_formula_sources_energy": "Active energy (cumulative, Wh)",
-          "extra_formula_sources_reactive_energy": "Reactive energy (cumulative, varh)",
-          "extra_formula_sources_apparent_energy": "Apparent energy (VAh)",
-          "extra_formula_sources_apparent_power": "Apparent power (VA)",
-          "extra_formula_sources_reactive_power": "Reactive power (var)",
+          "extra_formula_sources_power": "Active Power (W)",
+          "extra_formula_sources_energy": "Active Energy (Cumulative, Wh)",
+          "extra_formula_sources_reactive_energy": "Reactive Energy (Cumulative, varh)",
+          "extra_formula_sources_apparent_energy": "Apparent Energy (VAh)",
+          "extra_formula_sources_apparent_power": "Apparent Power (VA)",
+          "extra_formula_sources_reactive_power": "Reactive Power (var)",
           "extra_formula_sources_voltage": "Voltage (V)",
           "extra_formula_sources_current": "Current (A)",
-          "extra_formula_sources_power_factor": "Power factor",
+          "extra_formula_sources_power_factor": "Power Factor",
           "extra_formula_sources_frequency": "Frequency (Hz)",
-          "extra_formula_sources_energy_delta": "Active energy (1-minute increment, Wh)",
+          "extra_formula_sources_energy_delta": "Active Energy (1-Minute Increment, Wh)",
           "extra_formula_sources_irradiance": "Irradiance (W/m²)",
-          "extra_formula_sources_temperature": "Module temperature (°C)",
-          "extra_formula_sources_tilt_angle": "Tilt angle (°)",
-          "extra_formula_sources_performance_ratio": "Performance ratio (%)",
+          "extra_formula_sources_temperature": "Module Temperature (°C)",
+          "extra_formula_sources_tilt_angle": "Tilt Angle (°)",
+          "extra_formula_sources_performance_ratio": "Performance Ratio (%)",
           "flow_action": "Action"
         }
       },
@@ -478,7 +478,7 @@
       "no_source_entities": "No compatible source entities are available.",
       "no_extra_entities": "No extra entities have been configured.",
       "no_devices_found": "No compatible devices found.",
-      "no_devices_selected": "Select at least one plug to add.",
+      "no_devices_selected": "Select at least one plug to keep.",
       "auth_failed": "Invalid username or password.",
       "cannot_connect": "Unable to connect to the cloud service.",
       "cannot_connect_local": "Unable to connect to device. Check the address, TCP port 502 and network connection. Firmware below 136 does not support Modbus; update ecoMain with the official tools.",
@@ -539,7 +539,7 @@
         "back": "Back",
         "cancel": "Cancel",
         "finish": "Finish",
-        "add_transform": "Add Invert/Absolute Power Entity",
+        "add_transform": "Add Invert/Absolute Active Power Entity",
         "add_aggregate": "Add Sum/Average Entity",
         "remove": "Remove Extra Entity",
         "measurement_types": "Measurement Types",
@@ -559,8 +559,8 @@
     },
     "extra_entity_source_kind": {
       "options": {
-        "power": "Power",
-        "energy": "Active energy"
+        "power": "Active Power",
+        "energy": "Active Energy"
       }
     },
     "measurement_types": {
@@ -590,17 +590,17 @@
     },
     "extra_formula_result_type": {
       "options": {
-        "power": "Active power (W)",
-        "energy": "Active energy (Wh)",
-        "reactive_energy": "Reactive energy (varh)",
-        "apparent_energy": "Apparent energy (VAh)",
-        "apparent_power": "Apparent power (VA)",
-        "reactive_power": "Reactive power (var)",
+        "power": "Active Power (W)",
+        "energy": "Active Energy (Wh)",
+        "reactive_energy": "Reactive Energy (varh)",
+        "apparent_energy": "Apparent Energy (VAh)",
+        "apparent_power": "Apparent Power (VA)",
+        "reactive_power": "Reactive Power (var)",
         "voltage": "Voltage (V)",
         "current": "Current (A)",
-        "power_factor": "Power factor",
+        "power_factor": "Power Factor",
         "frequency": "Frequency (Hz)",
-        "number": "Number (no unit)"
+        "number": "Number (No Unit)"
       }
     },
     "flow_action": {

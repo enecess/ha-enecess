@@ -65,7 +65,7 @@
       },
       "ecoplug_select": {
         "title": "Seleziona ecoPlug",
-        "description": "Seleziona le prese da aggiungere. Potrai poi accenderle o spegnerle e visualizzarne la potenza e l’energia attiva cumulativa.",
+        "description": "Seleziona le prese da aggiungere. Potrai poi accenderle o spegnerle e visualizzarne la potenza attiva e l’energia attiva cumulativa.",
         "data": {
           "ecoplug_selected": "Seleziona le prese da aggiungere",
           "flow_action": "Azione"
@@ -93,7 +93,7 @@
           "extra_action": "Azione successiva",
           "extra_entity_name": "Nome dell’entità",
           "extra_entity_operation": "Operazione",
-          "extra_entity_source": "Entità di potenza di origine",
+          "extra_entity_source": "Entità di origine per la potenza attiva",
           "extra_entity_source_kind": "Tipo di origine",
           "extra_entity_sources": "Entità di origine",
           "extra_entity_remove": "Entità aggiuntiva",
@@ -101,11 +101,11 @@
         }
       },
       "extra_transform": {
-        "title": "Aggiungi entità di trasformazione della potenza",
+        "title": "Aggiungi entità di trasformazione della potenza attiva",
         "data": {
           "extra_entity_name": "Nome dell’entità",
           "extra_entity_operation": "Operazione",
-          "extra_entity_source": "Entità di potenza di origine",
+          "extra_entity_source": "Entità di origine per la potenza attiva",
           "flow_action": "Azione"
         }
       },
@@ -117,7 +117,7 @@
         }
       },
       "extra_aggregate": {
-        "title": "Aggiungi entità aggregata",
+        "title": "Aggiungi entità somma/media",
         "data": {
           "extra_entity_source_kind": "Tipo di origine",
           "extra_entity_name": "Nome dell’entità",
@@ -154,21 +154,21 @@
         "title": "Seleziona le entità sorgente",
         "description": "Seleziona le entità sorgente da usare nella formula. Puoi selezionarne più di una; è richiesta almeno una sorgente.",
         "data": {
-          "extra_formula_sources_power": "Potenza attiva (W)",
-          "extra_formula_sources_energy": "Energia attiva (cumulativa, Wh)",
-          "extra_formula_sources_reactive_energy": "Energia reattiva (cumulativa, varh)",
-          "extra_formula_sources_apparent_energy": "Energia apparente (VAh)",
-          "extra_formula_sources_apparent_power": "Potenza apparente (VA)",
-          "extra_formula_sources_reactive_power": "Potenza reattiva (var)",
+          "extra_formula_sources_power": "Potenza Attiva (W)",
+          "extra_formula_sources_energy": "Energia Attiva (Cumulativa, Wh)",
+          "extra_formula_sources_reactive_energy": "Energia Reattiva (Cumulativa, varh)",
+          "extra_formula_sources_apparent_energy": "Energia Apparente (VAh)",
+          "extra_formula_sources_apparent_power": "Potenza Apparente (VA)",
+          "extra_formula_sources_reactive_power": "Potenza Reattiva (var)",
           "extra_formula_sources_voltage": "Tensione (V)",
           "extra_formula_sources_current": "Corrente (A)",
-          "extra_formula_sources_power_factor": "Fattore di potenza",
+          "extra_formula_sources_power_factor": "Fattore Di Potenza",
           "extra_formula_sources_frequency": "Frequenza (Hz)",
-          "extra_formula_sources_energy_delta": "Energia attiva (incremento al minuto, Wh)",
+          "extra_formula_sources_energy_delta": "Energia Attiva (Incremento Al Minuto, Wh)",
           "extra_formula_sources_irradiance": "Irradianza (W/m²)",
-          "extra_formula_sources_temperature": "Temperatura del modulo (°C)",
-          "extra_formula_sources_tilt_angle": "Angolo di inclinazione (°)",
-          "extra_formula_sources_performance_ratio": "Rapporto di prestazione (%)",
+          "extra_formula_sources_temperature": "Temperatura Del Modulo (°C)",
+          "extra_formula_sources_tilt_angle": "Angolo Di Inclinazione (°)",
+          "extra_formula_sources_performance_ratio": "Rapporto Di Prestazione (%)",
           "flow_action": "Azione"
         }
       },
@@ -265,16 +265,16 @@
         "title": "Modifica ecoPlug",
         "description": "Seleziona le prese da mantenere in questa integrazione. Le prese deselezionate verranno rimosse dall’integrazione.",
         "data": {
-          "ecoplug_selected": "Seleziona le prese da aggiungere",
+          "ecoplug_selected": "Seleziona le prese da mantenere",
           "flow_action": "Azione"
         }
       },
       "extra_transform": {
-        "title": "Aggiungi entità di trasformazione della potenza",
+        "title": "Aggiungi entità di trasformazione della potenza attiva",
         "data": {
           "extra_entity_name": "Nome dell’entità",
           "extra_entity_operation": "Operazione",
-          "extra_entity_source": "Entità di potenza di origine",
+          "extra_entity_source": "Entità di origine per la potenza attiva",
           "flow_action": "Azione"
         }
       },
@@ -286,7 +286,7 @@
         }
       },
       "extra_aggregate": {
-        "title": "Aggiungi entità aggregata",
+        "title": "Aggiungi entità somma/media",
         "data": {
           "extra_entity_source_kind": "Tipo di origine",
           "extra_entity_name": "Nome dell’entità",
@@ -323,21 +323,21 @@
         "title": "Seleziona le entità sorgente",
         "description": "Seleziona le entità sorgente da usare nella formula. Puoi selezionarne più di una; è richiesta almeno una sorgente.",
         "data": {
-          "extra_formula_sources_power": "Potenza attiva (W)",
-          "extra_formula_sources_energy": "Energia attiva (cumulativa, Wh)",
-          "extra_formula_sources_reactive_energy": "Energia reattiva (cumulativa, varh)",
-          "extra_formula_sources_apparent_energy": "Energia apparente (VAh)",
-          "extra_formula_sources_apparent_power": "Potenza apparente (VA)",
-          "extra_formula_sources_reactive_power": "Potenza reattiva (var)",
+          "extra_formula_sources_power": "Potenza Attiva (W)",
+          "extra_formula_sources_energy": "Energia Attiva (Cumulativa, Wh)",
+          "extra_formula_sources_reactive_energy": "Energia Reattiva (Cumulativa, varh)",
+          "extra_formula_sources_apparent_energy": "Energia Apparente (VAh)",
+          "extra_formula_sources_apparent_power": "Potenza Apparente (VA)",
+          "extra_formula_sources_reactive_power": "Potenza Reattiva (var)",
           "extra_formula_sources_voltage": "Tensione (V)",
           "extra_formula_sources_current": "Corrente (A)",
-          "extra_formula_sources_power_factor": "Fattore di potenza",
+          "extra_formula_sources_power_factor": "Fattore Di Potenza",
           "extra_formula_sources_frequency": "Frequenza (Hz)",
-          "extra_formula_sources_energy_delta": "Energia attiva (incremento al minuto, Wh)",
+          "extra_formula_sources_energy_delta": "Energia Attiva (Incremento Al Minuto, Wh)",
           "extra_formula_sources_irradiance": "Irradianza (W/m²)",
-          "extra_formula_sources_temperature": "Temperatura del modulo (°C)",
-          "extra_formula_sources_tilt_angle": "Angolo di inclinazione (°)",
-          "extra_formula_sources_performance_ratio": "Rapporto di prestazione (%)",
+          "extra_formula_sources_temperature": "Temperatura Del Modulo (°C)",
+          "extra_formula_sources_tilt_angle": "Angolo Di Inclinazione (°)",
+          "extra_formula_sources_performance_ratio": "Rapporto Di Prestazione (%)",
           "flow_action": "Azione"
         }
       },
@@ -478,7 +478,7 @@
       "no_source_entities": "Non sono disponibili entità di origine compatibili.",
       "no_extra_entities": "Non sono state configurate entità aggiuntive.",
       "no_devices_found": "Nessun dispositivo compatibile trovato.",
-      "no_devices_selected": "Seleziona almeno una presa da aggiungere.",
+      "no_devices_selected": "Seleziona almeno una presa da mantenere.",
       "auth_failed": "Nome utente o password non validi.",
       "cannot_connect": "Impossibile connettersi al servizio cloud.",
       "cannot_connect_local": "Impossibile connettersi al dispositivo. Verifica indirizzo, porta TCP 502 e connessione di rete. Il firmware precedente alla versione 136 non supporta Modbus; aggiorna ecoMain con gli strumenti ufficiali.",
@@ -539,7 +539,7 @@
         "back": "Indietro",
         "cancel": "Annulla",
         "finish": "Fine",
-        "add_transform": "Aggiungi entità di potenza invertita/assoluta",
+        "add_transform": "Aggiungi entità di potenza attiva (segno invertito o valore assoluto)",
         "add_aggregate": "Aggiungi entità somma/media",
         "remove": "Rimuovi entità aggiuntiva",
         "measurement_types": "Tipi di misurazione",
@@ -559,8 +559,8 @@
     },
     "extra_entity_source_kind": {
       "options": {
-        "power": "Potenza",
-        "energy": "Energia attiva"
+        "power": "Potenza Attiva",
+        "energy": "Energia Attiva"
       }
     },
     "measurement_types": {
@@ -590,17 +590,17 @@
     },
     "extra_formula_result_type": {
       "options": {
-        "power": "Potenza attiva (W)",
-        "energy": "Energia attiva (Wh)",
-        "reactive_energy": "Energia reattiva (varh)",
-        "apparent_energy": "Energia apparente (VAh)",
-        "apparent_power": "Potenza apparente (VA)",
-        "reactive_power": "Potenza reattiva (var)",
+        "power": "Potenza Attiva (W)",
+        "energy": "Energia Attiva (Wh)",
+        "reactive_energy": "Energia Reattiva (varh)",
+        "apparent_energy": "Energia Apparente (VAh)",
+        "apparent_power": "Potenza Apparente (VA)",
+        "reactive_power": "Potenza Reattiva (var)",
         "voltage": "Tensione (V)",
         "current": "Corrente (A)",
-        "power_factor": "Fattore di potenza",
+        "power_factor": "Fattore Di Potenza",
         "frequency": "Frequenza (Hz)",
-        "number": "Numero (senza unità)"
+        "number": "Numero (Senza Unità)"
       }
     },
     "flow_action": {

@@ -121,7 +121,7 @@ Dla ecoMain i Home Assistant w tej samej sieci LAN, która zezwala na mDNS:
 2. Wybierz ecoMain według numeru seryjnego i IP / nazwy hosta, a potem potwierdź dane.
 3. W **Konfiguracja urządzenia** wybierz dostępne urządzenia ecoSub lub **ecoSolarMonitor**, które chcesz dodać. Ustaw **Interwał odpytywania Modbus → Sekundy** (domyślnie **5**) i wybierz **Dalej**. Interwał można ustawić także wtedy, gdy żadne urządzenie podrzędne nie jest online.
 4. W **Rodzaje pomiarów** wybierz osobno rodzaje pomiarów dla **ecoSolarMonitor** (jeśli wybrany) i **ecoMain / ecoSub**, a następnie **Zapisz**.
-5. W razie potrzeby skonfiguruj **Dodatkowe encje**, np. odwrócenie znaku mocy, wartość bezwzględną, sumę lub średnią. Na końcu wybierz **Zakończ**.
+5. W razie potrzeby skonfiguruj **Dodatkowe encje**, np. aby zmienić znak mocy czynnej, obliczyć jej wartość bezwzględną lub wyznaczyć sumę albo średnią. Na końcu wybierz **Zakończ**.
 
 Jeśli nic nie znaleziono, spróbuj **Konfiguracja ręczna (lokalnie)**. Sprawdź wspólną podsieć / VLAN oraz obsługę multicast / mDNS w routerze.
 
@@ -244,7 +244,7 @@ ecoPlug obsługuje **tylko chmurę enecess**, bez konfiguracji lokalnej i dodatk
 3. Wpisz nazwę użytkownika i hasło z aplikacji enecess.
 4. Wybierz **jedno lub więcej** gniazdek; każda opcja pokazuje nazwę i numer seryjny.
 5. Zakończ konfigurację, aby utworzyć jeden wpis ecoPlug dla konta i wszystkich wybranych gniazdek.
-6. Aby zmienić wybór, otwórz **Ustawienia → Urządzenia i usługi → enecess → Konfiguruj**, dodaj lub usuń gniazdka i zapisz opcje.
+6. Aby zmienić wybór, otwórz **Ustawienia → Urządzenia i usługi → enecess → Konfiguruj**. W polu **Wybierz gniazdka, które mają pozostać** zaznacz co najmniej jedno gniazdko i zapisz zmiany.
 
 > ![enecess: Add Device with ecoPlug selected](docs/images/ecoplug-select-device-type.png)
 
@@ -268,7 +268,7 @@ Każde wybrane gniazdko udostępnia:
 
 - **Przełącznik** do włączania i wyłączania przez chmurę.
 - `power_rt`: moc czynną w **W**.
-- `energy_total`: skumulowaną energię w **kWh**.
+- `energy_total`: skumulowaną energię czynną w **kWh**.
 
 Aktualizacja następuje co około **60 sekund**. Po udanym poleceniu stan docelowy pojawia się od razu; kolejne aktualizacje z chmury określają aktualny stan.
 
@@ -322,20 +322,20 @@ Lokalne rodzaje pomiarów ecoMain / ecoSub są wymienione poniżej. Rodzaje pomi
 | Współczynnik Mocy | Stosunek mocy czynnej do pozornej, bez jednostki | Nie |
 | Częstotliwość | Częstotliwość sieci (Hz), tylko ecoMain | Nie |
 
-Tabele encji wskazują dostępne fazy, sumy i kanały. Chmura oferuje tylko **Moc Czynna** i **Energia Czynna (Skumulowana I Przyrost Minutowy)**, domyślnie wybrane. ecoPlug ma stałe encje przełącznika, mocy i energii.
+Tabele encji wskazują dostępne fazy, sumy i kanały. Chmura oferuje tylko **Moc Czynna** i **Energia Czynna (Skumulowana I Przyrost Minutowy)**, domyślnie wybrane. ecoPlug ma stałe encje przełącznika, mocy czynnej i skumulowanej energii czynnej.
 
 ### Własne encje formuł
 
-Twórz czujniki z pomiarów, np. różnicę lub średnią dwóch wartości mocy.
+Twórz czujniki z pomiarów, np. różnicę lub średnią dwóch wartości mocy czynnej.
 
 1. Włącz potrzebne rodzaje pomiarów w **Rodzaje pomiarów**, potem wybierz **Dodaj encję formuły**.
 2. Podaj nazwę i wybierz **Typ wyniku / jednostka**.
 3. W **Wybierz encje źródłowe** wybierz co najmniej jedno źródło. Źródła są grupowane według pomiaru i można łączyć różne grupy.
 4. Wypełnij **Wyrażenie** zmiennymi `a`, `b` itd. pokazanymi na stronie i sprawdź jednostkę wyniku.
 
-Odczyty mocy ecoSolarMonitor znajdują się w **Moc czynna (W)**, energia skumulowana i z wczoraj/dzisiaj w **Energia czynna (skumulowana, Wh)**. Promieniowanie, temperatura modułu, nachylenie i współczynnik wydajności mają osobne grupy. Opcje pokazują rzeczywiste nazwy i jednostki, np. `solar_today_actual_energy (Wh)`.
+Odczyty mocy ecoSolarMonitor znajdziesz w grupie **Moc Czynna (W)**, a energię skumulowaną oraz energię za wczoraj i dziś w grupie **Energia Czynna (Skumulowana, Wh)**. Promieniowanie, temperatura modułu, nachylenie i współczynnik wydajności mają osobne grupy. Opcje pokazują rzeczywiste nazwy i jednostki, np. `solar_today_actual_energy (Wh)`.
 
-Przejście dalej ze strony źródeł usuwa poprzednie wyrażenie, także przy edycji: wpisz je ponownie. Dla wyniku bez jednostki wybierz **Liczba (bez jednostki)**.
+Przejście dalej ze strony źródeł usuwa poprzednie wyrażenie, także przy edycji. Wpisz je ponownie. Dla wyniku bez jednostki wybierz opcję **Liczba (Bez Jednostki)**.
 
 > ![ecoMain: Extra Entities with Add Formula Entity selected](docs/images/ecomain-formula-add.png)
 
@@ -351,10 +351,10 @@ Przejście dalej ze strony źródeł usuwa poprzednie wyrażenie, także przy ed
 
 > ![ecoMain: Expression with source variables and a formula](docs/images/ecomain-formula-expression.png)
 
-| Formuła | Wynik dla dwóch wartości mocy |
+| Formuła | Wynik dla dwóch wartości mocy czynnej |
 | --- | --- |
 | `max(a-b,0)` | a minus b, z wynikiem ujemnym zastąpionym przez 0 |
-| `(a+b)/2` | Średnia moc a i b |
+| `(a+b)/2` | Średnia moc czynna dla a i b |
 
 - Obsługiwane: `+`, `-`, `*`, `/`, nawiasy, `abs`, `min`, `max` i `round`.
 - **Edytuj encję formuły** zmienia nazwę, źródła lub wyrażenie. Zmiana typu wyniku lub jednostki wymaga nowej encji.
@@ -494,8 +494,8 @@ Każdy ecoPlug udostępnia trzy stałe encje chmurowe:
 | Znaczenie | Nazwa encji HA | Jednostka |
 | --- | --- | --- |
 | Przełącznik gniazdka | Używa nazwy urządzenia | — |
-| Moc czynna | `power_rt` | W |
-| Skumulowana energia czynna | `energy_total` | kWh |
+| Moc Czynna | `power_rt` | W |
+| Skumulowana Energia Czynna | `energy_total` | kWh |
 
 ecoPlug używa kWh dla energii, ecoMain Wh.
 
