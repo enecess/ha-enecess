@@ -16,11 +16,9 @@ from homeassistant.util import dt as dt_util
 from custom_components import enecess
 from custom_components.enecess.clients.cloud import EnecessApiError
 from custom_components.enecess.ecomain.coordinator import EcoMainCloudCoordinator
+from custom_components.enecess.ecomain.extras.sensor import EcoMainExtraSensor
 from custom_components.enecess.ecomain.model import build_sensor_descriptions
-from custom_components.enecess.ecomain.sensor import (
-    EcoMainExtraSensor,
-    EcoMainSensor,
-)
+from custom_components.enecess.ecomain.sensor import EcoMainSensor
 from test_runtime import RealHARuntimeFixture, SERIAL
 
 

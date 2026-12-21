@@ -20,8 +20,11 @@ from .const import (
     DOMAIN,
 )
 from .ecomain.const import CONST_ECOMAIN_SERIAL
+from .ecomain.identity import (
+    build_entry_device_identifiers,
+    build_entry_sensor_unique_ids,
+)
 from .ecoplug.model import device_identifier, sensor_unique_id, switch_unique_id
-from .extra import build_entry_device_identifiers, build_entry_sensor_unique_ids
 
 
 def normalize_entry_title(data: dict[str, Any], title: str) -> str:

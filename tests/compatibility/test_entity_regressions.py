@@ -8,12 +8,10 @@ from homeassistant.helpers import entity_registry
 from homeassistant.helpers.entity_platform import EntityPlatform
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 
+from custom_components.enecess.ecomain.extras.sensor import EcoMainExtraSensor
 from custom_components.enecess.ecomain.meter.model import build_specs_cloud
 from custom_components.enecess.ecomain.model import build_sensor_descriptions
-from custom_components.enecess.ecomain.sensor import (
-    EcoMainSensor,
-    EcoMainExtraSensor,
-)
+from custom_components.enecess.ecomain.sensor import EcoMainSensor
 import test_runtime as runtime_fixture
 
 

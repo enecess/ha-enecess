@@ -123,6 +123,16 @@ class MeasurementFlowTests(unittest.IsolatedAsyncioTestCase):
         specs = build_entry_specs(data, {"measurement_types": ["power", "voltage"]})
         self.assertEqual({"power", "voltage"}, {s.measurement_type for s in specs})
 
+    def test_extra_source_choices_follow_current_solar_capability(self):
+        from custom_components.enecess.flows.ecomain.extras import build_source_options
+
+        data = {**self.entry().data, "ecomain_selected_slaves": [4]}
+        options = {"measurement_types": [], "solar_measurement_types": ["solar_actual_power"]}
+        self.assertEqual(build_source_options(data, options, source_kind="power"), {})
+        data["ecomain_firmware_version"] = 140
+        self.assertEqual(build_source_options(data, options, source_kind="power"),
+                         {"solar_actual_power": "solar_actual_power"})
+
     async def test_empty_cloud_selection_can_be_corrected(self):
         flow = self.module.ConfigFlow()
         flow._entry_data = self.entry('cloud').data

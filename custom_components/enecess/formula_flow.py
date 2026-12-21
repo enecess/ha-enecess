@@ -7,15 +7,15 @@ from homeassistant.helpers.selector import SelectSelectorMode
 import voluptuous as vol
 
 from .ecomain.const import CONST_EXTRA_ENTITY_NAME
-from .ecomain.selection import build_entry_descriptions
-from .extra import make_extra_key
-from .flow_navigation import navigable_step
-from .formula import (
+from .ecomain.extras.formula import (
     FORMULA_RESULT_TYPES,
     FormulaError,
     build_formula_variables,
     validate_formula,
 )
+from .ecomain.extras.model import make_extra_key
+from .ecomain.selection import build_entry_descriptions
+from .flow_navigation import navigable_step
 
 RESULT_TYPE = "extra_formula_result_type"
 EXPRESSION = "extra_formula_expression"

@@ -314,9 +314,9 @@ def load_registry_runtime(unique_ids, *, other_entry_unique_ids=()):
     custom_components.enecess = enecess
     enecess.ecoplug = ecoplug
 
-    extra = _module("custom_components.enecess.extra")
-    extra.build_entry_sensor_unique_ids = lambda _data, _options: set()
-    extra.build_entry_device_identifiers = lambda _data, _options: set()
+    identity = _module("custom_components.enecess.ecomain.identity")
+    identity.build_entry_sensor_unique_ids = lambda _data, _options: set()
+    identity.build_entry_device_identifiers = lambda _data, _options: set()
 
     _load_module(
         "custom_components.enecess.const",

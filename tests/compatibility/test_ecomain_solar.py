@@ -8,13 +8,14 @@ from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
 from homeassistant.helpers import device_registry, entity_registry
 from homeassistant.helpers.entity_platform import EntityPlatform
 
-from custom_components.enecess.ecomain.coordinator import EcoMainModbusCoordinator
-from custom_components.enecess.ecomain.sensor import EcoMainExtraSensor, EcoMainSensor
 from custom_components.enecess.ecomain import sensor as sensor_platform
+from custom_components.enecess.ecomain.coordinator import EcoMainModbusCoordinator
+from custom_components.enecess.ecomain.extras.sensor import EcoMainExtraSensor
 from custom_components.enecess.ecomain.selection import (
     build_entry_descriptions,
     build_entry_specs,
 )
+from custom_components.enecess.ecomain.sensor import EcoMainSensor
 import test_runtime as runtime_fixture
 
 

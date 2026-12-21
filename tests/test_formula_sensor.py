@@ -19,7 +19,6 @@ class FormulaSensorTests(unittest.IsolatedAsyncioTestCase):
         sensor.SensorEntity = type("SensorEntity", (), {})
         sensor.RestoreSensor = type("RestoreSensor", (), {})
         sensor.SensorStateClass.TOTAL = "total"
-        sys.modules["homeassistant.helpers.device_registry"].DeviceInfo = dict
         for name, attributes in {
             "homeassistant.helpers.update_coordinator": {"CoordinatorEntity": CoordinatorEntity},
             "homeassistant.helpers.entity_platform": {"AddEntitiesCallback": object},
@@ -28,7 +27,8 @@ class FormulaSensorTests(unittest.IsolatedAsyncioTestCase):
             module.__dict__.update(attributes)
             sys.modules[name] = module
         self.runtime = importlib.import_module("custom_components.enecess.ecomain.sensor")
-        self.extra = importlib.import_module("custom_components.enecess.extra")
+        self.extra_sensor = importlib.import_module("custom_components.enecess.ecomain.extras.sensor")
+        self.identity = importlib.import_module("custom_components.enecess.ecomain.identity")
         self.selection = importlib.import_module("custom_components.enecess.ecomain.selection")
         self.coordinator = SimpleNamespace(data={"main_ch1_power_rt": 12, "sub1_ch1_power_rt": 3}, last_update_success=True)
         self.config = {"key": "formula_stable", "name": "Net", "operation": "formula",
@@ -38,7 +38,7 @@ class FormulaSensorTests(unittest.IsolatedAsyncioTestCase):
         self.source = sensor.SensorEntityDescription(key="main_ch1_power_rt", native_unit_of_measurement="W", device_class="power", state_class="measurement")
 
     def entity(self, **changes):
-        return self.runtime.EcoMainExtraSensor(self.coordinator, "local", "TEST_FORMULA_001", {**self.config, **changes}, self.source, 0)
+        return self.extra_sensor.EcoMainExtraSensor(self.coordinator, "local", "TEST_FORMULA_001", {**self.config, **changes}, self.source, 0)
 
     def test_formula_updates_and_recovers_from_invalid_source(self):
         entity = self.entity()
@@ -84,7 +84,7 @@ class FormulaSensorTests(unittest.IsolatedAsyncioTestCase):
 
     def test_formula_device_identity_does_not_follow_edited_sources(self):
         descriptions = self.selection.build_entry_descriptions({"mode": "local", "ecomain_selected_slaves": [1]}, {})
-        self.assertEqual(self.extra.extra_entity_device_index(descriptions, {**self.config, "sources": ["sub1_ch1_power_rt"]}), 0)
+        self.assertEqual(self.identity.extra_entity_device_index(descriptions, {**self.config, "sources": ["sub1_ch1_power_rt"]}), 0)
 
     async def test_setup_keeps_formula_with_currently_unselected_source(self):
         from custom_components.enecess.const import CONST_ADD_MODE, CONST_DEVICE_TYPE, CONST_DEVICE_ECOMAIN

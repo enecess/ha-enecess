@@ -151,7 +151,8 @@ class OptionsPreservationTests(unittest.IsolatedAsyncioTestCase):
             "sources": ["sub1_ch1_voltage_rt", "sub1_ch2_voltage_rt"],
         }]
         self.entry.data["ecomain_firmware_version"] = 138
-        unique_ids = self.module.build_entry_sensor_unique_ids(self.entry.data, self.entry.options)
+        identity = importlib.import_module("custom_components.enecess.ecomain.identity")
+        unique_ids = identity.build_entry_sensor_unique_ids(self.entry.data, self.entry.options)
         self.assertIn(
             "ecomain:FICTIONAL-PRESERVATION-001:sub_1:key_extra_voltage_average:mode_local",
             unique_ids,

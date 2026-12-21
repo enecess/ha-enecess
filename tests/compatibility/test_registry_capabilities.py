@@ -13,6 +13,7 @@ from custom_components.enecess.ecomain.coordinator import (
     EcoMainCloudCoordinator,
     EcoMainModbusCoordinator,
 )
+from custom_components.enecess.ecomain.identity import build_entry_sensor_unique_ids
 from custom_components.enecess.ecomain.selection import build_entry_specs
 from custom_components.enecess.registry import async_remove_unconfigured_registry_entries
 from test_runtime import PLUG_SERIAL, RealHARuntimeFixture, SERIAL, device_info_fields
@@ -377,6 +378,36 @@ class RegistryCapabilitiesTests(RealHARuntimeFixture):
             self.entry, options={**self.entry.options, "solar_measurement_types": []})
         async_remove_unconfigured_registry_entries(self.hass, self.entry)
         self.assertIsNone(self.registry.async_get(record.entity_id))
+
+    async def test_mixed_aggregate_stays_on_master_when_solar_source_is_unsupported(self):
+        self.hass.config_entries.async_update_entry(
+            self.entry,
+            data={**self.entry.data, "ecomain_firmware_version": 139},
+            options={
+                "measurement_types": ["power"],
+                "ecomain_selected_slaves": [1, 4],
+                "solar_measurement_types": ["solar_actual_power"],
+                "extra_entities": [{
+                    "key": "combined",
+                    "operation": "sum",
+                    "sources": ["sub1_ch1_power_rt", "solar_actual_power"],
+                }],
+            },
+        )
+        coordinator = EcoMainModbusCoordinator(
+            self.hass, self.entry, None, build_entry_specs(self.entry.data, self.entry.options)
+        )
+        self.addAsyncCleanup(coordinator.async_shutdown)
+        self.entry.runtime_data = SimpleNamespace(coordinator=coordinator)
+        added = []
+        await sensor_platform.async_setup_entry(self.hass, self.entry, added.extend)
+        combined = next(entity for entity in added if entity.entity_description.key == "combined")
+        self.assertEqual(combined.unique_id, f"ecomain:{SERIAL}:key_combined:mode_local")
+        self.assertIn(combined.unique_id, build_entry_sensor_unique_ids(self.entry.data, self.entry.options))
+        self.assertEqual(
+            device_info_fields(combined.device_info)["identifiers"],
+            {("enecess", f"ecomain:{SERIAL}:mode_local")},
+        )
 
     async def test_offline_displayed_options_save_keeps_real_registry_and_selections(self):
         self.mocks["read_holding_registers"].side_effect = ConnectionError("offline fixture")

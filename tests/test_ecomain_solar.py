@@ -38,7 +38,7 @@ def local_data(version=140):
 class SolarModelTests(unittest.TestCase):
     def setUp(self):
         load_flow(self)
-        self.extra = import_module("custom_components.enecess.extra")
+        self.identity = import_module("custom_components.enecess.ecomain.identity")
         self.model = import_module("custom_components.enecess.ecomain.model")
         self.selection = import_module("custom_components.enecess.ecomain.selection")
 
@@ -49,6 +49,17 @@ class SolarModelTests(unittest.TestCase):
         saved = build_entry_specs(local_data(139), options, include_unsupported=True)
         self.assertEqual([(s.device_index, s.address, s.scale) for s in saved], [(4, 4008, .01)])
         self.assertEqual(build_entry_specs(local_data(140), options), saved)
+
+    def test_saved_child_and_formula_keep_distinct_owners(self):
+        build_entry_sensor_unique_ids = self.identity.build_entry_sensor_unique_ids
+        options = {
+            "measurement_types": [],
+            "solar_measurement_types": ["solar_actual_power"],
+            "extra_entities": [{"key": "net", "operation": "formula", "sources": ["solar_actual_power"]}],
+        }
+        ids = build_entry_sensor_unique_ids(local_data(139), options)
+        self.assertIn("ecomain:FICTIONAL-SOLAR-001:sub_4:key_solar_actual_power:mode_local", ids)
+        self.assertIn("ecomain:FICTIONAL-SOLAR-001:key_net:mode_local", ids)
 
     def test_solar_only_selection_keeps_key_names_and_human_measurement_labels(self):
         descriptions = self.selection.build_entry_descriptions(local_data(), {
@@ -119,19 +130,19 @@ class SolarModelTests(unittest.TestCase):
                 specs = self.selection.build_entry_specs(data, options)
                 self.assertEqual({spec.key for spec in specs},
                                  {"solar_actual_power", "solar_today_actual_energy"} if version is not None and version >= 140 else set())
-                self.assertEqual(self.extra.build_entry_sensor_unique_ids(data, options), expected)
+                self.assertEqual(self.identity.build_entry_sensor_unique_ids(data, options), expected)
                 self.assertIn(("enecess", "ecomain:FICTIONAL-SOLAR-001:sub_4:mode_local"),
-                              self.extra.build_entry_device_identifiers(data, options))
-        self.assertEqual(self.extra.build_entry_sensor_unique_ids(local_data(), {
+                              self.identity.build_entry_device_identifiers(data, options))
+        self.assertEqual(self.identity.build_entry_sensor_unique_ids(local_data(), {
             **options, "ecomain_selected_slaves": []}), set())
 
     def test_cloud_and_old_meter_identities_stay_unchanged(self):
         data = {**local_data(), "ecomain_selected_slaves": [1]}
         options = {"measurement_types": ["power"], "solar_measurement_types": list(SOLAR)}
         self.assertIn("ecomain:FICTIONAL-SOLAR-001:sub_1:key_sub1_ch1_power_rt:mode_local",
-                      self.extra.build_entry_sensor_unique_ids(data, options))
+                      self.identity.build_entry_sensor_unique_ids(data, options))
         data.update(mode="cloud", ecomain_selected_slaves=[1])
-        ids = self.extra.build_entry_sensor_unique_ids(data, options)
+        ids = self.identity.build_entry_sensor_unique_ids(data, options)
         self.assertIn("ecomain:FICTIONAL-SOLAR-001:sub_1:key_sub1_ch1_power_avg_1m:mode_cloud", ids)
         self.assertFalse(any("solar" in key for key in ids))
 

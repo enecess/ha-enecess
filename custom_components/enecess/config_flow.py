@@ -80,27 +80,29 @@ from .ecomain.const import (
     CONST_MEASUREMENT_TYPES,
     CONST_SOLAR_MEASUREMENT_TYPES,
 )
+from .ecomain.extras.model import (
+    EXTRA_AGGREGATE_OPERATIONS,
+    EXTRA_SOURCE_KINDS,
+    EXTRA_TRANSFORM_OPERATIONS,
+    get_entry_extra_entities,
+    normalize_extra_entity,
+    selection_removes_extra_sources,
+)
+from .ecomain.identity import (
+    build_entry_device_identifiers,
+    build_entry_sensor_unique_ids,
+)
 from .ecomain.meter.model import CLOUD_MEASUREMENTS, LOCAL_MEASUREMENTS
 from .ecomain.selection import (
     available_local_measurements,
-    build_entry_specs,
     get_entry_measurement_types,
     get_entry_slaves,
     get_entry_solar_measurement_types,
 )
 from .ecomain.solar.model import SOLAR_MEASUREMENTS
 from .ecoplug.model import build_plug_options, select_plugs
-from .extra import (
-    EXTRA_AGGREGATE_OPERATIONS,
-    EXTRA_SOURCE_KINDS,
-    EXTRA_TRANSFORM_OPERATIONS,
-    build_entry_device_identifiers,
-    build_entry_sensor_unique_ids,
-    build_source_options,
-    get_entry_extra_entities,
-    normalize_extra_entity,
-)
 from .flow_navigation import FlowNavigationMixin, navigable_step
+from .flows.ecomain.extras import build_source_options
 from .formula_flow import FormulaFlowMixin
 from .local_validation import async_validate_local_device
 from .registry import (
@@ -242,24 +244,6 @@ def _measurement_form_details(entry_data: dict) -> dict[str, Any]:
             "firmware_version": str(firmware) if firmware is not None else "—"
         },
     }
-
-
-def _selection_removes_extra_sources(
-    entry_data: dict, current: dict, proposed: dict
-) -> bool:
-    old_keys = {
-        spec.key
-        for spec in build_entry_specs(entry_data, current, include_unsupported=True)
-    }
-    new_keys = {
-        spec.key
-        for spec in build_entry_specs(entry_data, proposed, include_unsupported=True)
-    }
-    removed = old_keys - new_keys
-    return any(
-        removed.intersection(extra.get("sources") or [])
-        for extra in current.get(CONST_EXTRA_ENTITIES, [])
-    )
 
 
 def _extra_entity_errors(
@@ -752,7 +736,7 @@ class ConfigFlow(
             )
             options = self._options_data()
             proposed = {**options, CONST_ECOMAIN_SELECTED_SLAVES: selected}
-            if _selection_removes_extra_sources(self._entry_data, options, proposed):
+            if selection_removes_extra_sources(self._entry_data, options, proposed):
                 errors = {"base": "slave_in_use"}
             elif (
                 self._entry_by_unique_id(f"ecomain:{ecomain_serial}:mode_local")
@@ -1074,7 +1058,7 @@ class ConfigFlow(
                 user_input.get(CONST_ECOMAIN_SELECTED_SLAVES) or []
             ),
         }
-        if _selection_removes_extra_sources(self._entry_data, options, proposed):
+        if selection_removes_extra_sources(self._entry_data, options, proposed):
             result = await self.async_step_ecomain_cloud_confirm()
             result["errors"] = {"base": "slave_in_use"}
             return result
@@ -1136,9 +1120,7 @@ class ConfigFlow(
                 else None
             )
             if not error:
-                if _selection_removes_extra_sources(
-                    self._entry_data, options, proposed
-                ):
+                if selection_removes_extra_sources(self._entry_data, options, proposed):
                     error = "measurement_in_use"
             if error:
                 errors["base"] = error
@@ -1602,7 +1584,7 @@ class EnecessOptionsFlow(
                 int(index) for index in user_input[CONST_ECOMAIN_SELECTED_SLAVES]
             )
             proposed = {**self._options, CONST_ECOMAIN_SELECTED_SLAVES: selected}
-            if _selection_removes_extra_sources(
+            if selection_removes_extra_sources(
                 self._entry.data, self._options, proposed
             ):
                 return await self._show_options_menu({"base": "slave_in_use"})
@@ -1678,7 +1660,7 @@ class EnecessOptionsFlow(
                 else None
             )
             if not error:
-                if _selection_removes_extra_sources(
+                if selection_removes_extra_sources(
                     self._measurement_entry_data, self._options, proposed
                 ):
                     error = "measurement_in_use"

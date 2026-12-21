@@ -67,8 +67,8 @@ class FormulaFilteringTests(unittest.IsolatedAsyncioTestCase):
             "energy": ("main_l1_energy_fwd_total", "main_l1_energy_rev_total"),
             "voltage": ("main_l1_voltage_rt", "main_l2_voltage_rt"),
         }
+        from custom_components.enecess.ecomain.extras.formula import FORMULA_RESULT_TYPES
         from custom_components.enecess.ecomain.selection import build_entry_descriptions
-        from custom_components.enecess.formula import FORMULA_RESULT_TYPES
 
         for options in (False, True):
             for result_type in (

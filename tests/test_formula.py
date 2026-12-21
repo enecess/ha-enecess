@@ -8,7 +8,7 @@ import unittest
 class FormulaTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        path = Path(__file__).resolve().parents[1] / "custom_components/enecess/formula.py"
+        path = Path(__file__).resolve().parents[1] / "custom_components/enecess/ecomain/extras/formula.py"
         cls.path = path
 
     def engine(self):

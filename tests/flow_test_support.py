@@ -114,7 +114,7 @@ def load_flow(test):
     module('homeassistant.core', HomeAssistant=object, callback=lambda f: f)
     module('homeassistant.components.zeroconf')
     module('homeassistant.helpers.service_info.zeroconf', ZeroconfServiceInfo=object)
-    module('homeassistant.helpers.device_registry')
+    module('homeassistant.helpers.device_registry', DeviceInfo=dict)
     module('homeassistant.helpers.entity_registry')
     module('homeassistant.helpers.aiohttp_client', async_get_clientsession=lambda h: None)
 
