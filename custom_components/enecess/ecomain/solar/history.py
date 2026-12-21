@@ -79,7 +79,7 @@ def history_window(
     start = (now - timedelta(days=days)).astimezone(UTC)
     if since is not None:
         start = max(start, since.astimezone(UTC))
-    end = now.replace(hour=0, minute=0, second=0, microsecond=0).astimezone(UTC)
+    end = now.replace(hour=0, minute=0, second=0, microsecond=0, fold=0).astimezone(UTC)
     aligned = start.replace(minute=start.minute // 5 * 5, second=0, microsecond=0)
     if start != aligned:
         start = aligned + _INTERVAL

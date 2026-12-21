@@ -65,6 +65,13 @@ class HistoryPolicyTests(unittest.TestCase):
             (datetime(2026, 3, 28, 11, tzinfo=UTC), datetime(2026, 3, 28, 23, tzinfo=UTC)),
         )
 
+    def test_repeated_midnight_excludes_both_occurrences_from_history(self):
+        now = datetime(2026, 10, 25, 0, 10, tzinfo=ZoneInfo("Atlantic/Azores"), fold=1)
+        self.assertEqual(
+            history_window(now, 1, None),
+            (datetime(2026, 10, 24, 0, 10, tzinfo=UTC), datetime(2026, 10, 25, tzinfo=UTC)),
+        )
+
     def test_fixed_period_survives_retention_changes_and_since_is_utc(self):
         saved = {"mode": "auto", "period": "14", "since": "2026-12-18T14:32:00+08:00"}
         options = calibration_options({"solar_calibration": saved})
