@@ -31,6 +31,7 @@ CONST_ECOMAIN_CLOUD_SLAVE_MAP = "ecomain_cloud_slave_map"
 # Measurement selection
 CONST_MEASUREMENT_TYPES = "measurement_types"
 CONST_SOLAR_MEASUREMENT_TYPES = "solar_measurement_types"
+CONST_SOLAR_CALIBRATION = "solar_calibration"
 
 # Extra derived entity config
 CONST_EXTRA_ENTITIES = "extra_entities"

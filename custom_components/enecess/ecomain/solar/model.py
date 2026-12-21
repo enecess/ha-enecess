@@ -1,6 +1,12 @@
-"""Define ecoSolarMonitor measurements and their register layout."""
+"""Define ecoSolarMonitor measurements, register layout and calibration options."""
 
-from ..const import CONF_ECOMAIN_SOLAR_DEVICE_INDEX
+from collections.abc import Mapping
+from contextlib import suppress
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from typing import Literal
+
+from ..const import CONF_ECOMAIN_SOLAR_DEVICE_INDEX, CONST_SOLAR_CALIBRATION
 from ..model import RegisterSpec
 
 # Measurement: address, width, scale, signed, kind.
@@ -22,6 +28,43 @@ _SOLAR_LAYOUT = {
 }
 SOLAR_MEASUREMENTS = tuple(_SOLAR_LAYOUT)
 DEFAULT_SOLAR_MEASUREMENTS = SOLAR_MEASUREMENTS[:5]
+
+type CalibrationMode = Literal["off", "direct", "auto"]
+type CalibrationPeriod = Literal["3", "7", "14", "system"]
+
+
+@dataclass(frozen=True)
+class CalibrationOptions:
+    """User preferences independent of Recorder availability or retention."""
+
+    mode: CalibrationMode = "off"
+    period: CalibrationPeriod | None = None
+    since: datetime | None = None
+
+
+def calibration_options(options: Mapping[str, object]) -> CalibrationOptions:
+    """Read saved limits once, disabling Auto if a malformed limit would widen it."""
+    saved = options.get(CONST_SOLAR_CALIBRATION)
+    if not isinstance(saved, Mapping):
+        return CalibrationOptions()
+
+    mode = saved.get("mode")
+    period = saved.get("period")
+    raw_since = saved.get("since")
+    since = None
+    if isinstance(raw_since, str):
+        with suppress(ValueError):
+            parsed = datetime.fromisoformat(raw_since)
+            if parsed.tzinfo is not None:
+                since = parsed.astimezone(UTC)
+
+    valid_period = period in (None, "3", "7", "14", "system")
+    if mode not in ("direct", "auto") or (
+        mode == "auto"
+        and (not valid_period or (raw_since is not None and since is None))
+    ):
+        mode = "off"
+    return CalibrationOptions(mode, period if valid_period else None, since)
 
 
 def build_solar_specs(solar_measurement_types: list[str] | None) -> list[RegisterSpec]:

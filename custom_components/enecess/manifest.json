@@ -1,6 +1,9 @@
 {
   "domain": "enecess",
   "name": "enecess",
+  "after_dependencies": [
+    "recorder"
+  ],
   "categories": [
     "energy.meters_monitoring",
     "energy.solar_batteries",
