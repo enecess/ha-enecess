@@ -101,30 +101,32 @@ async def async_setup_entry(hass: HomeAssistant, entry: EnecessConfigEntry) -> b
     ) -> None:
         nonlocal calibration
         settings, applied = _entry_options(updated_entry)
-        entries = hass.config_entries
-        if settings != options_at_setup:
-            await entries.async_reload(updated_entry.entry_id)
-            return
-        if (
-            device_type == CONST_DEVICE_ECOMAIN
-            and updated_entry.data.get(CONST_ADD_MODE) != CONST_ADD_MODE_CLOUD
-            and updated_entry.data.get(CONST_ECOMAIN_FIRMWARE_VERSION) is not None
-            and updated_entry.data[CONST_ECOMAIN_FIRMWARE_VERSION]
-            != coordinator.firmware_version
-        ):
-            await entries.async_reload(updated_entry.entry_id)
-            return
-        if (
-            device_type == CONST_DEVICE_ECOPLUG
-            and updated_entry.data.get(CONST_ECOPLUG_DEVICES, [])
-            != ecoplug_devices_at_setup
-        ):
-            await entries.async_reload(updated_entry.entry_id)
-            return
-        if applied != calibration:
+        needs_reload = (
+            settings != options_at_setup
+            or (
+                device_type == CONST_DEVICE_ECOMAIN
+                and updated_entry.data.get(CONST_ADD_MODE) != CONST_ADD_MODE_CLOUD
+                and updated_entry.data.get(CONST_ECOMAIN_FIRMWARE_VERSION) is not None
+                and updated_entry.data[CONST_ECOMAIN_FIRMWARE_VERSION]
+                != coordinator.firmware_version
+            )
+            or (
+                device_type == CONST_DEVICE_ECOPLUG
+                and updated_entry.data.get(CONST_ECOPLUG_DEVICES, [])
+                != ecoplug_devices_at_setup
+            )
+        )
+        # Returning to earlier limits must not revive a fit from before the change.
+        if applied.period != calibration.period or applied.since != calibration.since:
             calibration = applied
-            if solar is not None:
-                await solar.async_reconfigure(applied)
+            if solar is None:
+                store = calibration_store(hass, updated_entry)
+                await store.async_remove()
+            else:
+                await solar.async_reconfigure(applied, refresh=not needs_reload)
+        if needs_reload:
+            entries = hass.config_entries
+            await entries.async_reload(updated_entry.entry_id)
 
     entry_data = entry.data
     client = None

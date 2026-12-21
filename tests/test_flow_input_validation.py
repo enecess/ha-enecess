@@ -1,4 +1,4 @@
-"""Regression tests for credentials and extra-entity input validation."""
+"""Regression tests for cloud and extra-entity input validation."""
 
 from copy import deepcopy
 import types
@@ -70,6 +70,38 @@ class FlowInputValidationTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual("create_entry", result["type"])
                 self.assertEqual(password, result["data"]["password"])
                 self.assertEqual("test@example.invalid", result["data"]["username"])
+
+    async def test_cloud_confirmation_maps_only_normalized_children(self):
+        """Bypass the selector to test how the handler normalizes raw child IDs."""
+        flow = self.ConfigFlow()
+        flow.context = {}
+        flow._device_type = "ecomain"
+        flow._mode = "cloud"
+        flow._cloud_username = "user@example.invalid"
+        flow._cloud_password = "fake-password"
+        flow._cloud_token = "fake-token"
+        flow._ecomain_cloud_config.update(
+            ecomain_cloud_master={"id": 1, "hardware_number": "TEST-CLOUD-01"},
+            ecomain_serial="TEST-CLOUD-01",
+            ecomain_cloud_slaves=[
+                {"index": 1, "hardware_number": "TEST-CLOUD-01_1"},
+                {"index": 1, "hardware_number": "TEST-CLOUD-01_01"},
+                {"index": 2, "hardware_number": "TEST-CLOUD-01_2"},
+                {"index": 4, "hardware_number": "TEST-CLOUD-01_4"},
+            ],
+        )
+        result = await flow.async_step_ecomain_cloud_confirm(
+            {"ecomain_selected_slaves": ["4", "2", "1", "2"]}
+        )
+        self.assertEqual("measurement_types", result["step_id"])
+        result = await self.submit(flow, result, measurement_types=["power"])
+        result = await self.submit(flow, result, extra_action="finish")
+        self.assertEqual("create_entry", result["type"])
+        self.assertEqual([1, 2], result["data"]["ecomain_selected_slaves"])
+        self.assertEqual(
+            {1: "TEST-CLOUD-01_1", 2: "TEST-CLOUD-01_2"},
+            result["data"]["ecomain_cloud_slave_map"],
+        )
 
     async def test_blank_extra_names_are_rejected_then_corrected_in_place(self):
         for options in (False, True):

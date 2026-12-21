@@ -162,6 +162,9 @@ another poll. `test_solar_calibration_runtime.py` uses HA Store to verify
 coefficient restoration, invalidation and removal. The native options manager
 and a simulated Modbus transport exercise partial writes, cancellation, and
 editing or clearing the verified start without reconnecting the device.
+`test_solar_settings_flow.py` also reloads the entry through HA. It checks that
+an unchanged history window can restore a fit and that changes made in Direct
+mode or alongside a mode switch discard the old fit before Auto resumes.
 
 ecoPlug lifecycle regressions cancel in-flight polls, authentication refreshes,
 and queued controls during unload or shutdown, and reject new requests after

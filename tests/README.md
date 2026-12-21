@@ -86,11 +86,15 @@ offline measurements until the user explicitly deselects them.
 
 Flow journey tests start at setup or options entry points and submit the schema
 returned by each page. The selector double rejects unavailable choices and wrong
-value types. Flow cases should use values and actions available in the displayed
-form. Do not add forged duplicate selections, unavailable choices, or assertions
-that merely test the selector double. Keep validation tests for user-entered text,
-empty selections, persisted configuration, and device/API responses at their
-respective boundaries. The tests cover cancellation at every setup page, Back, successful
+value types. Use only displayed choices and actions in journeys. Keep duplicate
+or unavailable selections out of those tests and avoid assertions that merely
+test the selector double. In `test_flow_input_validation.py`, the cloud confirmation
+test calls the handler directly with duplicate and unsupported child IDs to
+check the saved selection and serial map. Keep validation tests for user-entered
+text, empty selections, persisted configuration and device/API responses at
+their respective boundaries.
+
+Journey tests cover cancellation at every setup page, Back, successful
 creation, cloud errors and retries, changed devices and credentials, formula
 source changes, dependent entities, and preservation of offline selected devices.
 Cancellation assertions check both the destination and the absence of entry

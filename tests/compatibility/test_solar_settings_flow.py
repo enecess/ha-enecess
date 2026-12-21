@@ -5,21 +5,21 @@ from types import MethodType, SimpleNamespace
 from unittest.mock import AsyncMock, patch
 import json
 
-from homeassistant.config_entries import current_entry
+from homeassistant.config_entries import ConfigEntryState
 from homeassistant.data_entry_flow import FlowResultType, InvalidData, section
 from homeassistant.helpers.data_entry_flow import FlowManagerResourceView
 from homeassistant.helpers.selector import NumberSelector, SelectSelectorMode
 from homeassistant.util import dt as dt_util
 import voluptuous as vol
 
-from custom_components import enecess
 from custom_components.enecess.clients.modbus import EnecessModbusClient
 from custom_components.enecess.config_flow import ConfigFlow
 from custom_components.enecess.ecomain.solar import history, runtime as solar
+from custom_components.enecess.ecomain.solar.calibration import Calibration
 from tests.test_ecomain_settings import Transport
 from test_ecomain_solar import SolarClient
 import test_runtime as runtime_fixture
-from test_solar_calibration_runtime import LINE, NOW, trace
+from test_solar_calibration_runtime import AUTO, LINE, NOW, trace
 
 READ_REGISTERS = EnecessModbusClient.read_holding_registers
 
@@ -27,7 +27,7 @@ READ_REGISTERS = EnecessModbusClient.read_holding_registers
 class SolarSettingsFlowTests(runtime_fixture.RealHARuntimeFixture):
     async def asyncSetUp(self):
         await super().asyncSetUp()
-        self.entry = self.make_entry("local")
+        self.entry = self.make_entry("local", state=ConfigEntryState.NOT_LOADED)
         self.hass.config_entries.async_update_entry(
             self.entry,
             data={**self.entry.data, "ecomain_firmware_version": 140},
@@ -64,6 +64,9 @@ class SolarSettingsFlowTests(runtime_fixture.RealHARuntimeFixture):
     async def open_local_options_with_manager(self, firmware):
         manager = self.hass.config_entries.options
         self.transport.values[3009] = firmware
+        client = self.entry.runtime_data.modbus_client
+        client._client = self.transport
+        client.read_holding_registers = MethodType(READ_REGISTERS, client)
 
         async def register_values(address, count):
             if address == 3009:
@@ -100,9 +103,9 @@ class SolarSettingsFlowTests(runtime_fixture.RealHARuntimeFixture):
         self.assertEqual(editor["errors"], {})
         return manager, editor
 
-    async def start_calibrated_entry(self):
+    async def start_calibrated_entry(self, *, since="2026-05-29T00:00:00+00:00"):
         self.register_integration()
-        self.addCleanup(current_entry.reset, current_entry.set(self.entry))
+        self.hass.config.components.add(self.entry.domain)
         entries = self.hass.config_entries
         entries.async_update_entry(
             self.entry,
@@ -110,14 +113,15 @@ class SolarSettingsFlowTests(runtime_fixture.RealHARuntimeFixture):
             options={
                 "measurement_types": [],
                 "solar_measurement_types": ["solar_estimated_power", "solar_actual_power"],
-                "solar_calibration": {
-                    "mode": "auto", "period": "7", "since": "2026-05-29T00:00:00+00:00"
-                },
+                "solar_calibration": {**AUTO, "since": since} if since else AUTO,
             },
         )
         self.mocks["read_holding_registers"].side_effect = SolarClient().read_holding_registers
         self.enterContext(patch.object(entries, "async_forward_entry_setups"))
-        self.reload = self.enterContext(patch.object(entries, "async_reload"))
+        self.enterContext(patch.object(entries, "async_unload_platforms", return_value=True))
+        self.reload = self.enterContext(
+            patch.object(entries, "async_reload", wraps=entries.async_reload)
+        )
         for module in (history, solar):
             self.enterContext(
                 patch.object(module, "recorder_retention", return_value=history.Retention(10, True))
@@ -128,14 +132,75 @@ class SolarSettingsFlowTests(runtime_fixture.RealHARuntimeFixture):
         clock = self.enterContext(patch.object(solar, "dt_util"))
         clock.now.return_value = clock.utcnow.return_value = self.changed_at
         self.enterContext(patch.object(solar, "async_track_point_in_utc_time"))
-        self.assertTrue(await enecess.async_setup_entry(self.hass, self.entry))
+        self.assertTrue(await entries.async_setup(self.entry.entry_id))
         await self.hass.async_block_till_done(wait_background_tasks=True)
         runtime = self.entry.runtime_data.solar
         self.assertEqual(runtime.line, LINE)
-        client = self.entry.runtime_data.modbus_client
-        client._client = self.transport
-        client.read_holding_registers = MethodType(READ_REGISTERS, client)
+        self.store = solar.calibration_store(self.hass, self.entry)
         return runtime
+
+    async def finish_calibration(self, *drafts, interval="5"):
+        manager, menu = await self.open_local_options_with_manager(140)
+        flow_id = menu["flow_id"]
+        for draft in drafts:
+            await manager.async_configure(flow_id, {"extra_action": "solar_calibration"})
+            await manager.async_configure(flow_id, draft)
+        await manager.async_configure(
+            flow_id, {"extra_action": "finish", "local_update_interval": interval}
+        )
+        await self.hass.async_block_till_done(wait_background_tasks=True)
+        return self.entry.runtime_data.solar
+
+    async def test_verified_change_in_direct_prevents_restoring_old_auto_fit(self):
+        await self.start_calibrated_entry(since=None)
+        self.assertIsNone(await self.finish_calibration({"mode": "direct"}))
+        self.assertIsNotNone(await self.store.async_load())
+        manager, menu = await self.open_local_options_with_manager(140)
+        flow_id = menu["flow_id"]
+        await manager.async_configure(flow_id, {"extra_action": "solar_configuration"})
+        with patch.object(dt_util, "utcnow", return_value=self.changed_at):
+            await manager.async_configure(flow_id, {"capacity": 2500})
+        await manager.async_configure(flow_id, {"extra_action": "cancel"})
+        await self.hass.async_block_till_done(wait_background_tasks=True)
+        self.assertEqual(self.entry.options["solar_calibration"], {
+            "mode": "direct", "period": "7", "since": self.changed_at.isoformat()
+        })
+        self.reload.assert_awaited_once_with(self.entry.entry_id)
+        self.read.assert_awaited_once()
+        self.assertIsNone(await self.store.async_load())
+
+        self.read.return_value = []
+        restored = await self.finish_calibration({**AUTO, "clear_since": True})
+        self.assertEqual(self.entry.options["solar_calibration"], AUTO)
+        self.assertEqual((restored.status, restored.line), ("learning", None))
+
+    async def test_changed_draft_applied_with_mode_switch_allows_lower_fit(self):
+        await self.start_calibrated_entry(since=None)
+        await self.finish_calibration(
+            {"period": "3", "since": "2026-06-01 00:00:00"}, {"mode": "direct"}
+        )
+        self.assertIsNone(self.entry.runtime_data.solar)
+        self.assertEqual(self.entry.options["solar_calibration"], {
+            "mode": "direct", "period": "3", "since": "2026-06-01T00:00:00+00:00"
+        })
+        self.read.assert_awaited_once()
+        self.assertIsNone(await self.store.async_load())
+
+        self.read.return_value = trace(0.7, 300)
+        restored = await self.finish_calibration({**AUTO, "clear_since": True})
+        self.assertEqual(self.entry.options["solar_calibration"], AUTO)
+        self.assertEqual((restored.status, restored.line), ("ready", Calibration(0.7, 300)))
+
+    async def test_auto_reload_preserves_only_an_unchanged_scope(self):
+        await self.start_calibrated_entry(since=None)
+        self.read.return_value = []
+        restored = await self.finish_calibration(interval="10")
+        self.assertEqual((restored.status, restored.line), ("frozen", LINE))
+        self.read.return_value = trace(0.7, 300)
+        updated = await self.finish_calibration({"period": "3"}, interval="30")
+        self.assertEqual((updated.status, updated.line), ("ready", Calibration(0.7, 300)))
+        self.assertEqual(self.read.await_count, 3)
+        self.assertEqual(self.reload.await_count, 2)
 
     async def test_verified_change_survives_cancel_without_other_drafts(self):
         runtime = await self.start_calibrated_entry()

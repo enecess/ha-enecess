@@ -135,14 +135,17 @@ class SolarCalibrationRuntime:
         if self._task is not None:
             await self._task
 
-    async def async_reconfigure(self, options: CalibrationOptions) -> None:
-        """Replace a changed history scope while retaining the daily schedule."""
+    async def async_reconfigure(
+        self, options: CalibrationOptions, *, refresh: bool = True
+    ) -> None:
+        """Invalidate a changed scope and leave any reload to start its own fit."""
         if options == self._options:
             return
         await self._async_cancel_refresh()
         self._options = options
         await self.async_remove()
-        await self.async_refresh()
+        if refresh:
+            await self.async_refresh()
 
     def _publish(self, line: Calibration | None) -> None:
         """Refresh listeners without touching coordinator data or polling."""
