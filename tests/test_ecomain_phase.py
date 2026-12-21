@@ -17,7 +17,7 @@ def load_runtime():
     sys.modules[package.__name__] = package
     return (
         importlib.import_module("phase_test_enecess.clients.modbus"),
-        importlib.import_module("phase_test_enecess.ecomain.phase"),
+        importlib.import_module("phase_test_enecess.ecomain.meter.settings"),
     )
 
 
@@ -55,7 +55,7 @@ class Transport:
         if address in self.fail_writes:
             return Response(error=True)
         if address not in self.ignore_writes:
-            self.values[address] = value
+            self.values[address] = (self.values[address] & ~3) | value
         return self.write_response or Response(address=address, registers=[value])
 
 
@@ -87,6 +87,7 @@ class PhaseTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_writes_only_changed_channels_and_verifies_each(self):
         self.transport.values[2030] = 0x8000
+        self.transport.values[2031] = 0x8000
         errors = await self.phase.async_write_phases(
             self.client, 3, {"channel_1": "L1", "channel_2": "L2", "channel_10": "L3"}
         )

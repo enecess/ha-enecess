@@ -3,13 +3,12 @@
 import asyncio
 from dataclasses import dataclass
 
-from pymodbus import ModbusException
-
-from .clients.modbus import EnecessModbusClient
-from .ecomain.const import (
+from ....clients.modbus import EnecessModbusClient
+from ...const import (
     CONF_ECOMAIN_SOLAR_DEVICE_INDEX,
     CONF_ECOMAIN_SOLAR_FIRMWARE_VERSION,
 )
+from .registers import IO_ERRORS
 
 
 @dataclass(frozen=True)
@@ -43,7 +42,7 @@ async def async_validate_local_device(
                 return LocalValidationResult(
                     error="cannot_connect_local", firmware_version=firmware_version
                 )
-        except (ModbusException, OSError, TimeoutError):
+        except IO_ERRORS:
             return LocalValidationResult(error="cannot_connect_local")
 
         try:
@@ -65,7 +64,7 @@ async def async_validate_local_device(
             return LocalValidationResult(
                 online_slaves=online_slaves, firmware_version=firmware_version
             )
-        except (ModbusException, OSError, TimeoutError):
+        except IO_ERRORS:
             return LocalValidationResult(
                 error="cannot_connect_local", firmware_version=firmware_version
             )

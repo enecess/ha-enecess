@@ -15,13 +15,15 @@ from .ecomain.const import (
     CONF_ECOMAIN_SOLAR_DEVICE_INDEX,
     CONF_ECOMAIN_SOLAR_FIRMWARE_VERSION,
 )
-from .ecomain.selection import get_entry_slaves
-from .ecomain.settings import (
+from .ecomain.meter.settings import (
     ChannelSettings,
-    SolarSettings,
     async_read_channel_settings,
-    async_read_solar_settings,
     async_write_channel_settings,
+)
+from .ecomain.selection import get_entry_slaves
+from .ecomain.solar.settings import (
+    SolarSettings,
+    async_read_solar_settings,
     async_write_solar_settings,
 )
 from .flow_navigation import navigable_step

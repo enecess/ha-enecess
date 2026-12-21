@@ -44,6 +44,7 @@ from .const import (
     DiscoveryConfig,
     EcoMainDeviceTyp,
 )
+from .ecomain.access.local.validation import async_validate_local_device
 from .ecomain.const import (
     CONF_ECOMAIN_EXTENDED_FIRMWARE_VERSION,
     CONF_ECOMAIN_FIRMWARE_READ_TIMEOUT,
@@ -104,7 +105,6 @@ from .ecoplug.model import build_plug_options, select_plugs
 from .flow_navigation import FlowNavigationMixin, navigable_step
 from .flows.ecomain.extras import build_source_options
 from .formula_flow import FormulaFlowMixin
-from .local_validation import async_validate_local_device
 from .registry import (
     async_remove_unconfigured_registry_entries,
     device_is_exclusively_owned,

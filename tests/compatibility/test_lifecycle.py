@@ -381,7 +381,7 @@ class LifecycleTests(RealHARuntimeFixture):
                 await client.async_close()
 
     async def test_unload_cancels_settings_and_queued_requests_before_later_writes(self):
-        from custom_components.enecess.ecomain.settings import (
+        from custom_components.enecess.ecomain.meter.settings import (
             ChannelSettings,
             async_write_channel_settings,
         )

@@ -169,7 +169,9 @@ class SolarModelTests(unittest.TestCase):
 class SolarPollingTests(unittest.IsolatedAsyncioTestCase):
     async def test_validation_rejects_malformed_firmware_at_client_boundary(self):
         module = load_flow(self)
-        validate = import_module("custom_components.enecess.local_validation").async_validate_local_device
+        validate = import_module(
+            "custom_components.enecess.ecomain.access.local.validation"
+        ).async_validate_local_device
 
         class Transport:
             connected = True
@@ -339,7 +341,9 @@ class SolarPollingTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_validation_reads_four_statuses_only_after_confirmed_firmware_140(self):
         load_flow(self)
-        validate = import_module("custom_components.enecess.local_validation").async_validate_local_device
+        validate = import_module(
+            "custom_components.enecess.ecomain.access.local.validation"
+        ).async_validate_local_device
 
         class Client:
             calls = []
@@ -367,7 +371,9 @@ class SolarPollingTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_validation_rejects_incomplete_or_invalid_fourth_status(self):
         module = load_flow(self)
-        validate = import_module("custom_components.enecess.local_validation").async_validate_local_device
+        validate = import_module(
+            "custom_components.enecess.ecomain.access.local.validation"
+        ).async_validate_local_device
 
         class Transport:
             connected = True

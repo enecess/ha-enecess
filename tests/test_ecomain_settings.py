@@ -147,19 +147,15 @@ class MultipleRegisterTests(unittest.IsolatedAsyncioTestCase):
 class SettingsTestCase(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         self.modbus = load_runtime()
-        self.assertIsNotNone(
-            importlib.util.find_spec("settings_test_enecess.ecomain.settings"),
-            "The channel and solar settings module must exist",
-        )
-        self.settings = importlib.import_module(
-            "settings_test_enecess.ecomain.settings"
-        )
+        self.settings = importlib.import_module(self.settings_module)
         self.transport = Transport()
         self.client = self.modbus.EnecessModbusClient("simulated", 502)
         self.client._client = self.transport
 
 
 class ChannelSettingsTests(SettingsTestCase):
+    settings_module = "settings_test_enecess.ecomain.meter.settings"
+
     def channel_patch(self, *, phases=None, transformers=None):
         return self.settings.ChannelSettings(
             phases=phases or {},
@@ -331,6 +327,7 @@ class ChannelSettingsTests(SettingsTestCase):
 
     async def test_partial_failures_report_fields_and_retry_skips_successes(self):
         self.transport.fail_writes.add(2000)
+        self.transport.values[2043] = 0x8064  # CT readback must match all 16 bits.
         self.transport.ignore_writes.add(2043)
         desired = self.channel_patch(
             phases={"channel_1": "L2", "channel_10": "L3"},
@@ -386,6 +383,8 @@ class ChannelSettingsTests(SettingsTestCase):
 
 
 class SolarSettingsTests(SettingsTestCase):
+    settings_module = "settings_test_enecess.ecomain.solar.settings"
+
     def solar_patch(
         self, *, capacity=0, temperature_coefficient=0.0, inverter_channels=None
     ):
