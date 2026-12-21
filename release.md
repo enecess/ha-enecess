@@ -1,5 +1,24 @@
 # enecess Home Assistant Integration Release Notes
 
+## v1.2.1
+
+Release date: 2026-12-21
+
+v1.2.1 raises the minimum Home Assistant version from **2025.9.0** to **2025.12.5**.
+
+### Changes
+
+- Removed code for older Home Assistant versions from local ecoMain discovery. The setup steps are unchanged.
+- Local ecoMain connections now require `pymodbus` **3.11.2 or later**. Home Assistant selects a compatible version automatically.
+- Updated tests for device discovery and device information. Compatibility tests passed on five Home Assistant versions, including **2026.12.2**.
+- Updated the version requirement in the installation guides for all six languages.
+
+### Upgrade Notes
+
+- If your Home Assistant version is older than 2025.12.5, update it first. Restart Home Assistant after upgrading the integration.
+
+---
+
 ## v1.2.0
 
 Release date: 2026-12-08

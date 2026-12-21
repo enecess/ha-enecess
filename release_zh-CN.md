@@ -1,5 +1,24 @@
 # enecess Home Assistant 集成发布说明
 
+## v1.2.1
+
+发布日期： 2026-12-21
+
+v1.2.1 将 Home Assistant 的最低版本要求从 **2025.9.0** 提高到 **2025.12.5**。
+
+### 变更
+
+- 移除 ecoMain 本地自动发现中仅用于兼容旧版 Home Assistant 的代码，添加设备的步骤不变。
+- 本地连接 ecoMain 需要 `pymodbus` **3.11.2 或更高版本**。Home Assistant 会自动选择兼容的版本。
+- 更新自动发现和设备信息读取的测试。集成已在包括 **2026.12.2** 在内的五个 Home Assistant 版本上通过兼容性测试。
+- 更新六种语言的安装指南，注明 Home Assistant 的最低版本要求。
+
+### 升级说明
+
+- 如果 Home Assistant 版本低于 2025.12.5，请先更新 Home Assistant。升级集成后，请重启 Home Assistant。
+
+---
+
 ## v1.2.0
 
 发布日期：2026-12-08
