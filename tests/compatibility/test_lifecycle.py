@@ -15,6 +15,9 @@ from pymodbus import ModbusException
 
 from custom_components import enecess
 from custom_components.enecess.clients.modbus import EnecessModbusClient
+from custom_components.enecess.ecomain.access.local.coordinator import (
+    EcoMainModbusCoordinator,
+)
 from test_runtime import RealHARuntimeFixture
 
 _CLOSE = EnecessModbusClient.async_close
@@ -143,8 +146,6 @@ class LifecycleTests(RealHARuntimeFixture):
     async def test_unsupported_runtime_target_keeps_previous_validation_and_can_recover(self):
         from homeassistant.helpers.update_coordinator import UpdateFailed
 
-        from custom_components.enecess.ecomain.coordinator import EcoMainModbusCoordinator
-
         entry = self.make_entry("local")
         reader = AsyncMock(
             side_effect=[
@@ -200,10 +201,6 @@ class LifecycleTests(RealHARuntimeFixture):
             self.assertIsNone(getattr(entry, "runtime_data", None))
 
     async def test_unexpected_modbus_bug_is_not_disguised_as_connection_failure(self):
-        from custom_components.enecess.ecomain.coordinator import (
-            EcoMainModbusCoordinator,
-        )
-
         entry = self.make_entry("local")
         client = SimpleNamespace(
             async_set_target=AsyncMock(),
@@ -356,7 +353,6 @@ class LifecycleTests(RealHARuntimeFixture):
 
     async def test_short_measurement_read_does_not_publish_fabricated_energy(self):
         from homeassistant.helpers.update_coordinator import UpdateFailed
-        from custom_components.enecess.ecomain.coordinator import EcoMainModbusCoordinator
         from custom_components.enecess.ecomain.selection import build_specs_local
 
         class ShortTransport(Transport):
@@ -526,8 +522,6 @@ class LifecycleTests(RealHARuntimeFixture):
                 await asyncio.gather(poll, return_exceptions=True)
 
     async def test_shutdown_coordinator_cannot_open_new_modbus_poll(self):
-        from custom_components.enecess.ecomain.coordinator import EcoMainModbusCoordinator
-
         entry = self.make_entry("local")
         transport = Transport([139])
         with self.transport_context(transport):

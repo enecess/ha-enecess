@@ -198,8 +198,8 @@ class SolarPollingTests(unittest.IsolatedAsyncioTestCase):
                 self.assertFalse(transport.connected)
 
     async def test_firmware_gate_and_online_recovery(self):
-        _, _, selection, runtime = load_runtime()
-        specs = selection.build_specs_local([1, 4], ["power"], list(SOLAR))
+        runtime = load_runtime()
+        specs = runtime.selection.build_specs_local([1, 4], ["power"], list(SOLAR))
 
         class Client:
             version = 140
@@ -238,7 +238,7 @@ class SolarPollingTests(unittest.IsolatedAsyncioTestCase):
         client = Client()
         client.calls = []
         entry = SimpleNamespace(data=local_data(), options={})
-        coordinator = runtime.EcoMainModbusCoordinator(None, entry, client, specs)
+        coordinator = runtime.local.EcoMainModbusCoordinator(None, entry, client, specs)
         values = await coordinator._async_update_data()
         self.assertTrue(set(SOLAR).issubset(values))
         self.assertIn("solar_module_temperature", values)
@@ -305,7 +305,7 @@ class SolarPollingTests(unittest.IsolatedAsyncioTestCase):
                 self.assertTrue(all(start < 4000 for start, _ in client.calls))
 
     async def test_partial_daily_selection_reads_complete_values_without_reserved_words(self):
-        _, _, selection, runtime = load_runtime()
+        runtime = load_runtime()
 
         class Client:
             async def async_set_target(self, host, port):
@@ -333,9 +333,9 @@ class SolarPollingTests(unittest.IsolatedAsyncioTestCase):
             with self.subTest(selected=selected):
                 client = Client()
                 client.calls = []
-                coordinator = runtime.EcoMainModbusCoordinator(
+                coordinator = runtime.local.EcoMainModbusCoordinator(
                     None, SimpleNamespace(data=local_data(), options={}), client,
-                    selection.build_specs_local([4], [], selected))
+                    runtime.selection.build_specs_local([4], [], selected))
                 self.assertEqual(await coordinator._async_update_data(), expected)
                 self.assertEqual([call for call in client.calls if call[0] >= 4000], blocks)
 

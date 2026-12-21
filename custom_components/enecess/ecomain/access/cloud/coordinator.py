@@ -1,0 +1,200 @@
+"""Poll ecoMain measurements from the cloud."""
+
+import asyncio
+from datetime import timedelta
+import logging
+import math
+
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ConfigEntryAuthFailed
+from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+
+from ....clients.cloud import EnecessApi, EnecessApiError, EnecessAuthError
+from ....const import (
+    CONF_CLOUD_UPDATE_INTERVAL,
+    CONF_CLOUD_UPDATE_TIMEOUT,
+    CONST_CLOUD_PASSWORD,
+    CONST_CLOUD_TOKEN,
+    CONST_CLOUD_USERNAME,
+)
+from ...const import CONST_ECOMAIN_CLOUD_SLAVE_MAP, CONST_ECOMAIN_SERIAL
+from ...selection import build_entry_specs
+from .energy import CloudEnergyStore
+
+_LOGGER = logging.getLogger(__name__)
+
+
+class EcoMainCloudCoordinator(DataUpdateCoordinator[dict[str, float]]):
+    """Coordinator for ecoMain cloud polling."""
+
+    def __init__(
+        self, hass: HomeAssistant, entry: ConfigEntry, api: EnecessApi
+    ) -> None:
+        """Initialize the coordinator and its entry-owned connection state."""
+        super().__init__(
+            hass,
+            logger=_LOGGER,
+            config_entry=entry,
+            name="enecess ecoMain Cloud Coordinator",
+            update_interval=timedelta(seconds=CONF_CLOUD_UPDATE_INTERVAL),
+        )
+        self._entry = entry
+        self._api = api
+
+        self._token: str = entry.data[CONST_CLOUD_TOKEN]
+        self._username: str = entry.data[CONST_CLOUD_USERNAME]
+        self._password: str = entry.data[CONST_CLOUD_PASSWORD]
+        self._serial: str = entry.data[CONST_ECOMAIN_SERIAL]
+        self._slave_map: dict[int, str] = {
+            int(index): str(hardware_number)
+            for index, hardware_number in entry.data.get(
+                CONST_ECOMAIN_CLOUD_SLAVE_MAP, {}
+            ).items()
+        }
+
+        self.specs = build_entry_specs(entry.data, entry.options)
+        self._energy = CloudEnergyStore(hass, entry)
+        self._poll_tasks: set[asyncio.Task[object]] = set()
+
+    async def _async_setup(self) -> None:
+        """Restore shared totals before the first cloud sample is processed."""
+        await self._energy.async_load(self.specs)
+
+    async def async_shutdown(self) -> None:
+        """Finish cancelled polls before persisting the entry's final totals."""
+        await super().async_shutdown()
+        current = asyncio.current_task()
+        polls = [task for task in self._poll_tasks if task is not current]
+        for task in polls:
+            task.cancel()
+        if polls:
+            await asyncio.gather(*polls, return_exceptions=True)
+        await self._energy.async_save()
+
+    async def _refresh_token_and_store(self) -> None:
+        token = await self._api.generate_token(self._username, self._password)
+        if not token:
+            raise EnecessAuthError("Cloud auth succeeded but token missing")
+
+        self._token = token
+        if self._entry.data.get(CONST_CLOUD_TOKEN) != token:
+            self.hass.config_entries.async_update_entry(
+                self._entry, data={**self._entry.data, CONST_CLOUD_TOKEN: token}
+            )
+
+    async def _fetch(self) -> dict[int, dict[str, object]]:
+        """Fetch raw cloud payload for main + slaves."""
+        targets: dict[int, str] = {0: self._serial, **self._slave_map}
+
+        async def request(hardware_number: str) -> dict[str, object] | None:
+            try:
+                return await self._api.get_passageway(self._token, hardware_number)
+            except (EnecessApiError, OSError):
+                return None
+
+        requests = [asyncio.create_task(request(hw)) for hw in targets.values()]
+        try:
+            results = await asyncio.gather(*requests)
+        except BaseException as err:
+            # Drain the stale attempt before refreshing the account token. A
+            # request already cancelling takes precedence over an auth error.
+            cancelled = any(task.cancelled() or task.cancelling() for task in requests)
+            for task in requests:
+                if not task.done() and not task.cancelling():
+                    task.cancel()
+            await asyncio.gather(*requests, return_exceptions=True)
+            if cancelled and not isinstance(err, asyncio.CancelledError):
+                raise asyncio.CancelledError from err
+            raise
+
+        received = {
+            index: result
+            for index, result in zip(targets, results, strict=True)
+            if result is not None
+        }
+        if not received:
+            raise EnecessApiError("No cloud meter responded successfully")
+        return received
+
+    @staticmethod
+    def _transform(data: dict[int, dict[str, object]]) -> dict[str, float]:
+        values: dict[str, float] = {}
+
+        def _store(key: str, raw: object) -> None:
+            if raw is None or isinstance(raw, bool):
+                return
+            try:
+                value = float(raw)
+            except (TypeError, ValueError, OverflowError):
+                return
+            if math.isfinite(value):
+                values[key] = value
+
+        def _apply(index: int, hw_data: dict[str, object]) -> None:
+            if index == 0:
+                prefix = "main"
+                main_data = hw_data.get("household_electricity", {}) or {}
+                if isinstance(main_data, dict):
+                    pwr = main_data.get("power")
+                    eng = main_data.get("energy")
+                    _store("main_all_power_avg_1m", pwr)
+                    _store("main_all_energy_total_1m", eng)
+            else:
+                prefix = f"sub{index}"
+
+            channels = hw_data.get("ch_info", []) or []
+            if not isinstance(channels, list):
+                return
+            for ch in channels:
+                if not isinstance(ch, dict):
+                    continue
+                raw_ch_no = ch.get("ch_number")
+                if isinstance(raw_ch_no, bool) or not isinstance(
+                    raw_ch_no, (int, float, str)
+                ):
+                    continue
+                if isinstance(raw_ch_no, float) and not raw_ch_no.is_integer():
+                    continue
+                try:
+                    ch_no = int(raw_ch_no)
+                except (ValueError, OverflowError):
+                    continue
+                if not 0 <= ch_no <= 9:
+                    continue
+                ch_no += 1
+                power = ch.get("power")
+                energy = ch.get("energy")
+                _store(f"{prefix}_ch{ch_no}_power_avg_1m", power)
+                _store(f"{prefix}_ch{ch_no}_energy_total_1m", energy)
+
+        for index, hw_data in sorted(data.items()):
+            _apply(index, hw_data)
+
+        return values
+
+    async def _async_update_data(self) -> dict[str, float]:
+        if self._shutdown_requested:
+            raise asyncio.CancelledError
+        task = asyncio.current_task()
+        assert task is not None
+        self._poll_tasks.add(task)
+        try:
+            async with asyncio.timeout(CONF_CLOUD_UPDATE_TIMEOUT):
+                try:
+                    data = await self._fetch()
+                except EnecessAuthError:
+                    await self._refresh_token_and_store()
+                    data = await self._fetch()
+                values = self._transform(data)
+                # An unreachable meter has not used its first sample after restoration.
+                self._energy.async_accumulate(
+                    values, [spec for spec in self.specs if spec.device_index in data]
+                )
+                return values
+        except EnecessAuthError as err:
+            raise ConfigEntryAuthFailed("Cloud authentication failed") from err
+        except (EnecessApiError, OSError, TimeoutError) as err:
+            raise UpdateFailed("Cloud request failed") from err
+        finally:
+            self._poll_tasks.discard(task)

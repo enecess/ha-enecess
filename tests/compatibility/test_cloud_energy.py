@@ -15,7 +15,9 @@ from homeassistant.util import dt as dt_util
 
 from custom_components import enecess
 from custom_components.enecess.clients.cloud import EnecessApiError
-from custom_components.enecess.ecomain.coordinator import EcoMainCloudCoordinator
+from custom_components.enecess.ecomain.access.cloud.coordinator import (
+    EcoMainCloudCoordinator,
+)
 from custom_components.enecess.ecomain.extras.sensor import EcoMainExtraSensor
 from custom_components.enecess.ecomain.model import build_sensor_descriptions
 from custom_components.enecess.ecomain.sensor import EcoMainSensor
@@ -128,7 +130,9 @@ class CloudEnergyTests(RealHARuntimeFixture):
         await coordinator.async_refresh()
         self.assertEqual(coordinator.data["main_all_energy_accumulated"], 10)
         api.get_passageway.side_effect = EnecessApiError("Fictional outage")
-        with self.assertLogs("custom_components.enecess.ecomain.coordinator", "ERROR"):
+        with self.assertLogs(
+            "custom_components.enecess.ecomain.access.cloud.coordinator", "ERROR"
+        ):
             await coordinator.async_refresh()
         self.assertFalse(coordinator.last_update_success)
         api.get_passageway.side_effect = None

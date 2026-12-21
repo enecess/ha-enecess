@@ -9,7 +9,8 @@ from homeassistant.config_entries import ConfigEntry
 
 if TYPE_CHECKING:
     from .clients.modbus import EnecessModbusClient
-    from .ecomain.coordinator import EcoMainCloudCoordinator, EcoMainModbusCoordinator
+    from .ecomain.access.cloud.coordinator import EcoMainCloudCoordinator
+    from .ecomain.access.local.coordinator import EcoMainModbusCoordinator
     from .ecoplug.coordinator import EcoPlugCloudCoordinator
 
 

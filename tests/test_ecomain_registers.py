@@ -21,7 +21,7 @@ def load_runtime():
     module("register_test", __path__=[str(root)])
     module("register_test.ecomain", __path__=[str(root / "ecomain")])
     # Storage is exercised with real HA objects by the compatibility suite.
-    module("register_test.ecomain.energy", CloudEnergyStore=object)
+    module("register_test.ecomain.access.cloud.energy", CloudEnergyStore=object)
     classes = "POWER ENERGY REACTIVE_ENERGY APPARENT_POWER REACTIVE_POWER VOLTAGE CURRENT POWER_FACTOR FREQUENCY IRRADIANCE TEMPERATURE".split()
     description = make_dataclass("SensorEntityDescription", [(name, object, None) for name in (
         "key", "name", "native_unit_of_measurement", "device_class", "state_class", "suggested_display_precision", "translation_key"
@@ -65,16 +65,23 @@ def load_runtime():
     module("pymodbus", ModbusException=RuntimeError)
     module("pymodbus.client", AsyncModbusTcpClient=object)
     with patch.dict(sys.modules, modules):
-        model = import_module("register_test.ecomain.model")
-        meter = import_module("register_test.ecomain.meter.model")
-        selection = import_module("register_test.ecomain.selection")
-        coordinator = import_module("register_test.ecomain.coordinator")
-    return model, meter, selection, coordinator
+        return SimpleNamespace(
+            model=import_module("register_test.ecomain.model"),
+            meter=import_module("register_test.ecomain.meter.model"),
+            selection=import_module("register_test.ecomain.selection"),
+            registers=import_module("register_test.ecomain.access.local.registers"),
+            local=import_module("register_test.ecomain.access.local.coordinator"),
+            cloud=import_module("register_test.ecomain.access.cloud.coordinator"),
+        )
 
 
 class RegisterTests(unittest.TestCase):
     def setUp(self):
-        self.model, self.meter, self.selection, self.coordinator = load_runtime()
+        runtime = load_runtime()
+        self.model = runtime.model
+        self.meter = runtime.meter
+        self.selection = runtime.selection
+        self.registers = runtime.registers
 
     def test_optional_quantities_follow_documented_last_channel_addresses(self):
         specs = self.selection.build_specs_local([3], ["reactive_energy_forward", "reactive_energy_reverse", "apparent_power", "reactive_power", "voltage", "current", "power_factor", "frequency"])
@@ -171,7 +178,7 @@ class RegisterTests(unittest.TestCase):
                                             device_index=0, address=address, regs=4)
                     for address in (*reversed(addresses), addresses[-1])
                 ]
-                self.assertEqual(self.coordinator.build_read_blocks(specs), expected)
+                self.assertEqual(self.registers.build_read_blocks(specs), expected)
 
     def test_read_blocks_keep_meter_regions_separate(self):
         for pair in (
@@ -189,12 +196,24 @@ class RegisterTests(unittest.TestCase):
                     )
                     for address, width in pair
                 ]
-                self.assertEqual(self.coordinator.build_read_blocks(specs), list(pair))
+                self.assertEqual(self.registers.build_read_blocks(specs), list(pair))
 
     def test_default_solar_read_blocks_keep_unselected_gaps(self):
         self.assertEqual(
-            self.coordinator.build_read_blocks(self.selection.build_specs_local([4], [])),
+            self.registers.build_read_blocks(self.selection.build_specs_local([4], [])),
             [(4000, 1), (4002, 1), (4004, 1), (4006, 4)],
+        )
+
+    def test_decode_uses_only_requested_words_and_skips_derived_specs(self):
+        specs = [
+            self.model.RegisterSpec("frequency", "frequency", 0, 1400, 1, .01),
+            self.model.RegisterSpec("power", "power", 4, 4008, 2, .01, signed=True),
+            self.model.RegisterSpec("total", "energy_accumulated", 0),
+        ]
+        registers = {1400: 5000, 4006: 12, 4008: 0xFF9C, 4009: 0xFFFF}
+        self.assertEqual(
+            self.registers.decode_registers(specs, registers),
+            {"frequency": 50.0, "power": -1.0},
         )
 
 
@@ -223,18 +242,18 @@ class MeterPollClient:
 
 class PollingTests(unittest.IsolatedAsyncioTestCase):
     async def test_steady_meter_poll_request_counts(self):
-        _, meter, selection, coordinator = load_runtime()
+        runtime = load_runtime()
         slave_combinations = ((), (1,), (2,), (3,), (1, 2), (1, 3), (2, 3), (1, 2, 3))
         entry = SimpleNamespace(data={"ecomain_host": "offline"}, options={})
         for measurements, expected_counts in (
             (None, [3, 4, 5, 5, 5, 5, 5, 5]),
-            (meter.LOCAL_MEASUREMENTS, [10, 11, 14, 15, 14, 15, 15, 15]),
+            (runtime.meter.LOCAL_MEASUREMENTS, [10, 11, 14, 15, 14, 15, 15, 15]),
         ):
             plans = {}
             for slaves in slave_combinations:
-                specs = selection.build_specs_local(list(slaves), measurements)
+                specs = runtime.selection.build_specs_local(list(slaves), measurements)
                 client = MeterPollClient(online=tuple(int(i in slaves) for i in range(1, 5)))
-                poller = coordinator.EcoMainModbusCoordinator(None, entry, client, specs)
+                poller = runtime.local.EcoMainModbusCoordinator(None, entry, client, specs)
                 await poller._async_update_data()
                 client.calls.clear()
                 await poller._async_update_data()
@@ -254,11 +273,11 @@ class PollingTests(unittest.IsolatedAsyncioTestCase):
                     )
 
     async def test_polling_selected_measurements_decodes_unsigned_and_signed(self):
-        _, _, selection, coordinator = load_runtime()
-        specs = selection.build_specs_local([], ["voltage", "power_factor", "frequency"])
+        runtime = load_runtime()
+        specs = runtime.selection.build_specs_local([], ["voltage", "power_factor", "frequency"])
         client = MeterPollClient(139, registers={1200: 50000, 1202: 0xFFA6, 1400: 5000})
         entry = SimpleNamespace(data={"ecomain_host": "offline"}, options={})
-        poller = coordinator.EcoMainModbusCoordinator(None, entry, client, specs)
+        poller = runtime.local.EcoMainModbusCoordinator(None, entry, client, specs)
         values = await poller._async_update_data()
         self.assertEqual(values["main_l1_voltage_rt"], 500)
         self.assertEqual(values["main_l1_power_factor_rt"], -.9)
@@ -267,7 +286,7 @@ class PollingTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(client.calls, [(3009, 1), (1200, 39), (1400, 1)])
 
     async def test_partial_meter_selections_plan_only_needed_reads(self):
-        _, _, selection, coordinator = load_runtime()
+        runtime = load_runtime()
         entry = SimpleNamespace(data={"ecomain_host": "offline"}, options={})
         for slaves, measurements, online, expected in (
             ([3], ["voltage"], (0, 0, 1, 0), [(3101, 4), (1200, 37), (1299, 28)]),
@@ -275,9 +294,9 @@ class PollingTests(unittest.IsolatedAsyncioTestCase):
             ([1, 2, 3], [], (1, 1, 1, 0), []),
         ):
             with self.subTest(slaves=slaves, measurements=measurements):
-                specs = selection.build_specs_local(slaves, measurements)
+                specs = runtime.selection.build_specs_local(slaves, measurements)
                 client = MeterPollClient(online=online)
-                poller = coordinator.EcoMainModbusCoordinator(None, entry, client, specs)
+                poller = runtime.local.EcoMainModbusCoordinator(None, entry, client, specs)
                 await poller._async_update_data()
                 client.calls.clear()
                 values = await poller._async_update_data()
@@ -285,14 +304,14 @@ class PollingTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(client.calls, expected)
 
     async def test_older_firmware_reads_default_meter_registers_for_selected_sub(self):
-        _, meter, selection, coordinator = load_runtime()
+        runtime = load_runtime()
         entry = SimpleNamespace(data={"ecomain_host": "offline"}, options={})
-        specs = selection.build_specs_local([2], meter.LOCAL_MEASUREMENTS)
-        default_keys = {spec.key for spec in selection.build_specs_local([2])}
+        specs = runtime.selection.build_specs_local([2], runtime.meter.LOCAL_MEASUREMENTS)
+        default_keys = {spec.key for spec in runtime.selection.build_specs_local([2])}
         for firmware in (136, 138):
             with self.subTest(firmware=firmware):
                 client = MeterPollClient(firmware, online=(0, 1, 0))
-                poller = coordinator.EcoMainModbusCoordinator(None, entry, client, specs)
+                poller = runtime.local.EcoMainModbusCoordinator(None, entry, client, specs)
                 await poller._async_update_data()
                 client.calls.clear()
                 values = await poller._async_update_data()
@@ -303,9 +322,9 @@ class PollingTests(unittest.IsolatedAsyncioTestCase):
                 )
 
     async def test_read_blocks_do_not_split_uint64_or_cross_gaps(self):
-        _, _, selection, coordinator = load_runtime()
-        specs = selection.build_specs_local([1, 2, 3], ["energy_forward", "energy_reverse", "reactive_energy_forward", "reactive_energy_reverse", "apparent_energy"])
-        blocks = coordinator.build_read_blocks(specs)
+        runtime = load_runtime()
+        specs = runtime.selection.build_specs_local([1, 2, 3], ["energy_forward", "energy_reverse", "reactive_energy_forward", "reactive_energy_reverse", "apparent_energy"])
+        blocks = runtime.registers.build_read_blocks(specs)
         self.assertTrue(all(1 <= count <= 125 for _, count in blocks))
         self.assertTrue(all(any(start <= s.address and s.address + s.regs <= start + count for start, count in blocks) for s in specs))
         covered = {i for start, count in blocks for i in range(start, start + count)}
@@ -315,8 +334,8 @@ class PollingTests(unittest.IsolatedAsyncioTestCase):
                 self.assertFalse(any(start < boundary < start + count for start, count in blocks))
 
     async def test_all_energy_polling_stays_within_device_regions(self):
-        _, _, selection, coordinator = load_runtime()
-        specs = selection.build_specs_local([1, 2, 3], ["energy_forward", "energy_reverse", "reactive_energy_forward", "reactive_energy_reverse", "apparent_energy"])
+        runtime = load_runtime()
+        specs = runtime.selection.build_specs_local([1, 2, 3], ["energy_forward", "energy_reverse", "reactive_energy_forward", "reactive_energy_reverse", "apparent_energy"])
         wire_values = {
             348: [0xE240, 0x0001, 0, 0],
             352: [0xFBF1, 0x0009, 0, 0],
@@ -339,7 +358,7 @@ class PollingTests(unittest.IsolatedAsyncioTestCase):
                     raise OSError(f"Read crosses energy region: ({start}, {count})")
                 return SimpleNamespace(registers=[registers.get(i, 0) for i in range(start, start + count)])
 
-        poller = coordinator.EcoMainModbusCoordinator(None, SimpleNamespace(data={"ecomain_host": "offline"}, options={}), Client(), specs)
+        poller = runtime.local.EcoMainModbusCoordinator(None, SimpleNamespace(data={"ecomain_host": "offline"}, options={}), Client(), specs)
         values = await poller._async_update_data()
         self.assertEqual(set(values), {spec.key for spec in specs})
         for key, expected in (
@@ -352,8 +371,8 @@ class PollingTests(unittest.IsolatedAsyncioTestCase):
                 self.assertAlmostEqual(values[key], expected)
 
     async def test_firmware_capabilities_filter_reads_and_restore_after_target_change(self):
-        _, _, selection, coordinator = load_runtime()
-        self.assertEqual(selection.available_local_measurements(None), ("power", "energy_forward", "energy_reverse"))
+        runtime = load_runtime()
+        self.assertEqual(runtime.selection.available_local_measurements(None), ("power", "energy_forward", "energy_reverse"))
         for firmware in (135, 136, 138, 139, 140):
             with self.subTest(firmware=firmware):
                 calls = []
@@ -368,8 +387,8 @@ class PollingTests(unittest.IsolatedAsyncioTestCase):
                         return SimpleNamespace(registers=registers if start == 3009 else [0] * count)
 
                 entry = SimpleNamespace(data={"ecomain_host": "offline"}, options={})
-                requested = selection.build_specs_local([], ["power", "energy_forward", "frequency", "voltage"])
-                poller = coordinator.EcoMainModbusCoordinator(None, entry, Client(), requested)
+                requested = runtime.selection.build_specs_local([], ["power", "energy_forward", "frequency", "voltage"])
+                poller = runtime.local.EcoMainModbusCoordinator(None, entry, Client(), requested)
                 if type(firmware) is int and firmware >= 136:
                     values = await poller._async_update_data()
                     extended = firmware >= 139

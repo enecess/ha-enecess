@@ -18,9 +18,11 @@ from custom_components.enecess.clients.cloud import (
     EnecessAuthError,
 )
 from custom_components.enecess.clients.modbus import EnecessModbusClient
-from custom_components.enecess.ecomain.coordinator import (
-    EcoMainModbusCoordinator,
+from custom_components.enecess.ecomain.access.cloud.coordinator import (
     EcoMainCloudCoordinator,
+)
+from custom_components.enecess.ecomain.access.local.coordinator import (
+    EcoMainModbusCoordinator,
 )
 from custom_components.enecess.ecomain.model import RegisterSpec
 from custom_components.enecess.ecoplug.coordinator import EcoPlugCloudCoordinator
@@ -384,6 +386,20 @@ class CoordinatorRecoveryTests(RealHARuntimeFixture):
         self.assertEqual(await coordinator._async_update_data(), {})
         self.assertTrue(pending_finished.is_set())
 
+    async def test_unsupported_decode_width_fails_the_local_poll(self):
+        client = AsyncMock()
+        client.read_holding_registers.side_effect = [
+            SimpleNamespace(registers=[140]),
+            SimpleNamespace(registers=[1, 2, 3]),
+        ]
+        spec = RegisterSpec("fictional", "power", 0, address=10, regs=3)
+        coordinator = EcoMainModbusCoordinator(
+            self.hass, self.make_entry("local"), client, [spec]
+        )
+        self.addAsyncCleanup(coordinator.async_shutdown)
+        with self.assertRaisesRegex(UpdateFailed, "Unsupported register count: 3"):
+            await coordinator._async_update_data()
+
     async def test_local_poll_has_total_deadline_and_recovers(self):
         client = AsyncMock()
 
@@ -409,7 +425,7 @@ class CoordinatorRecoveryTests(RealHARuntimeFixture):
             )
         ]
         with patch(
-            "custom_components.enecess.ecomain.coordinator.CONF_LOCAL_UPDATE_TIMEOUT",
+            "custom_components.enecess.ecomain.access.local.coordinator.CONF_LOCAL_UPDATE_TIMEOUT",
             0.05,
             create=True,
         ):
@@ -420,10 +436,7 @@ class CoordinatorRecoveryTests(RealHARuntimeFixture):
         self.assertEqual(await coordinator._async_update_data(), {"fictional": 42})
 
     async def test_cloud_poll_deadline_cancels_pending_requests(self):
-        for cls, module in (
-            (EcoMainCloudCoordinator, "ecomain"),
-            (EcoPlugCloudCoordinator, "ecoplug"),
-        ):
+        for cls in (EcoMainCloudCoordinator, EcoPlugCloudCoordinator):
             cancelled = asyncio.Event()
 
             async def slow(*args):
@@ -440,7 +453,7 @@ class CoordinatorRecoveryTests(RealHARuntimeFixture):
             api.get_plug_state.side_effect = slow
             coordinator = cls(self.hass, self.make_entry("plug"), api)
             with patch(
-                f"custom_components.enecess.{module}.coordinator.CONF_CLOUD_UPDATE_TIMEOUT",
+                f"{cls.__module__}.CONF_CLOUD_UPDATE_TIMEOUT",
                 0.01,
                 create=True,
             ):

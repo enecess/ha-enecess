@@ -5,7 +5,9 @@ from unittest.mock import AsyncMock, Mock
 from homeassistant.helpers.update_coordinator import UpdateFailed
 
 from custom_components.enecess.clients.cloud import EnecessApiError
-from custom_components.enecess.ecomain.coordinator import EcoMainModbusCoordinator
+from custom_components.enecess.ecomain.access.local.coordinator import (
+    EcoMainModbusCoordinator,
+)
 from custom_components.enecess.ecoplug.coordinator import EcoPlugCloudCoordinator
 import test_runtime as runtime_fixture
 
@@ -60,7 +62,9 @@ class CoordinatorNotificationTests(runtime_fixture.RealHARuntimeFixture):
         )
         listener = self.listen(coordinator)
         await coordinator.async_refresh()
-        with self.assertLogs("custom_components.enecess.ecomain.coordinator", "ERROR"):
+        with self.assertLogs(
+            "custom_components.enecess.ecomain.access.local.coordinator", "ERROR"
+        ):
             await coordinator.async_refresh()
         self.assertFalse(coordinator.last_update_success)
         self.assertEqual(listener.call_count, 2)

@@ -13,7 +13,9 @@ from custom_components.enecess.clients.cloud import (
     EnecessAuthError,
 )
 from custom_components.enecess.config_flow import ConfigFlow
-from custom_components.enecess.ecomain.coordinator import EcoMainCloudCoordinator
+from custom_components.enecess.ecomain.access.cloud.coordinator import (
+    EcoMainCloudCoordinator,
+)
 from custom_components.enecess.ecoplug.coordinator import EcoPlugCloudCoordinator
 from custom_components.enecess import const as c
 from custom_components.enecess.ecomain import const as ecomain
@@ -92,7 +94,7 @@ class CloudAuthTests(runtime.RealHARuntimeFixture):
         api.get_passageway.side_effect = request
         api.generate_token.side_effect = refresh
         with patch(
-            "custom_components.enecess.ecomain.coordinator.CONF_CLOUD_UPDATE_TIMEOUT",
+            "custom_components.enecess.ecomain.access.cloud.coordinator.CONF_CLOUD_UPDATE_TIMEOUT",
             0.45,
         ):
             await coordinator.async_config_entry_first_refresh()

@@ -2,7 +2,9 @@
 
 from unittest.mock import AsyncMock
 
-from custom_components.enecess.ecomain.coordinator import EcoMainCloudCoordinator
+from custom_components.enecess.ecomain.access.cloud.coordinator import (
+    EcoMainCloudCoordinator,
+)
 from test_runtime import RealHARuntimeFixture
 
 

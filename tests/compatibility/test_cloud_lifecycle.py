@@ -6,7 +6,9 @@ from unittest.mock import AsyncMock, patch
 from homeassistant.config_entries import ConfigEntries
 
 from custom_components import enecess
-from custom_components.enecess.ecomain.coordinator import EcoMainCloudCoordinator
+from custom_components.enecess.ecomain.access.cloud.coordinator import (
+    EcoMainCloudCoordinator,
+)
 from custom_components.enecess.runtime import EnecessRuntimeData
 from test_runtime import RealHARuntimeFixture
 

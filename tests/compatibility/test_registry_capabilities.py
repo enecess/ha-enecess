@@ -9,8 +9,10 @@ from homeassistant.helpers.entity_platform import EntityPlatform
 
 from custom_components.enecess import sensor as sensor_platform
 from custom_components.enecess.config_flow import ConfigFlow
-from custom_components.enecess.ecomain.coordinator import (
+from custom_components.enecess.ecomain.access.cloud.coordinator import (
     EcoMainCloudCoordinator,
+)
+from custom_components.enecess.ecomain.access.local.coordinator import (
     EcoMainModbusCoordinator,
 )
 from custom_components.enecess.ecomain.identity import build_entry_sensor_unique_ids

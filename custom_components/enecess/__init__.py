@@ -18,13 +18,14 @@ from .const import (
     CONST_DEVICE_TYPE,
     CONST_ECOPLUG_DEVICES,
 )
+from .ecomain.access.cloud.coordinator import EcoMainCloudCoordinator
+from .ecomain.access.cloud.energy import CloudEnergyStore
+from .ecomain.access.local.coordinator import EcoMainModbusCoordinator
 from .ecomain.const import (
     CONST_ECOMAIN_FIRMWARE_VERSION,
     CONST_ECOMAIN_HOST,
     CONST_ECOMAIN_PORT,
 )
-from .ecomain.coordinator import EcoMainCloudCoordinator, EcoMainModbusCoordinator
-from .ecomain.energy import CloudEnergyStore
 from .ecomain.selection import build_entry_specs
 from .ecoplug.coordinator import EcoPlugCloudCoordinator
 from .registry import (

@@ -7,8 +7,8 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry, restore_state
 from homeassistant.helpers.storage import Store
 
-from ..const import DOMAIN
-from .model import RegisterSpec
+from ....const import DOMAIN
+from ...model import RegisterSpec
 
 
 def _valid_total(value: object) -> float | None:
