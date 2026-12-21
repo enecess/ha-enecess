@@ -17,7 +17,11 @@ from custom_components.enecess.ecomain.access.local.coordinator import (
 )
 from custom_components.enecess.ecomain.identity import build_entry_sensor_unique_ids
 from custom_components.enecess.ecomain.selection import build_entry_specs
-from custom_components.enecess.registry import async_remove_unconfigured_registry_entries
+from custom_components.enecess.registry import (
+    async_remove_deselected_entries,
+    async_remove_unconfigured_registry_entries,
+)
+from custom_components.enecess.runtime import EnecessRuntimeData
 from test_runtime import PLUG_SERIAL, RealHARuntimeFixture, SERIAL, device_info_fields
 
 
@@ -340,6 +344,66 @@ class RegistryCapabilitiesTests(RealHARuntimeFixture):
             registered.entity_id, name="My retained voltage",
             disabled_by=entity_registry.RegistryEntryDisabler.USER,
         )
+
+    async def test_calibration_ids_survive_firmware_loss(self):
+        manager = self.hass.config_entries
+        entry = self.entry
+        manager.async_update_entry(
+            entry,
+            options={
+                **entry.options,
+                "ecomain_selected_slaves": [4],
+                "solar_calibration": {"mode": "auto"},
+            },
+        )
+        records = []
+        for key in ("solar_optimizable_power", "solar_calibrated_power"):
+            registered = self.registry.async_get_or_create(
+                "sensor", "enecess", f"ecomain:{SERIAL}:sub_4:key_{key}:mode_local",
+                config_entry=entry, suggested_object_id=key,
+            )
+            records.append(
+                self.registry.async_update_entity(
+                    registered.entity_id,
+                    new_entity_id=f"sensor.my_{key}",
+                    name=f"My {key}",
+                    disabled_by=entity_registry.RegistryEntryDisabler.USER,
+                )
+            )
+        for version in (140, 139, None, 140):
+            manager.async_update_entry(
+                entry, data={**entry.data, "ecomain_firmware_version": version}
+            )
+            async_remove_unconfigured_registry_entries(self.hass, entry)
+            for record in records:
+                current = self.registry.async_get(record.entity_id)
+                self.assertIsNotNone(current)
+                self.assertEqual(
+                    (current.id, current.name, current.disabled_by),
+                    (record.id, record.name, entity_registry.RegistryEntryDisabler.USER),
+                )
+            if version != 140:
+                coordinator = EcoMainModbusCoordinator(
+                    self.hass, entry, None, build_entry_specs(entry.data, entry.options)
+                )
+                self.addAsyncCleanup(coordinator.async_shutdown)
+                entry.runtime_data = EnecessRuntimeData(coordinator)
+                added = []
+                await sensor_platform.async_setup_entry(self.hass, entry, added.extend)
+                self.assertFalse(any(entity.name.startswith("solar_") for entity in added))
+
+        gap, baseline = records
+        for mode in ("direct", "off"):
+            options = {**entry.options, "solar_calibration": {"mode": mode}}
+            async_remove_deselected_entries(self.hass, entry, entry.data, options)
+            manager.async_update_entry(entry, options=options)
+            self.assertIsNone(self.registry.async_get(baseline.entity_id))
+            current = self.registry.async_get(gap.entity_id)
+            if mode == "direct":
+                self.assertEqual(current.id, gap.id)
+            else:
+                self.assertIsNone(current)
+            self.assertIsNotNone(self.registry.async_get(self.record.entity_id))
 
     async def test_downgrade_and_upgrade_keep_registry_id_name_and_disabled_choice(self):
         for version in (138, 139):

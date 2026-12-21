@@ -10,7 +10,7 @@ from ..const import CONST_ADD_MODE, CONST_ADD_MODE_CLOUD, CONST_ADD_MODE_LOCAL, 
 from .const import CONF_ECOMAIN_SOLAR_DEVICE_INDEX, CONST_ECOMAIN_SERIAL
 from .extras.model import get_entry_extra_entities
 from .model import EnecessSensorDescription
-from .selection import build_entry_descriptions, get_entry_slaves
+from .selection import build_entry_descriptions, calibration_keys, get_entry_slaves
 
 
 def _mode_key(mode: str) -> str:
@@ -90,6 +90,10 @@ def build_entry_sensor_unique_ids(
         sensor_unique_id(serial, desc.spec.device_index, desc.spec.key, mode)
         for desc in descriptions
     }
+    unique_ids.update(
+        sensor_unique_id(serial, CONF_ECOMAIN_SOLAR_DEVICE_INDEX, key, mode)
+        for key in calibration_keys(entry_data, entry_options, include_unsupported=True)
+    )
     unique_ids.update(
         sensor_unique_id(
             serial,

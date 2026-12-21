@@ -35,6 +35,9 @@ from .solar.model import (
     calibration_options,
 )
 
+SOLAR_OPTIMIZABLE_POWER = "solar_optimizable_power"
+SOLAR_CALIBRATED_POWER = "solar_calibrated_power"
+
 
 def get_entry_slaves(
     entry_data: Mapping[str, Any], entry_options: Mapping[str, Any] | None = None
@@ -106,9 +109,9 @@ def calibration_keys(
         entry_data, entry_options, include_unsupported=include_unsupported
     )
     if options.mode == "auto":
-        return "solar_optimizable_power", "solar_calibrated_power"
+        return SOLAR_OPTIMIZABLE_POWER, SOLAR_CALIBRATED_POWER
     if options.mode == "direct":
-        return ("solar_optimizable_power",)
+        return (SOLAR_OPTIMIZABLE_POWER,)
     return ()
 
 

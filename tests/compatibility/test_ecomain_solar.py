@@ -1,10 +1,11 @@
 """Solar metadata, child identity and availability with real HA entities."""
 
-from types import SimpleNamespace
 from datetime import timedelta
 import logging
+from types import SimpleNamespace
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
+from homeassistant.const import STATE_UNAVAILABLE
 from homeassistant.helpers import device_registry, entity_registry
 from homeassistant.helpers.entity_platform import EntityPlatform
 
@@ -16,8 +17,12 @@ from custom_components.enecess.ecomain.extras.sensor import EcoMainExtraSensor
 from custom_components.enecess.ecomain.selection import (
     build_entry_descriptions,
     build_entry_specs,
+    eligible_calibration,
 )
 from custom_components.enecess.ecomain.sensor import EcoMainSensor
+from custom_components.enecess.ecomain.solar.calibration import Calibration
+from custom_components.enecess.ecomain.solar.runtime import SolarCalibrationRuntime
+from custom_components.enecess.runtime import EnecessRuntimeData
 import test_runtime as runtime_fixture
 
 
@@ -27,6 +32,7 @@ class SolarClient:
     def __init__(self):
         self.online = 1
         self.calls = []
+        self.power_w = {4006: 10, 4008: -1}
         self.daily = {4018: 0xFF85, 4019: 123456, 4023: 234567,
                       4027: 876, 4028: 345678, 4032: 456789}
 
@@ -45,9 +51,8 @@ class SolarClient:
             4002: 0xFF9C,
             4004: 200,
             4005: 987,
-            4006: 1000,
-            4008: 0xFF9C,
-            4009: 0xFFFF,
+            **{address + word: (value * 100 >> (word * 16)) & 0xFFFF
+               for address, value in self.power_w.items() for word in range(2)},
             4013: 0x8000,
             4014: 1001,
             **{address + word: (value >> (word * 16)) & 0xFFFF
@@ -60,6 +65,131 @@ class SolarClient:
 
 
 class SolarRuntimeTests(runtime_fixture.RealHARuntimeFixture):
+    def solar_platform(self, entry):
+        platform = EntityPlatform(
+            hass=self.hass,
+            logger=logging.getLogger(__name__),
+            domain="sensor",
+            platform_name="enecess",
+            platform=None,
+            scan_interval=timedelta(seconds=30),
+            entity_namespace=None,
+        )
+        platform.config_entry = entry
+        self.addAsyncCleanup(platform.async_reset)
+        return platform
+
+    async def test_calibration_entities_share_child_and_update_without_a_poll(self):
+        entry = self.make_entry("local")
+        manager = self.hass.config_entries
+        sources = ["solar_actual_power", "solar_estimated_power"]
+        manager.async_update_entry(
+            entry,
+            data={**entry.data, "ecomain_firmware_version": 140},
+            options={
+                "ecomain_selected_slaves": [4],
+                "measurement_types": [],
+                "solar_measurement_types": sources,
+                "solar_calibration": {"mode": "auto"},
+            },
+        )
+        client = SolarClient()
+        client.power_w = {4006: 4000, 4008: 2200}
+        coordinator = EcoMainModbusCoordinator(
+            self.hass, entry, client, build_entry_specs(entry.data, entry.options)
+        )
+        self.addAsyncCleanup(coordinator.async_shutdown)
+        await coordinator.async_refresh()
+        calls_before_fit = client.calls.copy()
+        self.assertEqual(calls_before_fit, [(3009, 1), (3101, 4), (4006, 4)])
+        self.assertEqual(
+            [desc.key for desc in build_entry_descriptions(entry.data, entry.options)],
+            sources,
+        )
+        runtime = SolarCalibrationRuntime(
+            self.hass, entry, eligible_calibration(entry.data, entry.options)
+        )
+        self.addAsyncCleanup(runtime.async_shutdown)
+        by_mode = {}
+        for mode in ("off", "direct", "auto"):
+            manager.async_update_entry(
+                entry, options={**entry.options, "solar_calibration": {"mode": mode}}
+            )
+            entry.runtime_data = EnecessRuntimeData(
+                coordinator, solar=runtime if mode == "auto" else None
+            )
+            added = []
+            await sensor_platform.async_setup_entry(self.hass, entry, added.extend)
+            by_mode[mode] = {entity.entity_description.key: entity for entity in added}
+        self.assertEqual(
+            {
+                mode: tuple(key for key in sensors if key not in sources)
+                for mode, sensors in by_mode.items()
+            },
+            {
+                "off": (),
+                "direct": ("solar_optimizable_power",),
+                "auto": ("solar_optimizable_power", "solar_calibrated_power"),
+            },
+        )
+        direct = by_mode["direct"]["solar_optimizable_power"]
+        auto = by_mode["auto"]
+        gap = auto["solar_optimizable_power"]
+        baseline = auto["solar_calibrated_power"]
+        self.assertEqual(direct.unique_id, gap.unique_id)
+        self.assertEqual(direct.native_value, 1800)
+        platform = self.solar_platform(entry)
+        await platform.async_add_entities(list(auto.values()))
+        registry = entity_registry.async_get(self.hass)
+        child_id = registry.async_get(auto["solar_actual_power"].entity_id).device_id
+        self.assertIsNotNone(child_id)
+        states = self.hass.states
+        for key in ("solar_optimizable_power", "solar_calibrated_power"):
+            entity = auto[key]
+            self.assertEqual(
+                entity.unique_id,
+                f"ecomain:{runtime_fixture.SERIAL}:sub_4:key_{key}:mode_local",
+            )
+            self.assertEqual(registry.async_get(entity.entity_id).device_id, child_id)
+            self.assertEqual(entity.name, key)
+            self.assertEqual(entity.native_unit_of_measurement, "W")
+            self.assertEqual(entity.device_class, SensorDeviceClass.POWER)
+            self.assertEqual(entity.state_class, SensorStateClass.MEASUREMENT)
+            self.assertEqual(states.get(entity.entity_id).state, STATE_UNAVAILABLE)
+
+        for slope, expected in ((0.9, (1300, 3500)), (0.95, (1500, 3700))):
+            runtime._publish(Calibration(slope, -100))
+            self.assertEqual(
+                tuple(float(states.get(e.entity_id).state) for e in (gap, baseline)),
+                expected,
+            )
+        self.assertEqual(client.calls, calls_before_fit)
+        self.assertEqual(
+            coordinator.data, {"solar_estimated_power": 4000, "solar_actual_power": 2200}
+        )
+        for source in sources:
+            coordinator.async_set_updated_data({source: 4000})
+            self.assertFalse(direct.available)
+            self.assertFalse(gap.available)
+            self.assertFalse(baseline.available)
+
+        runtime._publish(Calibration(0.9, -100))
+        client.online = 0
+        await coordinator.async_refresh()
+        self.assertEqual(states.get(gap.entity_id).state, STATE_UNAVAILABLE)
+        self.assertEqual(states.get(baseline.entity_id).state, STATE_UNAVAILABLE)
+        client.online = 1
+        for actual in (-20, 0):
+            client.power_w[4008] = actual
+            await coordinator.async_refresh()
+            self.assertEqual(auto["solar_actual_power"].native_value, actual)
+            self.assertEqual(direct.native_value, 4000)
+            self.assertEqual(float(states.get(gap.entity_id).state), 3500)
+            self.assertEqual(float(states.get(baseline.entity_id).state), 3500)
+        runtime._publish(None)
+        self.assertEqual(states.get(gap.entity_id).state, STATE_UNAVAILABLE)
+        self.assertEqual(states.get(baseline.entity_id).state, STATE_UNAVAILABLE)
+
     async def test_solar_only_platform_creates_real_master_parent_and_preserves_custom_names(
         self,
     ):
@@ -96,17 +226,7 @@ class SolarRuntimeTests(runtime_fixture.RealHARuntimeFixture):
         entities = []
         await sensor_platform.async_setup_entry(self.hass, entry, entities.extend)
         self.assertEqual(len(entities), 3)
-        platform = EntityPlatform(
-            hass=self.hass,
-            logger=logging.getLogger(__name__),
-            domain="sensor",
-            platform_name="enecess",
-            platform=None,
-            scan_interval=timedelta(seconds=30),
-            entity_namespace=None,
-        )
-        platform.config_entry = entry
-        self.addAsyncCleanup(platform.async_reset)
+        platform = self.solar_platform(entry)
         await platform.async_add_entities(entities)
         self.assertEqual(entities[0].name, "solar_actual_power")
         self.assertIsNone(entities[0].entity_description.translation_key)

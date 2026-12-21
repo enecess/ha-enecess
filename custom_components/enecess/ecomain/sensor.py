@@ -14,7 +14,8 @@ from .extras.model import get_entry_extra_entities
 from .extras.sensor import EcoMainExtraSensor
 from .identity import device_info, extra_entity_device_index, sensor_unique_id
 from .model import EnecessSensorDescription, build_sensor_descriptions
-from .selection import build_entry_descriptions, build_entry_specs
+from .selection import build_entry_descriptions, build_entry_specs, calibration_keys
+from .solar.sensor import SolarPowerSensor
 
 
 class EcoMainSensor(CoordinatorEntity, SensorEntity):
@@ -65,7 +66,8 @@ async def async_setup_entry(
     device_type = entry_data.get(CONST_DEVICE_TYPE)
     mode = entry_data.get(CONST_ADD_MODE)
     serial = entry_data.get(CONST_ECOMAIN_SERIAL)
-    coordinator = entry.runtime_data.coordinator
+    runtime = entry.runtime_data
+    coordinator = runtime.coordinator
     specs = getattr(coordinator, "specs", None)
     if specs is None:
         if device_type == CONST_DEVICE_ECOMAIN:
@@ -113,10 +115,16 @@ async def async_setup_entry(
             if supports_via_device_id:
                 via_device_id = master.id
 
-    entities = [
+    entities: list[SensorEntity] = [
         EcoMainSensor(coordinator, mode, serial, desc, via_device_id=via_device_id)
         for desc in descs
     ]
+    entities.extend(
+        SolarPowerSensor(
+            coordinator, serial, key, runtime.solar, via_device_id=via_device_id
+        )
+        for key in calibration_keys(entry_data, entry.options)
+    )
     entities.extend(
         EcoMainExtraSensor(
             coordinator,

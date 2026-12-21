@@ -5,10 +5,13 @@ from unittest.mock import AsyncMock, Mock
 from homeassistant.helpers.update_coordinator import UpdateFailed
 
 from custom_components.enecess.clients.cloud import EnecessApiError
+from custom_components.enecess.ecomain import sensor as sensor_platform
 from custom_components.enecess.ecomain.access.local.coordinator import (
     EcoMainModbusCoordinator,
 )
+from custom_components.enecess.ecomain.selection import build_entry_specs
 from custom_components.enecess.ecoplug.coordinator import EcoPlugCloudCoordinator
+from custom_components.enecess.runtime import EnecessRuntimeData
 import test_runtime as runtime_fixture
 
 
@@ -19,9 +22,10 @@ class CoordinatorNotificationTests(runtime_fixture.RealHARuntimeFixture):
         self.addAsyncCleanup(coordinator.async_shutdown)
         return listener
 
-    def local_coordinator(self, updates):
+    def local_coordinator(self, updates, entry=None):
+        entry = entry or self.make_entry("local")
         coordinator = EcoMainModbusCoordinator(
-            self.hass, self.make_entry("local"), AsyncMock(), []
+            self.hass, entry, AsyncMock(), build_entry_specs(entry.data, entry.options)
         )
         coordinator._async_read_data = AsyncMock(side_effect=updates)
         return coordinator
@@ -71,6 +75,44 @@ class CoordinatorNotificationTests(runtime_fixture.RealHARuntimeFixture):
         await coordinator.async_refresh()
         self.assertTrue(coordinator.last_update_success)
         self.assertEqual(listener.call_count, 3)
+
+    async def test_failed_poll_hides_gap_until_equal_readings_recover(self):
+        entry = self.make_entry("local")
+        pair = {"solar_estimated_power": 4000, "solar_actual_power": 2200}
+        manager = self.hass.config_entries
+        manager.async_update_entry(
+            entry,
+            data={**entry.data, "ecomain_firmware_version": 140},
+            options={
+                "measurement_types": [],
+                "ecomain_selected_slaves": [4],
+                "solar_measurement_types": list(pair),
+                "solar_calibration": {"mode": "direct"},
+            },
+        )
+        coordinator = self.local_coordinator(
+            [pair, UpdateFailed("Fictional read failure"), pair], entry
+        )
+        self.addAsyncCleanup(coordinator.async_shutdown)
+        entry.runtime_data = EnecessRuntimeData(coordinator)
+        added = []
+        await sensor_platform.async_setup_entry(self.hass, entry, added.extend)
+        sensors = {entity.entity_description.key: entity for entity in added}
+        self.assertIn("solar_optimizable_power", sensors)
+        gap = sensors["solar_optimizable_power"]
+        updates = []
+        self.addCleanup(
+            coordinator.async_add_listener(
+                lambda: updates.append((gap.available, gap.native_value))
+            )
+        )
+        await coordinator.async_refresh()
+        with self.assertLogs(
+            "custom_components.enecess.ecomain.access.local.coordinator", "ERROR"
+        ):
+            await coordinator.async_refresh()
+        await coordinator.async_refresh()
+        self.assertEqual(updates, [(True, 1800), (False, None), (True, 1800)])
 
     async def test_plug_equal_snapshots_are_suppressed_but_changes_notify(self):
         coordinator, api = self.plug_coordinator()
