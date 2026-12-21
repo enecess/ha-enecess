@@ -16,15 +16,17 @@ from .const import (
     CONST_DEVICE_ECOMAIN,
     CONST_DEVICE_ECOPLUG,
     CONST_DEVICE_TYPE,
+    CONST_ECOPLUG_DEVICES,
+)
+from .ecomain.const import (
     CONST_ECOMAIN_FIRMWARE_VERSION,
     CONST_ECOMAIN_HOST,
     CONST_ECOMAIN_PORT,
-    CONST_ECOPLUG_DEVICES,
 )
 from .ecomain.coordinator import EcoMainCloudCoordinator, EcoMainModbusCoordinator
 from .ecomain.energy import CloudEnergyStore
+from .ecomain.selection import build_entry_specs
 from .ecoplug.coordinator import EcoPlugCloudCoordinator
-from .extra import build_entry_specs
 from .registry import (
     async_remove_unconfigured_registry_entries as _async_remove_unconfigured_registry_entries,
     normalize_entry_title,

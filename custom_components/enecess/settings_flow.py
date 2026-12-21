@@ -7,14 +7,15 @@ from homeassistant.helpers import selector
 from pymodbus.exceptions import ModbusException
 import voluptuous as vol
 
-from .const import (
+from .const import CONST_ADD_MODE, CONST_ADD_MODE_CLOUD
+from .ecomain.const import (
     CONF_ECOMAIN_FIRMWARE_VERSION_REGISTER,
     CONF_ECOMAIN_PHASE_FIRMWARE_VERSION,
     CONF_ECOMAIN_SOLAR_CAPACITY_MAX,
+    CONF_ECOMAIN_SOLAR_DEVICE_INDEX,
     CONF_ECOMAIN_SOLAR_FIRMWARE_VERSION,
-    CONST_ADD_MODE,
-    CONST_ADD_MODE_CLOUD,
 )
+from .ecomain.selection import get_entry_slaves
 from .ecomain.settings import (
     ChannelSettings,
     SolarSettings,
@@ -23,7 +24,6 @@ from .ecomain.settings import (
     async_write_channel_settings,
     async_write_solar_settings,
 )
-from .extra import get_entry_slaves
 from .flow_navigation import navigable_step
 
 
@@ -208,8 +208,10 @@ class SettingsFlowMixin:
     @navigable_step
     async def async_step_solar_configuration(self, user_input=None):
         """Configure the current ecoMain and all detected online inverter groups."""
-        if self._entry.data.get(CONST_ADD_MODE) == CONST_ADD_MODE_CLOUD or 4 not in (
-            get_entry_slaves(self._entry.data, self._options)
+        if (
+            self._entry.data.get(CONST_ADD_MODE) == CONST_ADD_MODE_CLOUD
+            or CONF_ECOMAIN_SOLAR_DEVICE_INDEX
+            not in get_entry_slaves(self._entry.data, self._options)
         ):
             return self.async_abort(reason="settings_unavailable")
         errors = {}

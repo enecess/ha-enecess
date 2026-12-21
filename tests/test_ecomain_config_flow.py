@@ -114,11 +114,13 @@ class MeasurementFlowTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(supported, "channel_configuration" in actions)
 
     async def test_entry_specs_filter_unsupported_saved_selections(self):
+        from custom_components.enecess.ecomain.selection import build_entry_specs
+
         data = {**self.entry().data, "ecomain_firmware_version": 138}
-        specs = self.module.build_entry_specs(data, {"measurement_types": ["power", "voltage"]})
+        specs = build_entry_specs(data, {"measurement_types": ["power", "voltage"]})
         self.assertEqual({"power"}, {s.measurement_type for s in specs})
         data["ecomain_firmware_version"] = 139
-        specs = self.module.build_entry_specs(data, {"measurement_types": ["power", "voltage"]})
+        specs = build_entry_specs(data, {"measurement_types": ["power", "voltage"]})
         self.assertEqual({"power", "voltage"}, {s.measurement_type for s in specs})
 
     async def test_empty_cloud_selection_can_be_corrected(self):
@@ -181,6 +183,8 @@ class FirmwareTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_firmware_boundary_and_closed_connections(self):
         module = load_flow(self)
+        from custom_components.enecess.ecomain.const import CONF_ECOMAIN_MIN_FIRMWARE_VERSION
+
         for version, expected in ((135, 'cannot_connect_local'), (136, None), (138, None), (139, None), (140, None)):
             with self.subTest(version=version):
                 client = types.SimpleNamespace(
@@ -188,7 +192,7 @@ class FirmwareTests(unittest.IsolatedAsyncioTestCase):
                                                                  types.SimpleNamespace(registers=[1, 0, 0, 0] if version >= 140 else [1, 0, 0])]),
                     async_close=AsyncMock())
                 result = await module.async_validate_local_device(
-                    client, firmware_register=3009, minimum_firmware=module.CONF_ECOMAIN_MIN_FIRMWARE_VERSION,
+                    client, firmware_register=3009, minimum_firmware=CONF_ECOMAIN_MIN_FIRMWARE_VERSION,
                     slave_register_start=3101, slave_register_count=3, allowed_slaves={'1', '2', '3'}, firmware_timeout=5)
                 self.assertEqual(expected, result.error)
                 if expected is None:

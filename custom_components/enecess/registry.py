@@ -10,11 +10,16 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 
 from .const import (
+    CONST_ADD_MODE,
+    CONST_ADD_MODE_CLOUD,
+    CONST_CLOUD_USERNAME,
+    CONST_DEVICE_ECOMAIN,
     CONST_DEVICE_ECOPLUG,
     CONST_DEVICE_TYPE,
     CONST_ECOPLUG_DEVICES,
     DOMAIN,
 )
+from .ecomain.const import CONST_ECOMAIN_SERIAL
 from .ecoplug.model import device_identifier, sensor_unique_id, switch_unique_id
 from .extra import build_entry_device_identifiers, build_entry_sensor_unique_ids
 
@@ -22,11 +27,11 @@ from .extra import build_entry_device_identifiers, build_entry_sensor_unique_ids
 def normalize_entry_title(data: dict[str, Any], title: str) -> str:
     """Update only integration-generated legacy product titles."""
     if data.get(CONST_DEVICE_TYPE) == CONST_DEVICE_ECOPLUG:
-        legacy = f"EcoPlug ({data.get('username')})"
-        replacement = f"ecoPlug ({data.get('username')})"
-    elif data.get(CONST_DEVICE_TYPE) == "ecomain":
-        mode = "Cloud" if data.get("mode") == "cloud" else "Local"
-        suffix = f"{data.get('ecomain_serial')} ({mode})"
+        legacy = f"EcoPlug ({data.get(CONST_CLOUD_USERNAME)})"
+        replacement = f"ecoPlug ({data.get(CONST_CLOUD_USERNAME)})"
+    elif data.get(CONST_DEVICE_TYPE) == CONST_DEVICE_ECOMAIN:
+        mode = "Cloud" if data.get(CONST_ADD_MODE) == CONST_ADD_MODE_CLOUD else "Local"
+        suffix = f"{data.get(CONST_ECOMAIN_SERIAL)} ({mode})"
         legacy, replacement = f"EcoMain {suffix}", f"ecoMain {suffix}"
     else:
         return title

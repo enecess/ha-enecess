@@ -6,10 +6,8 @@ from homeassistant.helpers.update_coordinator import UpdateFailed
 
 from custom_components.enecess.clients.modbus import EnecessModbusClient
 from custom_components.enecess.ecomain.coordinator import EcoMainModbusCoordinator
-from custom_components.enecess.ecomain.model import (
-    build_sensor_descriptions,
-    build_specs_local,
-)
+from custom_components.enecess.ecomain.model import build_sensor_descriptions
+from custom_components.enecess.ecomain.selection import build_specs_local
 from custom_components.enecess.ecomain.sensor import EcoMainSensor, EcoMainExtraSensor
 import test_runtime as runtime_fixture
 

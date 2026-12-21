@@ -13,7 +13,7 @@ from custom_components.enecess.ecomain.coordinator import (
     EcoMainCloudCoordinator,
     EcoMainModbusCoordinator,
 )
-from custom_components.enecess.extra import build_entry_specs
+from custom_components.enecess.ecomain.selection import build_entry_specs
 from custom_components.enecess.registry import async_remove_unconfigured_registry_entries
 from test_runtime import PLUG_SERIAL, RealHARuntimeFixture, SERIAL, device_info_fields
 

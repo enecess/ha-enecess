@@ -22,6 +22,7 @@ from custom_components.enecess import const as c
 from custom_components.enecess.clients.cloud import EnecessApi
 from custom_components.enecess.clients.modbus import EnecessModbusClient
 from custom_components.enecess.config_flow import ConfigFlow
+from custom_components.enecess.ecomain import const as ecomain
 import homeassistant
 from homeassistant import loader
 from homeassistant.components.sensor import SensorEntity
@@ -60,20 +61,20 @@ def entry_data(kind):
     data = {
         c.CONST_DEVICE_TYPE: c.CONST_DEVICE_ECOMAIN,
         c.CONST_ADD_MODE: c.CONST_ADD_MODE_CLOUD,
-        c.CONST_ECOMAIN_SERIAL: SERIAL,
+        ecomain.CONST_ECOMAIN_SERIAL: SERIAL,
         c.CONST_CLOUD_USERNAME: "compatibility@example.invalid",
         c.CONST_CLOUD_PASSWORD: "fictional-password",
         c.CONST_CLOUD_TOKEN: "fictional-token",
-        c.CONST_ECOMAIN_SELECTED_SLAVES: [],
-        c.CONST_ECOMAIN_CLOUD_SLAVE_MAP: {},
+        ecomain.CONST_ECOMAIN_SELECTED_SLAVES: [],
+        ecomain.CONST_ECOMAIN_CLOUD_SLAVE_MAP: {},
     }
     if kind == "local":
         data.update(
             {
                 c.CONST_ADD_MODE: c.CONST_ADD_MODE_LOCAL,
-                c.CONST_ECOMAIN_HOST: "192.0.2.1",
-                c.CONST_ECOMAIN_PORT: 502,
-                c.CONST_ECOMAIN_FIRMWARE_VERSION: 139,
+                ecomain.CONST_ECOMAIN_HOST: "192.0.2.1",
+                ecomain.CONST_ECOMAIN_PORT: 502,
+                ecomain.CONST_ECOMAIN_FIRMWARE_VERSION: 139,
             }
         )
     elif kind == "plug":
@@ -145,7 +146,7 @@ class RealHARuntimeFixture(unittest.IsolatedAsyncioTestCase):
         async def read_registers(address, count, **kwargs):
             values = (
                 [139]
-                if address == c.CONF_ECOMAIN_FIRMWARE_VERSION_REGISTER
+                if address == ecomain.CONF_ECOMAIN_FIRMWARE_VERSION_REGISTER
                 else [0] * count
             )
             return SimpleNamespace(registers=values)
@@ -255,10 +256,12 @@ class RealHARuntimeTests(RealHARuntimeFixture):
         result = await flow.async_step_init()
         self.assertEqual(result["type"], "form")
         self.assertFalse(result["errors"])
-        result["data_schema"]({c.CONST_EXTRA_ACTION: c.CONST_EXTRA_ACTION_FINISH})
+        result["data_schema"](
+            {ecomain.CONST_EXTRA_ACTION: ecomain.CONST_EXTRA_ACTION_FINISH}
+        )
         measurement = await flow.async_step_measurement_types()
         self.assertEqual(measurement["step_id"], "measurement_types_local")
-        self.assertTrue(measurement["data_schema"]({})[c.CONST_MEASUREMENT_TYPES])
+        self.assertTrue(measurement["data_schema"]({})[ecomain.CONST_MEASUREMENT_TYPES])
 
     async def test_options_overview_matches_setup_mode_in_each_language(self):
         self.register_integration()

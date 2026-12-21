@@ -6,9 +6,9 @@ from unittest.mock import AsyncMock
 from homeassistant.components.sensor import SensorStateClass
 
 from custom_components.enecess.config_flow import ConfigFlow
-from custom_components.enecess.ecomain.model import (
+from custom_components.enecess.ecomain.model import build_sensor_descriptions
+from custom_components.enecess.ecomain.selection import (
     available_local_measurements,
-    build_sensor_descriptions,
     build_specs_local,
 )
 from custom_components.enecess.ecomain.sensor import EcoMainSensor, EcoMainExtraSensor

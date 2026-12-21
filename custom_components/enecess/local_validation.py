@@ -6,7 +6,10 @@ from dataclasses import dataclass
 from pymodbus import ModbusException
 
 from .clients.modbus import EnecessModbusClient
-from .const import CONF_ECOMAIN_SOLAR_DEVICE_INDEX, CONF_ECOMAIN_SOLAR_FIRMWARE_VERSION
+from .ecomain.const import (
+    CONF_ECOMAIN_SOLAR_DEVICE_INDEX,
+    CONF_ECOMAIN_SOLAR_FIRMWARE_VERSION,
+)
 
 
 @dataclass(frozen=True)

@@ -29,6 +29,7 @@ class FormulaSensorTests(unittest.IsolatedAsyncioTestCase):
             sys.modules[name] = module
         self.runtime = importlib.import_module("custom_components.enecess.ecomain.sensor")
         self.extra = importlib.import_module("custom_components.enecess.extra")
+        self.selection = importlib.import_module("custom_components.enecess.ecomain.selection")
         self.coordinator = SimpleNamespace(data={"main_ch1_power_rt": 12, "sub1_ch1_power_rt": 3}, last_update_success=True)
         self.config = {"key": "formula_stable", "name": "Net", "operation": "formula",
                        "sources": ["main_ch1_power_rt", "sub1_ch1_power_rt"],
@@ -82,11 +83,12 @@ class FormulaSensorTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(entity.entity_description.state_class, "measurement")
 
     def test_formula_device_identity_does_not_follow_edited_sources(self):
-        descriptions = self.extra.build_entry_descriptions({"add_mode": "local", "ecomain_selected_slaves": [1]}, {})
+        descriptions = self.selection.build_entry_descriptions({"mode": "local", "ecomain_selected_slaves": [1]}, {})
         self.assertEqual(self.extra.extra_entity_device_index(descriptions, {**self.config, "sources": ["sub1_ch1_power_rt"]}), 0)
 
     async def test_setup_keeps_formula_with_currently_unselected_source(self):
-        from custom_components.enecess.const import CONST_ADD_MODE, CONST_DEVICE_TYPE, CONST_DEVICE_ECOMAIN, CONST_ECOMAIN_SERIAL, CONST_EXTRA_ENTITIES
+        from custom_components.enecess.const import CONST_ADD_MODE, CONST_DEVICE_TYPE, CONST_DEVICE_ECOMAIN
+        from custom_components.enecess.ecomain.const import CONST_ECOMAIN_SERIAL, CONST_EXTRA_ENTITIES
         entry = SimpleNamespace(entry_id="offline", data={CONST_ADD_MODE: "local", CONST_DEVICE_TYPE: CONST_DEVICE_ECOMAIN, CONST_ECOMAIN_SERIAL: "TEST_FORMULA_001"}, options={CONST_EXTRA_ENTITIES: [None, {**self.config, "sources": ["missing"], "variables": {"a": "missing"}, "expression": "a"}]})
         self.coordinator.specs = []
         entry.runtime_data = SimpleNamespace(coordinator=self.coordinator)

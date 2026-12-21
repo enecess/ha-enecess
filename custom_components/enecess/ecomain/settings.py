@@ -6,7 +6,7 @@ from decimal import Decimal
 from pymodbus import ModbusException
 
 from ..clients.modbus import EnecessModbusClient, decode_int16, decode_int32_word_swap
-from ..const import CONF_ECOMAIN_SOLAR_CAPACITY_MAX
+from .const import CONF_ECOMAIN_SOLAR_CAPACITY_MAX
 from .phase import async_read_phases, async_write_phases
 
 _CHANNELS = tuple(f"channel_{channel}" for channel in range(1, 11))

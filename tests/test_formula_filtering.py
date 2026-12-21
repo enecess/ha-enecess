@@ -17,7 +17,7 @@ class FormulaFilteringTests(unittest.IsolatedAsyncioTestCase):
             "ecomain_serial": "TEST-FILTER-001",
             "ecomain_firmware_version": firmware,
         }
-        from custom_components.enecess.ecomain.model import available_local_measurements
+        from custom_components.enecess.ecomain.selection import available_local_measurements
 
         if measurements is None:
             measurements = (
@@ -67,7 +67,7 @@ class FormulaFilteringTests(unittest.IsolatedAsyncioTestCase):
             "energy": ("main_l1_energy_fwd_total", "main_l1_energy_rev_total"),
             "voltage": ("main_l1_voltage_rt", "main_l2_voltage_rt"),
         }
-        from custom_components.enecess.extra import build_entry_descriptions
+        from custom_components.enecess.ecomain.selection import build_entry_descriptions
         from custom_components.enecess.formula import FORMULA_RESULT_TYPES
 
         for options in (False, True):

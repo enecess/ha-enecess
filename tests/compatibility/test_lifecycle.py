@@ -357,7 +357,7 @@ class LifecycleTests(RealHARuntimeFixture):
     async def test_short_measurement_read_does_not_publish_fabricated_energy(self):
         from homeassistant.helpers.update_coordinator import UpdateFailed
         from custom_components.enecess.ecomain.coordinator import EcoMainModbusCoordinator
-        from custom_components.enecess.ecomain.model import build_specs_local
+        from custom_components.enecess.ecomain.selection import build_specs_local
 
         class ShortTransport(Transport):
             async def read_holding_registers(self, **kwargs):

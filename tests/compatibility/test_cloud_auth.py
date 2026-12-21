@@ -16,6 +16,7 @@ from custom_components.enecess.config_flow import ConfigFlow
 from custom_components.enecess.ecomain.coordinator import EcoMainCloudCoordinator
 from custom_components.enecess.ecoplug.coordinator import EcoPlugCloudCoordinator
 from custom_components.enecess import const as c
+from custom_components.enecess.ecomain import const as ecomain
 import test_runtime as runtime
 
 
@@ -26,12 +27,12 @@ class CloudAuthTests(runtime.RealHARuntimeFixture):
             entry,
             data={
                 **entry.data,
-                c.CONST_ECOMAIN_CLOUD_SLAVE_MAP: {
+                ecomain.CONST_ECOMAIN_CLOUD_SLAVE_MAP: {
                     1: "FICTIONAL-SUB-1",
                     2: "FICTIONAL-SUB-2",
                 },
             },
-            options={c.CONST_ECOMAIN_SELECTED_SLAVES: [1, 2]},
+            options={ecomain.CONST_ECOMAIN_SELECTED_SLAVES: [1, 2]},
         )
         api = AsyncMock()
         coordinator = EcoMainCloudCoordinator(self.hass, entry, api)

@@ -1,0 +1,1 @@
+"""ecoSolarMonitor support."""

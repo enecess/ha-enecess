@@ -13,22 +13,14 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from ..const import (
-    CONF_ECOMAIN_SOLAR_DEVICE_INDEX,
     CONF_SENSOR_DISPLAY_PRECISION,
     CONST_ADD_MODE,
     CONST_ADD_MODE_CLOUD,
     CONST_ADD_MODE_LOCAL,
     CONST_DEVICE_ECOMAIN,
     CONST_DEVICE_TYPE,
-    CONST_ECOMAIN_SERIAL,
-    CONST_EXTRA_OPERATION_ABSOLUTE,
-    CONST_EXTRA_OPERATION_AVERAGE,
-    CONST_EXTRA_OPERATION_INVERT,
-    CONST_EXTRA_OPERATION_SUM,
 )
 from ..extra import (
-    build_entry_descriptions,
-    build_entry_specs,
     device_identifier,
     extra_entity_device_index,
     get_entry_extra_entities,
@@ -41,7 +33,16 @@ from ..formula import (
     validate_formula,
 )
 from ..runtime import EnecessConfigEntry
+from .const import (
+    CONF_ECOMAIN_SOLAR_DEVICE_INDEX,
+    CONST_ECOMAIN_SERIAL,
+    CONST_EXTRA_OPERATION_ABSOLUTE,
+    CONST_EXTRA_OPERATION_AVERAGE,
+    CONST_EXTRA_OPERATION_INVERT,
+    CONST_EXTRA_OPERATION_SUM,
+)
 from .model import EnecessSensorDescription, build_sensor_descriptions
+from .selection import build_entry_descriptions, build_entry_specs
 
 _FORMULA_UNITS = {
     "power": "W",

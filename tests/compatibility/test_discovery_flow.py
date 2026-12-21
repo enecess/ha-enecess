@@ -12,6 +12,7 @@ from homeassistant.helpers.translation import async_get_translations
 from test_runtime import RealHARuntimeFixture
 
 from custom_components.enecess import config_flow as flow_module, const as c
+from custom_components.enecess.ecomain import const as ecomain
 
 
 class DiscoveryFlowTests(RealHARuntimeFixture):
@@ -215,7 +216,7 @@ class DiscoveryFlowTests(RealHARuntimeFixture):
                 self.assertEqual(result["reason"], "already_configured")
                 self.assertEqual(entry.data[c.CONST_MDNS_IP], "192.0.2.10")
                 self.assertEqual(
-                    entry.data[c.CONST_ECOMAIN_HOST],
+                    entry.data[ecomain.CONST_ECOMAIN_HOST],
                     "192.0.2.10"
                     if mode == c.CONST_ADD_MODE_LOCAL_AUTO
                     else "192.0.2.1",

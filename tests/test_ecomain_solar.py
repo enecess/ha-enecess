@@ -40,9 +40,18 @@ class SolarModelTests(unittest.TestCase):
         load_flow(self)
         self.extra = import_module("custom_components.enecess.extra")
         self.model = import_module("custom_components.enecess.ecomain.model")
+        self.selection = import_module("custom_components.enecess.ecomain.selection")
+
+    def test_solar_only_selection_survives_downgrade(self):
+        build_entry_specs = self.selection.build_entry_specs
+        options = {"measurement_types": [], "solar_measurement_types": ["solar_actual_power"]}
+        self.assertEqual(build_entry_specs(local_data(139), options), [])
+        saved = build_entry_specs(local_data(139), options, include_unsupported=True)
+        self.assertEqual([(s.device_index, s.address, s.scale) for s in saved], [(4, 4008, .01)])
+        self.assertEqual(build_entry_specs(local_data(140), options), saved)
 
     def test_solar_only_selection_keeps_key_names_and_human_measurement_labels(self):
-        descriptions = self.extra.build_entry_descriptions(local_data(), {
+        descriptions = self.selection.build_entry_descriptions(local_data(), {
             "measurement_types": [], "solar_measurement_types": list(SOLAR)})
         self.assertEqual([desc.key for desc in descriptions], list(SOLAR))
         strings = json.loads((Path(__file__).resolve().parents[1] /
@@ -77,7 +86,7 @@ class SolarModelTests(unittest.TestCase):
             "solar_today_estimated_energy": 3,
             "solar_today_actual_energy": 3,
         }
-        specs = self.model.build_specs_local([4], [], list(expected))
+        specs = self.selection.build_specs_local([4], [], list(expected))
         descriptions = self.model.build_sensor_descriptions(specs)
         self.assertEqual({desc.key for desc in descriptions}, set(expected))
         for desc in descriptions:
@@ -85,17 +94,17 @@ class SolarModelTests(unittest.TestCase):
                 self.assertEqual(desc.suggested_display_precision, expected[desc.key])
 
     def test_index_four_never_expands_into_meter_channels(self):
-        specs = self.model.build_specs_local([1, 4], ["power"])
+        specs = self.selection.build_specs_local([1, 4], ["power"])
         self.assertFalse(any(spec.key.startswith("sub4_") for spec in specs))
         self.assertTrue(any(spec.key == "sub1_ch10_power_rt" for spec in specs))
         self.assertEqual({spec.key for spec in specs if spec.device_index == 4}, set(list(SOLAR)[:5]))
 
     def test_solar_defaults_explicit_empty_and_deselection_are_distinct(self):
-        defaults = self.extra.build_entry_specs(local_data(), {"measurement_types": []})
+        defaults = self.selection.build_entry_specs(local_data(), {"measurement_types": []})
         self.assertEqual([spec.key for spec in defaults], list(SOLAR)[:5])
-        self.assertEqual(self.extra.build_entry_specs(local_data(), {
+        self.assertEqual(self.selection.build_entry_specs(local_data(), {
             "measurement_types": [], "solar_measurement_types": []}), [])
-        deselected = self.extra.build_entry_specs(local_data(), {
+        deselected = self.selection.build_entry_specs(local_data(), {
             "ecomain_selected_slaves": [1], "measurement_types": [],
             "solar_measurement_types": list(SOLAR)})
         self.assertEqual(deselected, [])
@@ -107,7 +116,7 @@ class SolarModelTests(unittest.TestCase):
         for version in (136, 138, 139, None, 140, 145):
             with self.subTest(version=version):
                 data = local_data(version)
-                specs = self.extra.build_entry_specs(data, options)
+                specs = self.selection.build_entry_specs(data, options)
                 self.assertEqual({spec.key for spec in specs},
                                  {"solar_actual_power", "solar_today_actual_energy"} if version is not None and version >= 140 else set())
                 self.assertEqual(self.extra.build_entry_sensor_unique_ids(data, options), expected)
@@ -176,8 +185,8 @@ class SolarPollingTests(unittest.IsolatedAsyncioTestCase):
                 self.assertFalse(transport.connected)
 
     async def test_firmware_gate_and_online_recovery(self):
-        model, runtime = load_runtime()
-        specs = model.build_specs_local([1, 4], ["power"], list(SOLAR))
+        _, _, selection, runtime = load_runtime()
+        specs = selection.build_specs_local([1, 4], ["power"], list(SOLAR))
 
         class Client:
             version = 140
@@ -283,7 +292,7 @@ class SolarPollingTests(unittest.IsolatedAsyncioTestCase):
                 self.assertTrue(all(start < 4000 for start, _ in client.calls))
 
     async def test_partial_daily_selection_reads_complete_values_without_reserved_words(self):
-        model, runtime = load_runtime()
+        _, _, selection, runtime = load_runtime()
 
         class Client:
             async def async_set_target(self, host, port):
@@ -313,7 +322,7 @@ class SolarPollingTests(unittest.IsolatedAsyncioTestCase):
                 client.calls = []
                 coordinator = runtime.EcoMainModbusCoordinator(
                     None, SimpleNamespace(data=local_data(), options={}), client,
-                    model.build_specs_local([4], [], selected))
+                    selection.build_specs_local([4], [], selected))
                 self.assertEqual(await coordinator._async_update_data(), expected)
                 self.assertEqual([call for call in client.calls if call[0] >= 4000], blocks)
 

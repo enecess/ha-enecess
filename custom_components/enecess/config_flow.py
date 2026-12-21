@@ -20,15 +20,7 @@ from .clients.cloud import EnecessApi, EnecessApiError, EnecessAuthError, ecosub
 from .clients.modbus import EnecessModbusClient
 from .const import (
     CONF_CLOUD_BASE_URL,
-    CONF_ECOMAIN_EXTENDED_FIRMWARE_VERSION,
-    CONF_ECOMAIN_FIRMWARE_READ_TIMEOUT,
-    CONF_ECOMAIN_FIRMWARE_VERSION_REGISTER,
-    CONF_ECOMAIN_MIN_FIRMWARE_VERSION,
-    CONF_ECOMAIN_PHASE_FIRMWARE_VERSION,
     CONF_ECOMAIN_PORT,
-    CONF_ECOMAIN_SLAVE_ONLINE_REGISTER_COUNT,
-    CONF_ECOMAIN_SLAVE_ONLINE_REGISTER_START,
-    CONF_ECOMAIN_SOLAR_FIRMWARE_VERSION,
     CONF_LOCAL_MDNS_SCAN_INTERVAL,
     CONF_LOCAL_UPDATE_INTERVAL,
     CONF_LOCAL_UPDATE_INTERVAL_CHOICES,
@@ -43,6 +35,25 @@ from .const import (
     CONST_DEVICE_ECOMAIN,
     CONST_DEVICE_ECOPLUG,
     CONST_DEVICE_TYPE,
+    CONST_ECOPLUG_DEVICES,
+    CONST_ECOPLUG_SELECTED,
+    CONST_LOCAL_UPDATE_INTERVAL,
+    CONST_MDNS_IP,
+    DEVICE_CONFIGS,
+    DOMAIN,
+    DiscoveryConfig,
+    EcoMainDeviceTyp,
+)
+from .ecomain.const import (
+    CONF_ECOMAIN_EXTENDED_FIRMWARE_VERSION,
+    CONF_ECOMAIN_FIRMWARE_READ_TIMEOUT,
+    CONF_ECOMAIN_FIRMWARE_VERSION_REGISTER,
+    CONF_ECOMAIN_MIN_FIRMWARE_VERSION,
+    CONF_ECOMAIN_PHASE_FIRMWARE_VERSION,
+    CONF_ECOMAIN_SLAVE_ONLINE_REGISTER_COUNT,
+    CONF_ECOMAIN_SLAVE_ONLINE_REGISTER_START,
+    CONF_ECOMAIN_SOLAR_DEVICE_INDEX,
+    CONF_ECOMAIN_SOLAR_FIRMWARE_VERSION,
     CONST_ECOMAIN_CLOUD_MASTER,
     CONST_ECOMAIN_CLOUD_MASTER_ID,
     CONST_ECOMAIN_CLOUD_SLAVE_MAP,
@@ -54,8 +65,6 @@ from .const import (
     CONST_ECOMAIN_PORT,
     CONST_ECOMAIN_SELECTED_SLAVES,
     CONST_ECOMAIN_SERIAL,
-    CONST_ECOPLUG_DEVICES,
-    CONST_ECOPLUG_SELECTED,
     CONST_EXTRA_ACTION,
     CONST_EXTRA_ACTION_ADD_AGGREGATE,
     CONST_EXTRA_ACTION_ADD_TRANSFORM,
@@ -68,21 +77,18 @@ from .const import (
     CONST_EXTRA_ENTITY_SOURCE,
     CONST_EXTRA_ENTITY_SOURCE_KIND,
     CONST_EXTRA_ENTITY_SOURCES,
-    CONST_LOCAL_UPDATE_INTERVAL,
-    CONST_MDNS_IP,
     CONST_MEASUREMENT_TYPES,
     CONST_SOLAR_MEASUREMENT_TYPES,
-    DEVICE_CONFIGS,
-    DOMAIN,
-    DiscoveryConfig,
-    EcoMainDeviceTyp,
 )
-from .ecomain.model import (
-    CLOUD_MEASUREMENTS,
-    LOCAL_MEASUREMENTS,
-    SOLAR_MEASUREMENTS,
+from .ecomain.meter.model import CLOUD_MEASUREMENTS, LOCAL_MEASUREMENTS
+from .ecomain.selection import (
     available_local_measurements,
+    build_entry_specs,
+    get_entry_measurement_types,
+    get_entry_slaves,
+    get_entry_solar_measurement_types,
 )
+from .ecomain.solar.model import SOLAR_MEASUREMENTS
 from .ecoplug.model import build_plug_options, select_plugs
 from .extra import (
     EXTRA_AGGREGATE_OPERATIONS,
@@ -90,12 +96,8 @@ from .extra import (
     EXTRA_TRANSFORM_OPERATIONS,
     build_entry_device_identifiers,
     build_entry_sensor_unique_ids,
-    build_entry_specs,
     build_source_options,
     get_entry_extra_entities,
-    get_entry_measurement_types,
-    get_entry_slaves,
-    get_entry_solar_measurement_types,
     normalize_extra_entity,
 )
 from .flow_navigation import FlowNavigationMixin, navigable_step
@@ -166,7 +168,8 @@ def _measurement_schema(
         entry_data.get(CONST_ADD_MODE) != CONST_ADD_MODE_CLOUD
         and (entry_data.get(CONST_ECOMAIN_FIRMWARE_VERSION) or 0)
         >= CONF_ECOMAIN_SOLAR_FIRMWARE_VERSION
-        and 4 in get_entry_slaves(entry_data, entry_options)
+        and CONF_ECOMAIN_SOLAR_DEVICE_INDEX
+        in get_entry_slaves(entry_data, entry_options)
     ):
         fields[
             vol.Required(
@@ -220,7 +223,7 @@ def _has_measurements(entry_data: dict, options: dict) -> bool:
         )
         or (
             entry_data.get(CONST_ADD_MODE) != CONST_ADD_MODE_CLOUD
-            and 4 in get_entry_slaves(entry_data, options)
+            and CONF_ECOMAIN_SOLAR_DEVICE_INDEX in get_entry_slaves(entry_data, options)
             and set(get_entry_solar_measurement_types(options)).intersection(
                 SOLAR_MEASUREMENTS
             )
@@ -695,7 +698,10 @@ class ConfigFlow(
             minimum_firmware=CONF_ECOMAIN_MIN_FIRMWARE_VERSION,
             slave_register_start=CONF_ECOMAIN_SLAVE_ONLINE_REGISTER_START,
             slave_register_count=CONF_ECOMAIN_SLAVE_ONLINE_REGISTER_COUNT,
-            allowed_slaves={*self._ecomain_available_slaves, "4"},
+            allowed_slaves={
+                *self._ecomain_available_slaves,
+                str(CONF_ECOMAIN_SOLAR_DEVICE_INDEX),
+            },
             firmware_timeout=CONF_ECOMAIN_FIRMWARE_READ_TIMEOUT,
         )
         if result.error is not None:
@@ -1488,7 +1494,7 @@ class ConfigFlow(
             return []
         allowed = set(self._ecomain_available_slaves)
         if self._mode != CONST_ADD_MODE_CLOUD:
-            allowed.add("4")
+            allowed.add(str(CONF_ECOMAIN_SOLAR_DEVICE_INDEX))
         return sorted({int(s) for s in slaves if s in allowed})
 
     def _entry_by_unique_id(self, unique_id: str):
@@ -1968,7 +1974,8 @@ class EnecessOptionsFlow(
             actions.append("channel_configuration")
             if (
                 self._firmware_version >= CONF_ECOMAIN_SOLAR_FIRMWARE_VERSION
-                and 4 in get_entry_slaves(self._entry.data, self._options)
+                and CONF_ECOMAIN_SOLAR_DEVICE_INDEX
+                in get_entry_slaves(self._entry.data, self._options)
             ):
                 actions.append("solar_configuration")
         if self._extra_entities:
@@ -2047,7 +2054,10 @@ class EnecessOptionsFlow(
             minimum_firmware=CONF_ECOMAIN_MIN_FIRMWARE_VERSION,
             slave_register_start=CONF_ECOMAIN_SLAVE_ONLINE_REGISTER_START,
             slave_register_count=CONF_ECOMAIN_SLAVE_ONLINE_REGISTER_COUNT,
-            allowed_slaves={*self._ecomain_available_slaves, "4"},
+            allowed_slaves={
+                *self._ecomain_available_slaves,
+                str(CONF_ECOMAIN_SOLAR_DEVICE_INDEX),
+            },
             firmware_timeout=CONF_ECOMAIN_FIRMWARE_READ_TIMEOUT,
         )
         if result.firmware_version is not None:

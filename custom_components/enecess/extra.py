@@ -7,12 +7,8 @@ from typing import Any
 
 from homeassistant.components.sensor import SensorDeviceClass
 
-from .const import (
-    CONST_ADD_MODE,
-    CONST_ADD_MODE_CLOUD,
-    CONST_ADD_MODE_LOCAL,
-    CONST_ECOMAIN_FIRMWARE_VERSION,
-    CONST_ECOMAIN_SELECTED_SLAVES,
+from .const import CONST_ADD_MODE, CONST_ADD_MODE_CLOUD, CONST_ADD_MODE_LOCAL, DOMAIN
+from .ecomain.const import (
     CONST_ECOMAIN_SERIAL,
     CONST_EXTRA_ENTITIES,
     CONST_EXTRA_ENTITY_NAME,
@@ -24,21 +20,9 @@ from .const import (
     CONST_EXTRA_OPERATION_AVERAGE,
     CONST_EXTRA_OPERATION_INVERT,
     CONST_EXTRA_OPERATION_SUM,
-    CONST_MEASUREMENT_TYPES,
-    CONST_SOLAR_MEASUREMENT_TYPES,
-    DOMAIN,
 )
-from .ecomain.model import (
-    DEFAULT_CLOUD_MEASUREMENTS,
-    DEFAULT_LOCAL_MEASUREMENTS,
-    DEFAULT_SOLAR_MEASUREMENTS,
-    EnecessSensorDescription,
-    RegisterSpec,
-    available_local_measurements,
-    build_sensor_descriptions,
-    build_specs_cloud,
-    build_specs_local,
-)
+from .ecomain.model import EnecessSensorDescription
+from .ecomain.selection import build_entry_descriptions, get_entry_slaves
 
 EXTRA_TRANSFORM_OPERATIONS = [
     CONST_EXTRA_OPERATION_INVERT,
@@ -46,16 +30,6 @@ EXTRA_TRANSFORM_OPERATIONS = [
 ]
 EXTRA_AGGREGATE_OPERATIONS = [CONST_EXTRA_OPERATION_SUM, CONST_EXTRA_OPERATION_AVERAGE]
 EXTRA_SOURCE_KINDS = ["power", "energy"]
-
-
-def get_entry_slaves(
-    entry_data: dict[str, Any], entry_options: dict[str, Any] | None = None
-) -> list[int]:
-    """Return selected slaves, preferring mutable options."""
-    entry_options = entry_options or {}
-    return entry_options.get(
-        CONST_ECOMAIN_SELECTED_SLAVES, entry_data.get(CONST_ECOMAIN_SELECTED_SLAVES, [])
-    )
 
 
 def get_entry_extra_entities(
@@ -68,64 +42,6 @@ def get_entry_extra_entities(
         [extra for extra in extras if isinstance(extra, dict)]
         if isinstance(extras, list)
         else []
-    )
-
-
-def get_entry_measurement_types(
-    entry_data: dict[str, Any], entry_options: dict[str, Any] | None = None
-) -> list[str]:
-    """Keep pre-selection entries on their original set of measurements."""
-    defaults = (
-        DEFAULT_CLOUD_MEASUREMENTS
-        if entry_data.get(CONST_ADD_MODE) == CONST_ADD_MODE_CLOUD
-        else DEFAULT_LOCAL_MEASUREMENTS
-    )
-    return list((entry_options or {}).get(CONST_MEASUREMENT_TYPES, defaults))
-
-
-def get_entry_solar_measurement_types(
-    entry_options: dict[str, Any] | None = None,
-) -> list[str]:
-    """Use solar defaults only when no explicit selection has been saved."""
-    return list(
-        (entry_options or {}).get(
-            CONST_SOLAR_MEASUREMENT_TYPES, DEFAULT_SOLAR_MEASUREMENTS
-        )
-    )
-
-
-def build_entry_specs(
-    entry_data: dict[str, Any],
-    entry_options: dict[str, Any] | None = None,
-    *,
-    include_unsupported: bool = False,
-) -> list[RegisterSpec]:
-    """Build ecoMain specs using mutable options where applicable."""
-    slaves = get_entry_slaves(entry_data, entry_options)
-    measurements = get_entry_measurement_types(entry_data, entry_options)
-    if entry_data.get(CONST_ADD_MODE) == CONST_ADD_MODE_CLOUD:
-        return build_specs_cloud(slaves, measurements)
-    solar_measurements = get_entry_solar_measurement_types(entry_options)
-    if not include_unsupported:
-        available = available_local_measurements(
-            entry_data.get(CONST_ECOMAIN_FIRMWARE_VERSION)
-        )
-        measurements = [item for item in measurements if item in available]
-        solar_measurements = [item for item in solar_measurements if item in available]
-    return build_specs_local(slaves, measurements, solar_measurements)
-
-
-def build_entry_descriptions(
-    entry_data: dict[str, Any],
-    entry_options: dict[str, Any] | None = None,
-    *,
-    include_unsupported: bool = False,
-) -> list[EnecessSensorDescription]:
-    """Build ecoMain sensor descriptions using mutable options."""
-    return build_sensor_descriptions(
-        build_entry_specs(
-            entry_data, entry_options, include_unsupported=include_unsupported
-        )
     )
 
 
