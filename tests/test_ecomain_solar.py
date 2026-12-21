@@ -147,7 +147,7 @@ class SolarModelTests(unittest.TestCase):
         self.assertFalse(any("solar" in key for key in ids))
 
     def test_solar_input_groups_allow_number_without_adding_result_types(self):
-        mixin = import_module("custom_components.enecess.formula_flow").FormulaFlowMixin
+        mixin = import_module("custom_components.enecess.flows.ecomain.formula").FormulaFlowMixin
 
         class Flow(mixin):
             _formula_context = (local_data(), {"measurement_types": [], "solar_measurement_types": list(SOLAR)})

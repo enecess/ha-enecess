@@ -8,7 +8,7 @@ from homeassistant.helpers import selector
 from homeassistant.helpers.selector import SelectSelectorMode
 import voluptuous as vol
 
-from .ecomain.const import CONST_EXTRA_ACTION
+from ..ecomain.const import CONST_EXTRA_ACTION
 
 FLOW_ACTION = "flow_action"
 CANCEL_MENUS = {

@@ -7,26 +7,26 @@ from homeassistant.helpers import selector
 from pymodbus.exceptions import ModbusException
 import voluptuous as vol
 
-from .const import CONST_ADD_MODE, CONST_ADD_MODE_CLOUD
-from .ecomain.const import (
+from ...const import CONST_ADD_MODE, CONST_ADD_MODE_CLOUD
+from ...ecomain.const import (
     CONF_ECOMAIN_FIRMWARE_VERSION_REGISTER,
     CONF_ECOMAIN_PHASE_FIRMWARE_VERSION,
     CONF_ECOMAIN_SOLAR_CAPACITY_MAX,
     CONF_ECOMAIN_SOLAR_DEVICE_INDEX,
     CONF_ECOMAIN_SOLAR_FIRMWARE_VERSION,
 )
-from .ecomain.meter.settings import (
+from ...ecomain.meter.settings import (
     ChannelSettings,
     async_read_channel_settings,
     async_write_channel_settings,
 )
-from .ecomain.selection import get_entry_slaves
-from .ecomain.solar.settings import (
+from ...ecomain.selection import get_entry_slaves
+from ...ecomain.solar.settings import (
     SolarSettings,
     async_read_solar_settings,
     async_write_solar_settings,
 )
-from .flow_navigation import navigable_step
+from ..navigation import navigable_step
 
 
 class SettingsFlowMixin:

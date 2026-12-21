@@ -106,9 +106,11 @@ class FlowNavigationTests(unittest.IsolatedAsyncioTestCase):
         for options in (False, True):
             flow = self.flow(options)
             await self.menu(flow, options)
-            await self.choose(flow, "add_formula", options)
-            await select_formula_sources(flow, self.formula)
-            await flow.async_step_extra_formula_expression({"extra_formula_expression": "a-b"})
+            for name, expression in (("Difference", "a-b"), ("Total", "a+b")):
+                await self.choose(flow, "add_formula", options)
+                await select_formula_sources(flow, {**self.formula, "extra_entity_name": name})
+                await flow.async_step_extra_formula_expression({"extra_formula_expression": expression})
+            self.assertEqual(len(flow._extra_entities), 2)
             original = deepcopy(flow._extra_entities)
             await self.choose(flow, "edit_formula", options)
             await flow.async_step_extra_formula_edit({"extra_formula_entity": original[0]["key"]})
@@ -116,9 +118,18 @@ class FlowNavigationTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual("", result["data_schema"]({})["extra_formula_expression"])
             self.assertEqual({"a": "main_l1_power_rt", "b": "main_l2_power_rt"},
                              flow._formula_draft["variables"])
+            result = await flow.async_step_extra_formula_expression(self.navigation_input(
+                result, "back", extra_formula_expression="a * b"))
+            self.assertEqual(result["step_id"], "extra_formula_sources")
+            self.assertEqual(flow._extra_entities, original)
+            result = await flow.async_step_extra_formula_sources(submit_values(
+                result, {"extra_formula_sources_power": ["main_l2_power_rt", "main_l1_power_rt"]}))
+            self.assertEqual(result["step_id"], "extra_formula_expression")
+            self.assertEqual(flow._formula_draft["variables"], {"a": "main_l2_power_rt", "b": "main_l1_power_rt"})
+            self.assertEqual(result["data_schema"]({})["extra_formula_expression"], "")
             result = await flow.async_step_extra_formula_expression(self.navigation_input(result, "cancel"))
-            self.assertEqual("init" if options else "extra_entities", result["step_id"])
-            self.assertEqual(original, flow._extra_entities)
+            self.assertEqual(flow._extra_entities, original)
+            self.assertEqual(result["step_id"], "init" if options else "extra_entities")
 
     async def test_back_from_menu_keeps_saved_extras_and_protects_their_sources(self):
         flow = self.flow()

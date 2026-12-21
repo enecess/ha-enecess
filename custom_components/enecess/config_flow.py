@@ -46,7 +46,6 @@ from .const import (
 )
 from .ecomain.access.local.validation import async_validate_local_device
 from .ecomain.const import (
-    CONF_ECOMAIN_EXTENDED_FIRMWARE_VERSION,
     CONF_ECOMAIN_FIRMWARE_READ_TIMEOUT,
     CONF_ECOMAIN_FIRMWARE_VERSION_REGISTER,
     CONF_ECOMAIN_MIN_FIRMWARE_VERSION,
@@ -72,44 +71,28 @@ from .ecomain.const import (
     CONST_EXTRA_ACTION_FINISH,
     CONST_EXTRA_ACTION_REMOVE,
     CONST_EXTRA_ENTITIES,
-    CONST_EXTRA_ENTITY_NAME,
-    CONST_EXTRA_ENTITY_OPERATION,
-    CONST_EXTRA_ENTITY_REMOVE,
-    CONST_EXTRA_ENTITY_SOURCE,
-    CONST_EXTRA_ENTITY_SOURCE_KIND,
-    CONST_EXTRA_ENTITY_SOURCES,
     CONST_MEASUREMENT_TYPES,
     CONST_SOLAR_MEASUREMENT_TYPES,
 )
 from .ecomain.extras.model import (
-    EXTRA_AGGREGATE_OPERATIONS,
-    EXTRA_SOURCE_KINDS,
-    EXTRA_TRANSFORM_OPERATIONS,
     get_entry_extra_entities,
-    normalize_extra_entity,
     selection_removes_extra_sources,
 )
 from .ecomain.identity import (
     build_entry_device_identifiers,
     build_entry_sensor_unique_ids,
 )
-from .ecomain.meter.model import CLOUD_MEASUREMENTS, LOCAL_MEASUREMENTS
-from .ecomain.selection import (
-    available_local_measurements,
-    get_entry_measurement_types,
-    get_entry_slaves,
-    get_entry_solar_measurement_types,
-)
-from .ecomain.solar.model import SOLAR_MEASUREMENTS
+from .ecomain.selection import get_entry_measurement_types, get_entry_slaves
 from .ecoplug.model import build_plug_options, select_plugs
-from .flow_navigation import FlowNavigationMixin, navigable_step
-from .flows.ecomain.extras import build_source_options
-from .formula_flow import FormulaFlowMixin
+from .flows.ecomain.extras import ExtraEntityFlowMixin
+from .flows.ecomain.formula import FormulaFlowMixin
+from .flows.ecomain.installation import SettingsFlowMixin
+from .flows.ecomain.measurements import MeasurementFlowMixin, has_measurements
+from .flows.navigation import FlowNavigationMixin, navigable_step
 from .registry import (
     async_remove_unconfigured_registry_entries,
     device_is_exclusively_owned,
 )
-from .settings_flow import SettingsFlowMixin
 
 
 @dataclass(frozen=True)
@@ -144,145 +127,18 @@ def _modbus_polling_fields(
     }
 
 
-def _measurement_schema(
-    entry_data: dict,
-    selected: list[str],
-    *,
-    preserve_selected: bool = False,
-    entry_options: dict | None = None,
-) -> vol.Schema:
-    choices = (
-        CLOUD_MEASUREMENTS
-        if entry_data.get(CONST_ADD_MODE) == CONST_ADD_MODE_CLOUD
-        else available_local_measurements(
-            entry_data.get(CONST_ECOMAIN_FIRMWARE_VERSION)
-        )
-    )
-    if entry_data.get(CONST_ADD_MODE) != CONST_ADD_MODE_CLOUD:
-        # Keep existing choices visible so only an explicit deselection removes them.
-        choices = tuple(
-            item
-            for item in LOCAL_MEASUREMENTS
-            if item in choices or (preserve_selected and item in selected)
-        )
-    fields = {}
-    if (
-        entry_data.get(CONST_ADD_MODE) != CONST_ADD_MODE_CLOUD
-        and (entry_data.get(CONST_ECOMAIN_FIRMWARE_VERSION) or 0)
-        >= CONF_ECOMAIN_SOLAR_FIRMWARE_VERSION
-        and CONF_ECOMAIN_SOLAR_DEVICE_INDEX
-        in get_entry_slaves(entry_data, entry_options)
-    ):
-        fields[
-            vol.Required(
-                CONST_SOLAR_MEASUREMENT_TYPES,
-                default=get_entry_solar_measurement_types(entry_options),
-            )
-        ] = selector.SelectSelector(
-            selector.SelectSelectorConfig(
-                options=list(SOLAR_MEASUREMENTS),
-                multiple=True,
-                translation_key=CONST_SOLAR_MEASUREMENT_TYPES,
-                mode=SelectSelectorMode.LIST,
-            )
-        )
-    fields.update(
-        {
-            vol.Required(
-                CONST_MEASUREMENT_TYPES,
-                default=[item for item in selected if item in choices],
-            ): selector.SelectSelector(
-                selector.SelectSelectorConfig(
-                    options=list(choices),
-                    multiple=True,
-                    translation_key=CONST_MEASUREMENT_TYPES,
-                    mode=SelectSelectorMode.LIST,
-                )
-            )
-        }
-    )
-    firmware = entry_data.get(CONST_ECOMAIN_FIRMWARE_VERSION)
-    if (
-        entry_data.get(CONST_ADD_MODE) != CONST_ADD_MODE_CLOUD
-        and firmware is not None
-        and firmware < CONF_ECOMAIN_EXTENDED_FIRMWARE_VERSION
-    ):
-        fields[vol.Optional("firmware_upgrade_hint")] = selector.SelectSelector(
-            selector.SelectSelectorConfig(
-                options=[], multiple=True, mode=SelectSelectorMode.LIST
-            )
-        )
-    return vol.Schema(fields)
-
-
-def _has_measurements(entry_data: dict, options: dict) -> bool:
-    """Count configured selections even while firmware or devices are unavailable."""
-    return bool(
-        set(get_entry_measurement_types(entry_data, options)).intersection(
-            CLOUD_MEASUREMENTS
-            if entry_data.get(CONST_ADD_MODE) == CONST_ADD_MODE_CLOUD
-            else LOCAL_MEASUREMENTS
-        )
-        or (
-            entry_data.get(CONST_ADD_MODE) != CONST_ADD_MODE_CLOUD
-            and CONF_ECOMAIN_SOLAR_DEVICE_INDEX in get_entry_slaves(entry_data, options)
-            and set(get_entry_solar_measurement_types(options)).intersection(
-                SOLAR_MEASUREMENTS
-            )
-        )
-    )
-
-
-def _measurement_form_details(entry_data: dict) -> dict[str, Any]:
-    """Show firmware details on the shared local measurement form."""
-    if entry_data.get(CONST_ADD_MODE) == CONST_ADD_MODE_CLOUD:
-        return {"step_id": "measurement_types"}
-    firmware = entry_data.get(CONST_ECOMAIN_FIRMWARE_VERSION)
-    return {
-        "step_id": "measurement_types_local",
-        "description_placeholders": {
-            "firmware_version": str(firmware) if firmware is not None else "—"
-        },
-    }
-
-
-def _extra_entity_errors(
-    user_input: dict[str, Any], *, aggregate: bool = False
-) -> dict[str, str]:
-    """Validate names and aggregate source counts before saving an extra entity."""
-    errors = {}
-    if not user_input.get(CONST_EXTRA_ENTITY_NAME, "").strip():
-        errors[CONST_EXTRA_ENTITY_NAME] = "extra_name_required"
-    if aggregate and len(user_input.get(CONST_EXTRA_ENTITY_SOURCES) or []) < 2:
-        errors[CONST_EXTRA_ENTITY_SOURCES] = "aggregate_sources_required"
-    return errors
-
-
-def _extra_source_counts(entry_data: dict, options: dict) -> dict[str, int]:
-    """Count usable sources for each supported transform/aggregate kind."""
-    return {
-        kind: len(build_source_options(entry_data, options, source_kind=kind))
-        for kind in EXTRA_SOURCE_KINDS
-    }
-
-
-def _extra_creation_actions(entry_data: dict, options: dict) -> list[str]:
-    """Offer creation actions only when their minimum inputs are available."""
-    counts = _extra_source_counts(entry_data, options)
-    actions = [CONST_EXTRA_ACTION_FINISH]
-    if counts["power"]:
-        actions.append(CONST_EXTRA_ACTION_ADD_TRANSFORM)
-    if any(count >= 2 for count in counts.values()):
-        actions.append(CONST_EXTRA_ACTION_ADD_AGGREGATE)
-    return actions
-
-
 class ConfigFlow(
-    FlowNavigationMixin, FormulaFlowMixin, config_entries.ConfigFlow, domain=DOMAIN
+    FlowNavigationMixin,
+    MeasurementFlowMixin,
+    ExtraEntityFlowMixin,
+    FormulaFlowMixin,
+    config_entries.ConfigFlow,
+    domain=DOMAIN,
 ):
     """Configure local and cloud devices while preserving navigation drafts."""
 
     VERSION = 1
+    _is_options_flow = False
 
     async def async_step_reauth(self, entry_data: dict[str, Any]) -> FlowResult:
         """Renew credentials for the existing cloud account."""
@@ -1097,52 +953,12 @@ class ConfigFlow(
         }
         return await self.async_step_measurement_types()
 
-    @navigable_step
-    async def async_step_measurement_types(
-        self, user_input: dict[str, Any] | None = None
+    async def _async_measurements_done(
+        self, meter: list[str], solar: list[str] | None
     ) -> FlowResult:
-        """Select measurements while retaining sources used by extra entities."""
-        selected = self._measurement_types
-        if selected is None:
-            selected = get_entry_measurement_types(self._entry_data)
-        errors = {}
-        if user_input is not None:
-            selected = user_input.get(CONST_MEASUREMENT_TYPES)
-            options = self._options_data()
-            proposed = {**options, CONST_MEASUREMENT_TYPES: selected}
-            if CONST_SOLAR_MEASUREMENT_TYPES in user_input:
-                proposed[CONST_SOLAR_MEASUREMENT_TYPES] = user_input[
-                    CONST_SOLAR_MEASUREMENT_TYPES
-                ]
-            error = (
-                "no_measurements_selected"
-                if not _has_measurements(self._entry_data, proposed)
-                else None
-            )
-            if not error:
-                if selection_removes_extra_sources(self._entry_data, options, proposed):
-                    error = "measurement_in_use"
-            if error:
-                errors["base"] = error
-            else:
-                self._measurement_types = list(selected)
-                if CONST_SOLAR_MEASUREMENT_TYPES in proposed:
-                    self._solar_measurement_types = list(
-                        proposed[CONST_SOLAR_MEASUREMENT_TYPES]
-                    )
-                return await self.async_step_extra_entities()
-        return self.async_show_form(
-            **_measurement_form_details(self._entry_data),
-            data_schema=_measurement_schema(
-                self._entry_data, selected or [], entry_options=self._options_data()
-            ),
-            errors=errors,
-        )
-
-    @navigable_step
-    async def async_step_measurement_types_local(self, user_input=None):
-        """Handle the local measurement form with firmware details."""
-        return await self.async_step_measurement_types(user_input)
+        self._measurement_types = meter
+        self._solar_measurement_types = solar
+        return await self.async_step_extra_entities()
 
     @navigable_step
     async def async_step_extra_entities(
@@ -1159,230 +975,18 @@ class ConfigFlow(
         if action == "edit_formula":
             return await self.async_step_extra_formula_edit()
         if action == CONST_EXTRA_ACTION_ADD_TRANSFORM:
-            if CONST_EXTRA_ENTITY_OPERATION not in user_input:
-                return self._show_extra_transform_form()
-            return self._handle_extra_transform(user_input)
-        if CONST_EXTRA_ENTITY_SOURCE in user_input:
-            return self._handle_extra_transform(user_input)
+            return await self.async_step_extra_transform()
         if action == CONST_EXTRA_ACTION_ADD_AGGREGATE:
-            if CONST_EXTRA_ENTITY_OPERATION not in user_input:
-                if CONST_EXTRA_ENTITY_SOURCE_KIND in user_input:
-                    return self._show_extra_aggregate_form(
-                        user_input[CONST_EXTRA_ENTITY_SOURCE_KIND]
-                    )
-                return self._show_extra_aggregate_kind_form()
-            return self._handle_extra_aggregate(user_input)
-        if CONST_EXTRA_ENTITY_SOURCES in user_input:
-            return self._handle_extra_aggregate(user_input)
-        if CONST_EXTRA_ENTITY_SOURCE_KIND in user_input:
-            return self._show_extra_aggregate_form(
-                user_input[CONST_EXTRA_ENTITY_SOURCE_KIND]
-            )
+            return await self.async_step_extra_aggregate_kind()
         if action == CONST_EXTRA_ACTION_REMOVE:
-            if CONST_EXTRA_ENTITY_REMOVE not in user_input:
-                return self._show_extra_remove_form()
-            return self._handle_extra_remove(user_input)
-        if CONST_EXTRA_ENTITY_REMOVE in user_input:
-            return self._handle_extra_remove(user_input)
+            return await self.async_step_extra_remove()
         return await self._create_config_entry()
-
-    @navigable_step
-    async def async_step_extra_transform(
-        self, user_input: dict[str, Any] | None = None
-    ) -> FlowResult:
-        """Configure a derived entity using a selected power source."""
-        if user_input is None:
-            return self._show_extra_transform_form()
-        return await self.async_step_extra_entities(
-            {**user_input, CONST_EXTRA_ACTION: CONST_EXTRA_ACTION_ADD_TRANSFORM}
-        )
-
-    def _show_extra_transform_form(
-        self, errors: dict[str, str] | None = None
-    ) -> FlowResult:
-        source_options = build_source_options(
-            self._entry_data, self._options_data(), source_kind="power", power_only=True
-        )
-        return self.async_show_form(
-            step_id="extra_transform",
-            data_schema=vol.Schema(
-                {
-                    vol.Required(CONST_EXTRA_ENTITY_NAME): str,
-                    vol.Required(CONST_EXTRA_ENTITY_OPERATION): selector.SelectSelector(
-                        selector.SelectSelectorConfig(
-                            options=EXTRA_TRANSFORM_OPERATIONS,
-                            translation_key=CONST_EXTRA_ENTITY_OPERATION,
-                            mode=SelectSelectorMode.LIST,
-                        )
-                    ),
-                    vol.Required(CONST_EXTRA_ENTITY_SOURCE): vol.In(source_options),
-                }
-            ),
-            errors=errors or ({} if source_options else {"base": "no_source_entities"}),
-            description_placeholders={
-                CONST_EXTRA_ENTITIES: str(len(self._extra_entities))
-            },
-        )
-
-    def _handle_extra_transform(self, user_input: dict[str, Any]) -> FlowResult:
-        if errors := _extra_entity_errors(user_input):
-            return self._show_extra_transform_form(errors)
-        self._extra_entities.append(
-            normalize_extra_entity(user_input, self._extra_entities)
-        )
-        return self._show_extra_entities_menu("extra_entities")
-
-    @navigable_step
-    async def async_step_extra_aggregate_kind(
-        self, user_input: dict[str, Any] | None = None
-    ) -> FlowResult:
-        """Choose the measurement kind for an aggregate entity."""
-        if user_input is None:
-            return self._show_extra_aggregate_kind_form()
-        return await self.async_step_extra_entities(
-            {**user_input, CONST_EXTRA_ACTION: CONST_EXTRA_ACTION_ADD_AGGREGATE}
-        )
-
-    def _show_extra_aggregate_kind_form(self) -> FlowResult:
-        kinds = [
-            kind
-            for kind, count in _extra_source_counts(
-                self._entry_data, self._options_data()
-            ).items()
-            if count >= 2
-        ]
-        return self.async_show_form(
-            step_id="extra_aggregate_kind",
-            data_schema=vol.Schema(
-                {
-                    vol.Required(
-                        CONST_EXTRA_ENTITY_SOURCE_KIND
-                    ): selector.SelectSelector(
-                        selector.SelectSelectorConfig(
-                            options=kinds,
-                            translation_key=CONST_EXTRA_ENTITY_SOURCE_KIND,
-                            mode=SelectSelectorMode.LIST,
-                        )
-                    ),
-                }
-            ),
-            errors={},
-            description_placeholders={
-                CONST_EXTRA_ENTITIES: str(len(self._extra_entities))
-            },
-        )
-
-    @navigable_step
-    async def async_step_extra_aggregate(
-        self, user_input: dict[str, Any] | None = None
-    ) -> FlowResult:
-        """Validate and add an aggregate of selected source entities."""
-        if user_input is None:
-            return self._show_extra_aggregate_form("power")
-        return await self.async_step_extra_entities(
-            {**user_input, CONST_EXTRA_ACTION: CONST_EXTRA_ACTION_ADD_AGGREGATE}
-        )
-
-    def _show_extra_aggregate_form(
-        self, source_kind: str, errors: dict[str, str] | None = None
-    ) -> FlowResult:
-        source_options = build_source_options(
-            self._entry_data, self._options_data(), source_kind=source_kind
-        )
-        return self.async_show_form(
-            step_id="extra_aggregate",
-            data_schema=vol.Schema(
-                {
-                    vol.Required(
-                        CONST_EXTRA_ENTITY_SOURCE_KIND, default=source_kind
-                    ): selector.SelectSelector(
-                        selector.SelectSelectorConfig(
-                            options=[source_kind],
-                            translation_key=CONST_EXTRA_ENTITY_SOURCE_KIND,
-                            mode=SelectSelectorMode.LIST,
-                        )
-                    ),
-                    vol.Required(CONST_EXTRA_ENTITY_NAME): str,
-                    vol.Required(CONST_EXTRA_ENTITY_OPERATION): selector.SelectSelector(
-                        selector.SelectSelectorConfig(
-                            options=EXTRA_AGGREGATE_OPERATIONS,
-                            translation_key=CONST_EXTRA_ENTITY_OPERATION,
-                            mode=SelectSelectorMode.LIST,
-                        )
-                    ),
-                    vol.Required(CONST_EXTRA_ENTITY_SOURCES): selector.SelectSelector(
-                        selector.SelectSelectorConfig(
-                            options=[
-                                {"value": key, "label": label}
-                                for key, label in source_options.items()
-                            ],
-                            multiple=True,
-                            mode=SelectSelectorMode.LIST,
-                        )
-                    ),
-                }
-            ),
-            errors=errors or ({} if source_options else {"base": "no_source_entities"}),
-            description_placeholders={
-                CONST_EXTRA_ENTITIES: str(len(self._extra_entities))
-            },
-        )
-
-    def _handle_extra_aggregate(self, user_input: dict[str, Any]) -> FlowResult:
-        source_kind = (
-            user_input.get(CONST_EXTRA_ENTITY_SOURCE_KIND, "power")
-            if user_input
-            else "power"
-        )
-        errors = _extra_entity_errors(user_input, aggregate=True)
-        if errors:
-            return self._show_extra_aggregate_form(source_kind, errors)
-        self._extra_entities.append(
-            normalize_extra_entity(user_input, self._extra_entities)
-        )
-        return self._show_extra_entities_menu("extra_entities")
-
-    @navigable_step
-    async def async_step_extra_remove(
-        self, user_input: dict[str, Any] | None = None
-    ) -> FlowResult:
-        """Remove a selected extra entity from the configuration draft."""
-        if user_input is None:
-            return self._show_extra_remove_form()
-        return await self.async_step_extra_entities(
-            {**user_input, CONST_EXTRA_ACTION: CONST_EXTRA_ACTION_REMOVE}
-        )
-
-    def _show_extra_remove_form(self) -> FlowResult:
-        options = {
-            extra["key"]: extra.get("name") or extra["key"]
-            for extra in self._extra_entities
-        }
-        return self.async_show_form(
-            step_id="extra_remove",
-            data_schema=vol.Schema(
-                {
-                    vol.Required(CONST_EXTRA_ENTITY_REMOVE): vol.In(options),
-                }
-            ),
-            errors={} if options else {"base": "no_extra_entities"},
-            description_placeholders={
-                CONST_EXTRA_ENTITIES: str(len(self._extra_entities))
-            },
-        )
-
-    def _handle_extra_remove(self, user_input: dict[str, Any]) -> FlowResult:
-        remove_key = user_input[CONST_EXTRA_ENTITY_REMOVE]
-        self._extra_entities = [
-            extra for extra in self._extra_entities if extra.get("key") != remove_key
-        ]
-        return self._show_extra_entities_menu("extra_entities")
 
     @property
     def _formula_context(self):
         return self._entry_data, self._options_data()
 
-    async def _async_formula_done(self):
+    async def _async_extras_done(self) -> FlowResult:
         return self._show_extra_entities_menu("extra_entities")
 
     def _options_data(self) -> dict[str, Any]:
@@ -1411,11 +1015,7 @@ class ConfigFlow(
         }
 
     def _show_extra_entities_menu(self, step_id: str) -> FlowResult:
-        actions = _extra_creation_actions(self._entry_data, self._options_data())
-        if self._formula_result_types():
-            actions.append("add_formula")
-        if any(extra.get("operation") == "formula" for extra in self._extra_entities):
-            actions.append("edit_formula")
+        actions = self._extra_creation_actions()
         if self._extra_entities:
             actions.append(CONST_EXTRA_ACTION_REMOVE)
         return self.async_show_form(
@@ -1433,9 +1033,7 @@ class ConfigFlow(
                     )
                 }
             ),
-            description_placeholders={
-                CONST_EXTRA_ENTITIES: str(len(self._extra_entities))
-            },
+            **self._extra_form_details,
         )
 
     async def _create_config_entry(self) -> FlowResult:
@@ -1491,11 +1089,17 @@ class ConfigFlow(
 
 
 class EnecessOptionsFlow(
-    FlowNavigationMixin, FormulaFlowMixin, SettingsFlowMixin, config_entries.OptionsFlow
+    FlowNavigationMixin,
+    MeasurementFlowMixin,
+    ExtraEntityFlowMixin,
+    FormulaFlowMixin,
+    SettingsFlowMixin,
+    config_entries.OptionsFlow,
 ):
     """Handle mutable enecess options."""
 
     _navigation_root = "init"
+    _is_options_flow = True
 
     def __init__(self, entry: config_entries.ConfigEntry) -> None:
         """Initialize the flow state and configuration drafts."""
@@ -1534,7 +1138,15 @@ class EnecessOptionsFlow(
     def _formula_context(self):
         return self._measurement_entry_data, self._options
 
-    async def _async_formula_done(self):
+    async def _async_measurements_done(
+        self, meter: list[str], solar: list[str] | None
+    ) -> FlowResult:
+        self._options[CONST_MEASUREMENT_TYPES] = meter
+        if solar is not None:
+            self._options[CONST_SOLAR_MEASUREMENT_TYPES] = solar
+        return await self._show_options_menu()
+
+    async def _async_extras_done(self) -> FlowResult:
         return await self._show_options_menu()
 
     @property
@@ -1588,7 +1200,7 @@ class EnecessOptionsFlow(
                 self._entry.data, self._options, proposed
             ):
                 return await self._show_options_menu({"base": "slave_in_use"})
-            if not _has_measurements(self._entry.data, proposed):
+            if not has_measurements(self._entry.data, proposed):
                 return await self._show_options_menu(
                     {"base": "no_measurements_selected"}
                 )
@@ -1639,55 +1251,6 @@ class EnecessOptionsFlow(
     ) -> FlowResult:
         """Handle the separately titled cloud options form."""
         return await self.async_step_init(user_input)
-
-    @navigable_step
-    async def async_step_measurement_types(
-        self, user_input: dict[str, Any] | None = None
-    ) -> FlowResult:
-        """Select measurements while retaining sources used by extra entities."""
-        selected = self._options[CONST_MEASUREMENT_TYPES]
-        errors = {}
-        if user_input is not None:
-            selected = user_input.get(CONST_MEASUREMENT_TYPES)
-            proposed = {**self._options, CONST_MEASUREMENT_TYPES: selected}
-            if CONST_SOLAR_MEASUREMENT_TYPES in user_input:
-                proposed[CONST_SOLAR_MEASUREMENT_TYPES] = user_input[
-                    CONST_SOLAR_MEASUREMENT_TYPES
-                ]
-            error = (
-                "no_measurements_selected"
-                if not _has_measurements(self._measurement_entry_data, proposed)
-                else None
-            )
-            if not error:
-                if selection_removes_extra_sources(
-                    self._measurement_entry_data, self._options, proposed
-                ):
-                    error = "measurement_in_use"
-            if error:
-                errors["base"] = error
-            else:
-                self._options[CONST_MEASUREMENT_TYPES] = list(selected)
-                if CONST_SOLAR_MEASUREMENT_TYPES in proposed:
-                    self._options[CONST_SOLAR_MEASUREMENT_TYPES] = list(
-                        proposed[CONST_SOLAR_MEASUREMENT_TYPES]
-                    )
-                return await self._show_options_menu()
-        return self.async_show_form(
-            **_measurement_form_details(self._measurement_entry_data),
-            data_schema=_measurement_schema(
-                self._measurement_entry_data,
-                selected or [],
-                preserve_selected=True,
-                entry_options=self._options,
-            ),
-            errors=errors,
-        )
-
-    @navigable_step
-    async def async_step_measurement_types_local(self, user_input=None):
-        """Handle the local measurement form with firmware details."""
-        return await self.async_step_measurement_types(user_input)
 
     @navigable_step
     async def async_step_ecoplug_select(
@@ -1781,173 +1344,10 @@ class EnecessOptionsFlow(
             errors=errors or {},
         )
 
-    @navigable_step
-    async def async_step_extra_transform(
-        self, user_input: dict[str, Any] | None = None
-    ) -> FlowResult:
-        """Configure a derived entity using a selected power source."""
-        source_options = build_source_options(
-            self._measurement_entry_data,
-            self._options,
-            source_kind="power",
-            power_only=True,
-        )
-        errors = _extra_entity_errors(user_input) if user_input is not None else {}
-        if user_input is None or errors:
-            return self.async_show_form(
-                step_id="extra_transform",
-                data_schema=vol.Schema(
-                    {
-                        vol.Required(CONST_EXTRA_ENTITY_NAME): str,
-                        vol.Required(
-                            CONST_EXTRA_ENTITY_OPERATION
-                        ): selector.SelectSelector(
-                            selector.SelectSelectorConfig(
-                                options=EXTRA_TRANSFORM_OPERATIONS,
-                                translation_key=CONST_EXTRA_ENTITY_OPERATION,
-                                mode=SelectSelectorMode.LIST,
-                            )
-                        ),
-                        vol.Required(CONST_EXTRA_ENTITY_SOURCE): vol.In(source_options),
-                    }
-                ),
-                errors=errors
-                or ({} if source_options else {"base": "no_source_entities"}),
-            )
-
-        self._extra_entities.append(
-            normalize_extra_entity(user_input, self._extra_entities)
-        )
-        return await self._show_options_menu()
-
-    @navigable_step
-    async def async_step_extra_aggregate_kind(
-        self, user_input: dict[str, Any] | None = None
-    ) -> FlowResult:
-        """Choose the measurement kind for an aggregate entity."""
-        if user_input is None:
-            kinds = [
-                kind
-                for kind, count in _extra_source_counts(
-                    self._measurement_entry_data, self._options
-                ).items()
-                if count >= 2
-            ]
-            return self.async_show_form(
-                step_id="extra_aggregate_kind",
-                data_schema=vol.Schema(
-                    {
-                        vol.Required(
-                            CONST_EXTRA_ENTITY_SOURCE_KIND
-                        ): selector.SelectSelector(
-                            selector.SelectSelectorConfig(
-                                options=kinds,
-                                translation_key=CONST_EXTRA_ENTITY_SOURCE_KIND,
-                                mode=SelectSelectorMode.LIST,
-                            )
-                        ),
-                    }
-                ),
-                errors={},
-            )
-        return await self.async_step_extra_aggregate(user_input)
-
-    @navigable_step
-    async def async_step_extra_aggregate(
-        self, user_input: dict[str, Any] | None = None
-    ) -> FlowResult:
-        """Validate and add an aggregate of selected source entities."""
-        source_kind = (
-            user_input.get(CONST_EXTRA_ENTITY_SOURCE_KIND, "power")
-            if user_input
-            else "power"
-        )
-        source_options = build_source_options(
-            self._measurement_entry_data, self._options, source_kind=source_kind
-        )
-        submitted = (
-            user_input is not None and CONST_EXTRA_ENTITY_OPERATION in user_input
-        )
-        errors = _extra_entity_errors(user_input, aggregate=True) if submitted else {}
-        if not submitted or errors:
-            return self.async_show_form(
-                step_id="extra_aggregate",
-                data_schema=vol.Schema(
-                    {
-                        vol.Required(
-                            CONST_EXTRA_ENTITY_SOURCE_KIND, default=source_kind
-                        ): selector.SelectSelector(
-                            selector.SelectSelectorConfig(
-                                options=[source_kind],
-                                translation_key=CONST_EXTRA_ENTITY_SOURCE_KIND,
-                                mode=SelectSelectorMode.LIST,
-                            )
-                        ),
-                        vol.Required(CONST_EXTRA_ENTITY_NAME): str,
-                        vol.Required(
-                            CONST_EXTRA_ENTITY_OPERATION
-                        ): selector.SelectSelector(
-                            selector.SelectSelectorConfig(
-                                options=EXTRA_AGGREGATE_OPERATIONS,
-                                translation_key=CONST_EXTRA_ENTITY_OPERATION,
-                                mode=SelectSelectorMode.LIST,
-                            )
-                        ),
-                        vol.Required(
-                            CONST_EXTRA_ENTITY_SOURCES
-                        ): selector.SelectSelector(
-                            selector.SelectSelectorConfig(
-                                options=[
-                                    {"value": key, "label": label}
-                                    for key, label in source_options.items()
-                                ],
-                                multiple=True,
-                                mode=SelectSelectorMode.LIST,
-                            )
-                        ),
-                    }
-                ),
-                errors=errors
-                or ({} if source_options else {"base": "no_source_entities"}),
-            )
-
-        self._extra_entities.append(
-            normalize_extra_entity(user_input, self._extra_entities)
-        )
-        return await self._show_options_menu()
-
-    @navigable_step
-    async def async_step_extra_remove(
-        self, user_input: dict[str, Any] | None = None
-    ) -> FlowResult:
-        """Remove a selected extra entity from the configuration draft."""
-        options = {
-            extra["key"]: extra.get("name") or extra["key"]
-            for extra in self._extra_entities
-        }
-        if user_input is None:
-            return self.async_show_form(
-                step_id="extra_remove",
-                data_schema=vol.Schema(
-                    {vol.Required(CONST_EXTRA_ENTITY_REMOVE): vol.In(options)}
-                ),
-                errors={} if options else {"base": "no_extra_entities"},
-            )
-
-        remove_key = user_input[CONST_EXTRA_ENTITY_REMOVE]
-        self._extra_entities = [
-            extra for extra in self._extra_entities if extra.get("key") != remove_key
-        ]
-        return await self._show_options_menu()
-
     async def _show_options_menu(
         self, errors: dict[str, str] | None = None
     ) -> FlowResult:
-        actions = _extra_creation_actions(self._measurement_entry_data, self._options)
-        if self._formula_result_types():
-            actions.append("add_formula")
-        if any(extra.get("operation") == "formula" for extra in self._extra_entities):
-            actions.append("edit_formula")
+        actions = self._extra_creation_actions()
         actions.append("measurement_types")
         if (
             self._entry.data.get(CONST_ADD_MODE) != CONST_ADD_MODE_CLOUD

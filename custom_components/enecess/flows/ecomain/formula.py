@@ -6,16 +6,16 @@ from homeassistant.helpers import selector
 from homeassistant.helpers.selector import SelectSelectorMode
 import voluptuous as vol
 
-from .ecomain.const import CONST_EXTRA_ENTITY_NAME
-from .ecomain.extras.formula import (
+from ...ecomain.const import CONST_EXTRA_ENTITY_NAME
+from ...ecomain.extras.formula import (
     FORMULA_RESULT_TYPES,
     FormulaError,
     build_formula_variables,
     validate_formula,
 )
-from .ecomain.extras.model import make_extra_key
-from .ecomain.selection import build_entry_descriptions
-from .flow_navigation import navigable_step
+from ...ecomain.extras.model import make_extra_key
+from ...ecomain.selection import build_entry_descriptions
+from ..navigation import navigable_step
 
 RESULT_TYPE = "extra_formula_result_type"
 EXPRESSION = "extra_formula_expression"
@@ -32,7 +32,7 @@ SOURCE_KINDS = (
 
 
 class FormulaFlowMixin:
-    """Host flows provide _formula_context and _async_formula_done."""
+    """Host flows provide _formula_context and _async_extras_done."""
 
     def _reset_formula(self) -> None:
         self._formula_edit_key = None
@@ -245,7 +245,7 @@ class FormulaFlowMixin:
                 else:
                     self._extra_entities.append(extra)
                 self._reset_formula()
-                return await self._async_formula_done()
+                return await self._async_extras_done()
         available = {
             key: label
             for group in self._formula_source_groups().values()

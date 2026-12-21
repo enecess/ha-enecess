@@ -1,5 +1,6 @@
 """Verify stable measurement presentation independently of selected defaults."""
 
+from importlib import import_module
 from types import SimpleNamespace
 import unittest
 
@@ -25,6 +26,7 @@ LOCAL_ORDER = [
 class MeasurementDisplayTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         self.module = load_flow(self)
+        self.measurements = import_module("custom_components.enecess.flows.ecomain.measurements")
 
     async def test_setup_and_options_order_does_not_promote_selected_measurements(self):
         data = {
@@ -62,11 +64,33 @@ class MeasurementDisplayTests(unittest.IsolatedAsyncioTestCase):
                         result["data_schema"]({})["measurement_types"], selected
                     )
 
+    async def test_only_options_preserve_selected_measurements_on_older_firmware(self):
+        data = {
+            "device_type": "ecomain",
+            "mode": "manual",
+            "ecomain_serial": "FICTIONAL-DISPLAY-002",
+            "ecomain_firmware_version": 136,
+        }
+        setup = self.module.ConfigFlow()
+        setup._entry_data = data
+        setup._measurement_types = ["voltage", "power"]
+        options = self.module.EnecessOptionsFlow(
+            SimpleNamespace(
+                data=data,
+                options={"measurement_types": ["voltage", "power"]},
+                entry_id="display",
+            )
+        )
+        for flow, expected in ((setup, ["power"]), (options, ["voltage", "power"])):
+            with self.subTest(flow=type(flow).__name__):
+                result = await flow.async_step_measurement_types()
+                self.assertEqual(result["data_schema"]({})["measurement_types"], expected)
+
     def test_preserved_offline_choices_keep_physical_order_and_selection(self):
         selected = ["apparent_energy", "current", "voltage", "power"]
         for firmware in (None, 136, 138):
             with self.subTest(firmware=firmware):
-                schema = self.module._measurement_schema(
+                schema = self.measurements._measurement_schema(
                     {"mode": "manual", "ecomain_firmware_version": firmware},
                     selected,
                     preserve_selected=True,
@@ -88,7 +112,7 @@ class MeasurementDisplayTests(unittest.IsolatedAsyncioTestCase):
             ("cloud", None, ["power", "energy"], ["energy", "power"]),
         ):
             with self.subTest(mode=mode, firmware=firmware):
-                schema = self.module._measurement_schema(
+                schema = self.measurements._measurement_schema(
                     {"mode": mode, "ecomain_firmware_version": firmware}, selected
                 )
                 self.assertEqual(
