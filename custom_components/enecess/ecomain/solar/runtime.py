@@ -135,6 +135,15 @@ class SolarCalibrationRuntime:
         if self._task is not None:
             await self._task
 
+    async def async_reconfigure(self, options: CalibrationOptions) -> None:
+        """Replace a changed history scope while retaining the daily schedule."""
+        if options == self._options:
+            return
+        await self._async_cancel_refresh()
+        self._options = options
+        await self.async_remove()
+        await self.async_refresh()
+
     def _publish(self, line: Calibration | None) -> None:
         """Refresh listeners without touching coordinator data or polling."""
         if self.line != line:
@@ -243,6 +252,10 @@ class SolarCalibrationRuntime:
         if self._cancel_expiry is not None:
             self._cancel_expiry()
             self._cancel_expiry = None
+        await self._async_cancel_refresh()
+
+    async def _async_cancel_refresh(self) -> None:
+        """Stop the current fit before changing or disposing of its scope."""
         if self._task is not None and not self._task.done():
             self._task.cancel()
             with suppress(asyncio.CancelledError):

@@ -1,18 +1,25 @@
 """Validate commissioning schemas, numeric boundaries and navigation with real HA."""
 
+from datetime import UTC
 from types import MethodType, SimpleNamespace
 from unittest.mock import AsyncMock, patch
 import json
 
+from homeassistant.config_entries import current_entry
 from homeassistant.data_entry_flow import FlowResultType, InvalidData, section
 from homeassistant.helpers.data_entry_flow import FlowManagerResourceView
 from homeassistant.helpers.selector import NumberSelector, SelectSelectorMode
+from homeassistant.util import dt as dt_util
 import voluptuous as vol
 
+from custom_components import enecess
 from custom_components.enecess.clients.modbus import EnecessModbusClient
 from custom_components.enecess.config_flow import ConfigFlow
+from custom_components.enecess.ecomain.solar import history, runtime as solar
 from tests.test_ecomain_settings import Transport
+from test_ecomain_solar import SolarClient
 import test_runtime as runtime_fixture
+from test_solar_calibration_runtime import LINE, NOW, trace
 
 READ_REGISTERS = EnecessModbusClient.read_holding_registers
 
@@ -92,6 +99,131 @@ class SolarSettingsFlowTests(runtime_fixture.RealHARuntimeFixture):
         self.assertEqual(editor["step_id"], "channel_configuration")
         self.assertEqual(editor["errors"], {})
         return manager, editor
+
+    async def start_calibrated_entry(self):
+        self.register_integration()
+        self.addCleanup(current_entry.reset, current_entry.set(self.entry))
+        entries = self.hass.config_entries
+        entries.async_update_entry(
+            self.entry,
+            data={**self.entry.data, "ecomain_selected_slaves": [4]},
+            options={
+                "measurement_types": [],
+                "solar_measurement_types": ["solar_estimated_power", "solar_actual_power"],
+                "solar_calibration": {
+                    "mode": "auto", "period": "7", "since": "2026-05-29T00:00:00+00:00"
+                },
+            },
+        )
+        self.mocks["read_holding_registers"].side_effect = SolarClient().read_holding_registers
+        self.enterContext(patch.object(entries, "async_forward_entry_setups"))
+        self.reload = self.enterContext(patch.object(entries, "async_reload"))
+        for module in (history, solar):
+            self.enterContext(
+                patch.object(module, "recorder_retention", return_value=history.Retention(10, True))
+            )
+        self.read = self.enterContext(patch.object(solar, "async_read_samples", return_value=trace()))
+        self.changed_at = NOW.astimezone(UTC).replace(microsecond=123456)
+        self.enterContext(patch.object(dt_util, "DEFAULT_TIME_ZONE", UTC))
+        clock = self.enterContext(patch.object(solar, "dt_util"))
+        clock.now.return_value = clock.utcnow.return_value = self.changed_at
+        self.enterContext(patch.object(solar, "async_track_point_in_utc_time"))
+        self.assertTrue(await enecess.async_setup_entry(self.hass, self.entry))
+        await self.hass.async_block_till_done(wait_background_tasks=True)
+        runtime = self.entry.runtime_data.solar
+        self.assertEqual(runtime.line, LINE)
+        client = self.entry.runtime_data.modbus_client
+        client._client = self.transport
+        client.read_holding_registers = MethodType(READ_REGISTERS, client)
+        return runtime
+
+    async def test_verified_change_survives_cancel_without_other_drafts(self):
+        runtime = await self.start_calibrated_entry()
+        manager, menu = await self.open_local_options_with_manager(140)
+        flow_id = menu["flow_id"]
+        original = dict(self.entry.options)
+        await manager.async_configure(
+            flow_id, {"extra_action": "solar_calibration", "local_update_interval": "10"}
+        )
+        await manager.async_configure(flow_id, {"period": "3", "since": "2026-06-01 00:00:00"})
+        await manager.async_configure(flow_id, {"extra_action": "solar_configuration"})
+        await manager.async_configure(flow_id, {"flow_action": "save"})
+        self.assertEqual(self.entry.options, original)
+        await manager.async_configure(flow_id, {"extra_action": "solar_configuration"})
+        self.transport.fail_writes.add(5000)
+        editor = await manager.async_configure(flow_id, {"capacity": 2500})
+        self.assertEqual(editor["errors"], {"capacity": "settings_write_failed"})
+        self.assertEqual(self.entry.options, original)
+        self.assertEqual(runtime.line, LINE)
+        self.transport.fail_writes.clear()
+        with patch.object(dt_util, "utcnow", return_value=self.changed_at):
+            menu = await manager.async_configure(flow_id, {"flow_action": "save"})
+        self.assertEqual(self.transport.values[5000], 2500)
+        self.assertEqual(menu["data_schema"]({})["local_update_interval"], "10")
+        await self.hass.async_block_till_done(wait_background_tasks=True)
+        self.assertEqual(self.entry.options["solar_calibration"]["since"], self.changed_at.isoformat())
+        self.assertIsNone(runtime.line)
+        self.assertIs(self.entry.runtime_data.solar, runtime)
+        self.reload.assert_not_awaited()
+        page = await manager.async_configure(flow_id, {"extra_action": "solar_calibration"})
+        fields = self.serialize(page)
+        self.assertEqual(fields[1]["default"], "3")
+        self.assertEqual(fields[2]["description"]["suggested_value"], "2026-06-04 10:00:00")
+        await manager.async_configure(flow_id, {"flow_action": "cancel"})
+        result = await manager.async_configure(flow_id, {"extra_action": "cancel"})
+        self.assertEqual(result["type"], FlowResultType.ABORT)
+        self.assertEqual(
+            self.entry.options,
+            {**original, "solar_calibration": {
+                "mode": "auto", "period": "7", "since": self.changed_at.isoformat()
+            }},
+        )
+
+    async def test_partial_save_survives_page_cancel_and_native_finish_then_clear(self):
+        runtime = await self.start_calibrated_entry()
+        manager, menu = await self.open_local_options_with_manager(140)
+        flow_id = menu["flow_id"]
+        self.transport.fail_writes.add(5000)
+        await manager.async_configure(flow_id, {"extra_action": "solar_calibration"})
+        await manager.async_configure(flow_id, {"period": "3", "since": "2026-05-29 00:00:00"})
+        await manager.async_configure(flow_id, {"extra_action": "solar_configuration"})
+        with patch.object(dt_util, "utcnow", return_value=self.changed_at):
+            editor = await manager.async_configure(
+                flow_id, {"capacity": 2000, "inverter_channels_0": ["1"]}
+            )
+        self.assertEqual(editor["errors"], {"capacity": "settings_write_failed"})
+        self.assertEqual(self.transport.values[2200], 1)
+        self.assertEqual(self.entry.options["solar_calibration"]["period"], "7")
+        self.assertEqual(self.entry.options["solar_calibration"]["since"], self.changed_at.isoformat())
+        await manager.async_configure(flow_id, {"flow_action": "cancel"})
+        page = await manager.async_configure(flow_id, {"extra_action": "solar_calibration"})
+        fields = self.serialize(page)
+        self.assertEqual(fields[1]["default"], "3")
+        suggested = fields[2]["description"]["suggested_value"]
+        self.assertEqual(suggested, "2026-06-04 10:00:00")
+        await manager.async_configure(flow_id, {"since": suggested})
+        await manager.async_configure(flow_id, {"extra_action": "finish"})
+        await self.hass.async_block_till_done(wait_background_tasks=True)
+        self.assertEqual(self.entry.options["solar_calibration"], {
+            "mode": "auto", "period": "3", "since": self.changed_at.isoformat()
+        })
+        self.assertEqual(self.entry.options["ecomain_selected_slaves"], [4])
+        self.assertEqual(self.entry.options["extra_entities"], [])
+        self.assertEqual((runtime.effective_days, runtime.line), (3, None))
+        self.read.assert_awaited_once()
+        self.reload.assert_not_awaited()
+
+        manager, menu = await self.open_local_options_with_manager(140)
+        flow_id = menu["flow_id"]
+        await manager.async_configure(flow_id, {"extra_action": "solar_calibration"})
+        await manager.async_configure(flow_id, {"since": suggested, "clear_since": True})
+        await manager.async_configure(flow_id, {"extra_action": "finish"})
+        await self.hass.async_block_till_done(wait_background_tasks=True)
+        self.assertNotIn("since", self.entry.options["solar_calibration"])
+        self.assertIs(self.entry.runtime_data.solar, runtime)
+        self.assertEqual(runtime.line, LINE)
+        self.assertEqual(self.read.await_count, 2)
+        self.reload.assert_not_awaited()
 
     async def test_real_manager_legacy_local_entry_can_save_phase(self):
         data = dict(self.entry.data)

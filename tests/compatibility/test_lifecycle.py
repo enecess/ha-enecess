@@ -442,6 +442,39 @@ class LifecycleTests(RealHARuntimeFixture):
                 await asyncio.gather(settings, queued, return_exceptions=True)
                 await client.async_close()
 
+    async def test_inactive_calibration_limits_preserve_connection_but_other_edits_reload(self):
+        entry = self.make_entry("local")
+        entries = self.hass.config_entries
+        self.addCleanup(current_entry.reset, current_entry.set(entry))
+        options = {"ecomain_selected_slaves": [4], "solar_calibration": {"mode": "direct"}}
+        entries.async_update_entry(entry, options=options)
+        transport = Transport([140])
+        with (
+            self.transport_context(transport),
+            patch.object(entries, "async_forward_entry_setups"),
+            patch.object(entries, "async_unload_platforms", return_value=True),
+            patch.object(entries, "async_reload") as reload,
+        ):
+            self.assertTrue(await enecess.async_setup_entry(self.hass, entry))
+            self.assertIsNone(entry.runtime_data.solar)
+            limits = {"mode": "direct", "period": "3", "since": "2026-06-01T00:00:00+00:00"}
+            entries.async_update_entry(entry, options={**options, "solar_calibration": limits})
+            await self.hass.async_block_till_done(wait_background_tasks=True)
+            self.assertEqual(entry.options["solar_calibration"], limits)
+            reload.assert_not_awaited()
+            self.assertEqual(transport.close_count, 0)
+            for change in (
+                {"solar_calibration": {"mode": "auto"}},
+                {"solar_measurement_types": ["solar_actual_power"]},
+                {"local_update_interval": 30},
+            ):
+                with self.subTest(change=change):
+                    entries.async_update_entry(entry, options={**options, **change})
+                    await self.hass.async_block_till_done(wait_background_tasks=True)
+                    reload.assert_awaited_once_with(entry.entry_id)
+                    reload.reset_mock()
+            self.assertTrue(await enecess.async_unload_entry(self.hass, entry))
+
     async def test_verified_firmware_change_reloads_without_options_change(self):
         entry = self.make_entry("local")
         self.hass.config_entries.async_update_entry(

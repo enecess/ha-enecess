@@ -1,9 +1,11 @@
 """Commission local ecoMain channels and master-owned solar settings."""
 
+from collections.abc import Mapping
 from decimal import Decimal
 
 from homeassistant.data_entry_flow import section
 from homeassistant.helpers import selector
+from homeassistant.util import dt as dt_util
 from pymodbus.exceptions import ModbusException
 import voluptuous as vol
 
@@ -14,6 +16,7 @@ from ...ecomain.const import (
     CONF_ECOMAIN_SOLAR_CAPACITY_MAX,
     CONF_ECOMAIN_SOLAR_DEVICE_INDEX,
     CONF_ECOMAIN_SOLAR_FIRMWARE_VERSION,
+    CONST_SOLAR_CALIBRATION,
 )
 from ...ecomain.meter.settings import (
     ChannelSettings,
@@ -207,6 +210,20 @@ class SettingsFlowMixin:
             },
         )
 
+    def _record_solar_change(self) -> None:
+        """Apply only the verified time to the entry and each pending draft."""
+        since = dt_util.utcnow().isoformat()
+        saved = dict(self._entry.options)
+        # Cancelling a partially successful save restores the menu snapshot.
+        menu = self._navigation_states[self._navigation_root]["_options"]
+        for options in (saved, self._options, menu):
+            calibration = options.get(CONST_SOLAR_CALIBRATION)
+            if not isinstance(calibration, Mapping):
+                calibration = {"mode": "off"}
+            options[CONST_SOLAR_CALIBRATION] = {**calibration, "since": since}
+        entries = self.hass.config_entries
+        entries.async_update_entry(self._entry, options=saved)
+
     @navigable_step
     async def async_step_solar_configuration(self, user_input=None):
         """Configure the current ecoMain and all detected online inverter groups."""
@@ -257,6 +274,7 @@ class SettingsFlowMixin:
                                     if key.startswith("inverter_channels_")
                                 },
                             ),
+                            on_change=self._record_solar_change,
                         )
                     ).items()
                 }

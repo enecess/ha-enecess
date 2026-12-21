@@ -640,6 +640,36 @@ class SolarSettingsTests(SettingsTestCase):
                     all(command[0] == "read" for command in self.transport.commands)
                 )
 
+    async def test_notify_once_only_after_a_changed_register_passes_readback(self):
+        verified = []
+
+        def on_change():
+            verified.append(self.transport.commands[-1])
+
+        desired = self.solar_patch(capacity=100, inverter_channels={0: ["1", "10"]})
+        self.transport.fail_writes.add(5000)
+        self.transport.ignore_writes.update((2200, 2209))
+        write = self.settings.async_write_solar_settings
+        self.assertEqual(await write(self.client, self.solar_patch(), on_change=on_change), {})
+        self.assertEqual(verified, [])
+        self.assertEqual(
+            await write(self.client, desired, on_change=on_change),
+            {"capacity": "write_failed", "inverter_channels_0": "verify_failed"},
+        )
+        self.assertEqual(verified, [])
+        self.transport.ignore_writes.remove(2209)
+        self.assertEqual(
+            await write(self.client, desired, on_change=on_change),
+            {"capacity": "write_failed", "inverter_channels_0": "verify_failed"},
+        )
+        self.assertEqual(verified, [("read", 2209, 1, 255)])
+        self.transport.ignore_writes.clear()
+        self.transport.fail_writes.clear()
+        self.assertEqual(await write(self.client, desired, on_change=on_change), {})
+        self.assertEqual(len(verified), 2)
+        self.assertEqual(await write(self.client, desired, on_change=on_change), {})
+        self.assertEqual(len(verified), 2)
+
     async def test_partial_failures_retain_successes_and_retry_only_remaining_changes(
         self,
     ):

@@ -14,6 +14,7 @@ from custom_components.enecess.ecomain.solar import runtime as solar
 from custom_components.enecess.ecomain.selection import calibration_keys
 from custom_components.enecess.ecomain.solar.calibration import Calibration, Sample, fit_power
 from custom_components.enecess.ecomain.solar.history import Retention
+from custom_components.enecess.ecomain.solar.model import CalibrationOptions
 from test_ecomain_solar import SolarClient
 from test_runtime import RealHARuntimeFixture
 
@@ -223,6 +224,77 @@ class SolarCalibrationRuntimeTests(RealHARuntimeFixture):
         self.manager.async_update_entry(self.entry, options={})
         await enecess.async_remove_entry(self.hass, self.entry)
         self.assertIsNone(await self.store.async_load())
+
+    async def test_reconfigure_cancels_old_read_and_keeps_one_daily_schedule(self):
+        runtime = await self.start()
+        saved = await self.store.async_load()
+        options = CalibrationOptions("auto", "7")
+        await runtime.async_reconfigure(options)
+        self.read.assert_awaited_once()
+        self.assertEqual((runtime.line, await self.store.async_load()), (LINE, saved))
+
+        started = asyncio.Event()
+        stopped = asyncio.Event()
+
+        async def read(hass, entry, start, end):
+            if not started.is_set():
+                started.set()
+                try:
+                    await asyncio.Event().wait()
+                finally:
+                    stopped.set()
+            self.assertTrue(stopped.is_set())
+            self.assertIsNone(runtime.line)
+            self.assertIsNone(await self.store.async_load())
+            return []
+
+        self.reader.reset_mock()
+        self.read.side_effect = read
+        self.daily.call_args.args[1](NOW)
+        await asyncio.wait_for(started.wait(), 1)
+        await runtime.async_reconfigure(replace(options, period="3"))
+        self.assertTrue(stopped.is_set())
+        self.assertEqual((runtime.status, runtime.effective_days, runtime.line), ("learning", 3, None))
+        self.assertEqual(self.read.await_count, 3)
+        self.assertEqual(self.read.call_args.args[2], datetime(2026, 6, 1, 10, tzinfo=UTC))
+        self.expiry.return_value.assert_called_once_with()
+        self.daily.assert_called_once()
+        self.daily.return_value.assert_not_called()
+        self.reader.assert_not_awaited()
+        self.read.side_effect = None
+        self.read.return_value = trace(0.7, 300)
+        self.daily.call_args.args[1](NOW)
+        await self.hass.async_block_till_done(wait_background_tasks=True)
+        self.assertEqual(runtime.line, Calibration(0.7, 300))
+        await self.unload_entry()
+
+    async def test_applied_start_only_recomputes_once_and_can_be_removed(self):
+        runtime = await self.start()
+        self.reader.reset_mock()
+        self.read.reset_mock()
+        self.read.return_value = []
+        changed = {**AUTO, "since": "2026-06-02T08:32:00+00:00"}
+        with patch.object(self.manager, "async_reload") as reload:
+            self.manager.async_update_entry(
+                self.entry, options={**self.options, "solar_calibration": changed}
+            )
+            await self.hass.async_block_till_done(wait_background_tasks=True)
+            self.assertEqual((runtime.status, runtime.line), ("learning", None))
+            self.assertIsNone(await self.store.async_load())
+            self.read.assert_awaited_once()
+            self.assertEqual(self.read.call_args.args[2], datetime(2026, 6, 2, 8, 35, tzinfo=UTC))
+            self.manager.async_update_entry(self.entry, title="Renamed fictional entry")
+            await self.hass.async_block_till_done(wait_background_tasks=True)
+            self.read.assert_awaited_once()
+            self.read.return_value = trace()
+            self.manager.async_update_entry(self.entry, options=self.options)
+            await self.hass.async_block_till_done(wait_background_tasks=True)
+            self.assertEqual((runtime.status, runtime.line), ("ready", LINE))
+            self.assertEqual(self.read.await_count, 2)
+            self.assertIsNone((await self.store.async_load())["since"])
+            reload.assert_not_awaited()
+            self.reader.assert_not_awaited()
+        await self.unload_entry()
 
     async def test_failed_unload_keeps_running_then_shutdown_cancels_blocked_read(self):
         started = asyncio.Event()

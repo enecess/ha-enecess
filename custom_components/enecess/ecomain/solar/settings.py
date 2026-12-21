@@ -1,6 +1,6 @@
 """Read and verify ecoMain solar parameters and inverter assignments."""
 
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from decimal import Decimal
 
@@ -53,9 +53,12 @@ async def _async_read_solar_settings(
 
 
 async def async_write_solar_settings(
-    client: EnecessModbusClient, desired: SolarSettings
+    client: EnecessModbusClient,
+    desired: SolarSettings,
+    *,
+    on_change: Callable[[], None] | None = None,
 ) -> dict[str, str]:
-    """Write representable host parameters and explicitly supplied inverter groups."""
+    """Report the first verified change even when other fields fail to save."""
     if not isinstance(desired, SolarSettings):
         raise TypeError("desired must be SolarSettings")
     if (
@@ -116,6 +119,10 @@ async def async_write_solar_settings(
     errors = {}
     for field, address, values in writes:
         error = await async_write_verified(client, address, values)
-        if error is not None and errors.get(field) != "write_failed":
+        if error is None:
+            if on_change is not None:
+                on_change()
+                on_change = None
+        elif errors.get(field) != "write_failed":
             errors[field] = error
     return errors

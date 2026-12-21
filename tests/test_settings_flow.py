@@ -1,8 +1,9 @@
 """Commission hardware with actual schemas and an in-memory Modbus transport."""
 
+from datetime import UTC, datetime
 from types import SimpleNamespace
 import unittest
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, patch
 
 import voluptuous as vol
 
@@ -13,6 +14,7 @@ from test_ecomain_settings import PhaseOnlyTransport, Transport
 class SettingsFlowTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         ConfigFlow = load_flow(self)
+        from homeassistant.util import dt as dt_util
         from custom_components.enecess.clients.modbus import EnecessModbusClient
 
         self.transport = Transport()
@@ -32,7 +34,16 @@ class SettingsFlowTests(unittest.IsolatedAsyncioTestCase):
             options={},
             runtime_data=SimpleNamespace(modbus_client=client),
         )
+        self.changed_at = datetime(2026, 6, 4, 10, 15, tzinfo=UTC)
+        self.enterContext(patch.object(dt_util, "utcnow", return_value=self.changed_at, create=True))
+        self.updates = []
+
+        def update(entry, *, options):
+            self.updates.append(options)
+            entry.options = options
+
         self.flow = ConfigFlow.async_get_options_flow(entry)
+        self.flow.hass = SimpleNamespace(config_entries=SimpleNamespace(async_update_entry=update))
         self.flow._available_slaves = ["1", "2", "4"]
         self.flow._async_refresh_available_slaves = AsyncMock(return_value=None)
 
@@ -425,6 +436,24 @@ class SettingsFlowTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(self.transport.commands, [])
                 self.assert_visible_errors(result)
 
+    async def test_solar_temperature_change_records_a_start_even_when_disabled(self):
+        editor = await self.open("solar_configuration")
+        menu = await self.submit(editor)
+        self.assertEqual(self.updates, [])
+        editor = await self.submit(menu, extra_action="solar_configuration")
+        self.transport.fail_writes.add(5002)
+        editor = await self.submit(editor, temperature_coefficient=-0.4)
+        self.assertEqual(editor["errors"], {"temperature_coefficient": "settings_write_failed"})
+        self.assertEqual(self.updates, [])
+        self.transport.fail_writes.clear()
+        menu = await self.submit(editor)
+        self.assertEqual(menu["step_id"], "init")
+        self.assertEqual(len(self.updates), 1)
+        calibration = self.updates[0]["solar_calibration"]
+        self.assertEqual(calibration["since"], self.changed_at.isoformat())
+        self.assertEqual(calibration.get("mode", "off"), "off")
+        self.assertEqual(self.flow._options["solar_calibration"], calibration)
+
     async def test_solar_partial_retry_uses_retained_targets_and_fresh_current_values(
         self,
     ):
@@ -469,6 +498,7 @@ class SettingsFlowTests(unittest.IsolatedAsyncioTestCase):
             result = await self.submit(result, capacity=123, flow_action=action)
             self.assertEqual(result["step_id"], "init")
             self.assertEqual(self.transport.commands, [])
+            self.assertEqual(self.updates, [])
             result = await self.submit(result, extra_action="solar_configuration")
 
     async def test_fresh_firmware_and_cloud_gates_prevent_new_settings_io(self):

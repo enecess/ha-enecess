@@ -153,6 +153,16 @@ Real registries preserve daily entity IDs, custom names and disabled selections
 through capability loss until explicit deselection. Modbus settings and readback
 tests use simulated responses; this is schema/runtime coverage, not a browser or hardware test.
 
+Solar calibration coverage uses synthetic five-minute statistics in
+`test_solar_history.py` to check pairing, unit conversion requests, retention
+and time boundaries against real HA registry identities. The offline suite
+checks the estimator with simulated power curves. In the runtime suite,
+`test_ecomain_solar.py` uses EntityPlatform to check sensor updates without
+another poll. `test_solar_calibration_runtime.py` uses HA Store to verify
+coefficient restoration, invalidation and removal. The native options manager
+and a simulated Modbus transport exercise partial writes, cancellation, and
+editing or clearing the verified start without reconnecting the device.
+
 ecoPlug lifecycle regressions cancel in-flight polls, authentication refreshes,
 and queued controls during unload or shutdown, and reject new requests after
 shutdown. Cloud channel parsing rejects invalid identifiers while retaining valid

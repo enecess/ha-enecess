@@ -25,8 +25,19 @@ from .ecomain.const import (
     CONST_ECOMAIN_FIRMWARE_VERSION,
     CONST_ECOMAIN_HOST,
     CONST_ECOMAIN_PORT,
+    CONST_ECOMAIN_SELECTED_SLAVES,
+    CONST_EXTRA_ENTITIES,
+    CONST_MEASUREMENT_TYPES,
+    CONST_SOLAR_CALIBRATION,
 )
-from .ecomain.selection import build_entry_specs, eligible_calibration
+from .ecomain.extras.model import get_entry_extra_entities
+from .ecomain.selection import (
+    build_entry_specs,
+    eligible_calibration,
+    get_entry_measurement_types,
+    get_entry_slaves,
+)
+from .ecomain.solar.model import CalibrationOptions, calibration_options
 from .ecomain.solar.runtime import SolarCalibrationRuntime, calibration_store
 from .ecoplug.coordinator import EcoPlugCloudCoordinator
 from .registry import (
@@ -36,6 +47,27 @@ from .registry import (
 from .runtime import EnecessConfigEntry, EnecessRuntimeData
 
 PLATFORMS: tuple[Platform, ...] = (Platform.SENSOR, Platform.SWITCH)
+
+
+def _entry_options(
+    entry: EnecessConfigEntry,
+) -> tuple[dict[str, object], CalibrationOptions]:
+    """Separate live calibration limits from settings that require a reload."""
+    if (
+        entry.data.get(CONST_DEVICE_TYPE) != CONST_DEVICE_ECOMAIN
+        or entry.data.get(CONST_ADD_MODE) == CONST_ADD_MODE_CLOUD
+    ):
+        return dict(entry.options), CalibrationOptions()
+
+    # Finish materializes implicit selections on older local entries.
+    calibration = calibration_options(entry.options)
+    return {
+        **entry.options,
+        CONST_ECOMAIN_SELECTED_SLAVES: get_entry_slaves(entry.data, entry.options),
+        CONST_EXTRA_ENTITIES: get_entry_extra_entities(entry.options),
+        CONST_MEASUREMENT_TYPES: get_entry_measurement_types(entry.data, entry.options),
+        CONST_SOLAR_CALIBRATION: calibration.mode,
+    }, calibration
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: EnecessConfigEntry) -> None:
@@ -55,7 +87,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: EnecessConfigEntry) -> b
     title = normalize_entry_title(entry.data, entry.title)
     if title != entry.title:
         hass.config_entries.async_update_entry(entry, title=title)
-    options_at_setup = dict(entry.options)
+    options_at_setup, calibration = _entry_options(entry)
     device_type = entry.data.get(CONST_DEVICE_TYPE)
     ecoplug_devices_at_setup = (
         deepcopy(entry.data.get(CONST_ECOPLUG_DEVICES, []))
@@ -67,8 +99,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: EnecessConfigEntry) -> b
         hass: HomeAssistant,
         updated_entry: EnecessConfigEntry,
     ) -> None:
-        if dict(updated_entry.options) != options_at_setup:
-            await hass.config_entries.async_reload(updated_entry.entry_id)
+        nonlocal calibration
+        settings, applied = _entry_options(updated_entry)
+        entries = hass.config_entries
+        if settings != options_at_setup:
+            await entries.async_reload(updated_entry.entry_id)
             return
         if (
             device_type == CONST_DEVICE_ECOMAIN
@@ -77,14 +112,19 @@ async def async_setup_entry(hass: HomeAssistant, entry: EnecessConfigEntry) -> b
             and updated_entry.data[CONST_ECOMAIN_FIRMWARE_VERSION]
             != coordinator.firmware_version
         ):
-            await hass.config_entries.async_reload(updated_entry.entry_id)
+            await entries.async_reload(updated_entry.entry_id)
             return
         if (
             device_type == CONST_DEVICE_ECOPLUG
             and updated_entry.data.get(CONST_ECOPLUG_DEVICES, [])
             != ecoplug_devices_at_setup
         ):
-            await hass.config_entries.async_reload(updated_entry.entry_id)
+            await entries.async_reload(updated_entry.entry_id)
+            return
+        if applied != calibration:
+            calibration = applied
+            if solar is not None:
+                await solar.async_reconfigure(applied)
 
     entry_data = entry.data
     client = None
