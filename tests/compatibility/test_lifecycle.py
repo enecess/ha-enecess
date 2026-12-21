@@ -14,7 +14,7 @@ from homeassistant.helpers.entity_platform import EntityPlatform
 from pymodbus import ModbusException
 
 from custom_components import enecess
-from custom_components.enecess.client_modbus import EnecessModbusClient
+from custom_components.enecess.clients.modbus import EnecessModbusClient
 from test_runtime import RealHARuntimeFixture
 
 _CLOSE = EnecessModbusClient.async_close
@@ -63,7 +63,7 @@ class LifecycleTests(RealHARuntimeFixture):
             stack.enter_context(patch.object(EnecessModbusClient, name, implementation))
         stack.enter_context(
             patch(
-                "custom_components.enecess.client_modbus.AsyncModbusTcpClient",
+                "custom_components.enecess.clients.modbus.AsyncModbusTcpClient",
                 return_value=transport,
             )
         )
@@ -413,7 +413,10 @@ class LifecycleTests(RealHARuntimeFixture):
 
         with (
             self.transport_context(Transport([139])),
-            patch("custom_components.enecess.client_modbus.AsyncModbusTcpClient", SettingsTransport),
+            patch(
+                "custom_components.enecess.clients.modbus.AsyncModbusTcpClient",
+                SettingsTransport,
+            ),
             patch.object(ConfigEntries, "async_forward_entry_setups", new_callable=AsyncMock),
             patch.object(ConfigEntries, "async_unload_platforms", new_callable=AsyncMock, return_value=True),
         ):

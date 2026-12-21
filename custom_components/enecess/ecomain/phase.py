@@ -2,7 +2,7 @@
 
 from pymodbus import ModbusException
 
-from ..client_modbus import EnecessModbusClient
+from ..clients.modbus import EnecessModbusClient
 
 _PHASES = ("L1", "L2", "L3")
 _CHANNELS = tuple(f"channel_{channel}" for channel in range(1, 11))

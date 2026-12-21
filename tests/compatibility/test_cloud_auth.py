@@ -7,7 +7,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import UpdateFailed
 
-from custom_components.enecess.client_api import (
+from custom_components.enecess.clients.cloud import (
     EnecessApi,
     EnecessApiError,
     EnecessAuthError,

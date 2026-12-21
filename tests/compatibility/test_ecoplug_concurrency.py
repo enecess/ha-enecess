@@ -4,7 +4,7 @@ import asyncio
 import unittest
 from unittest.mock import AsyncMock
 
-from custom_components.enecess.client_api import EnecessApiError
+from custom_components.enecess.clients.cloud import EnecessApiError
 from custom_components.enecess.const import CONST_ECOPLUG_DEVICES
 from custom_components.enecess.ecoplug.coordinator import EcoPlugCloudCoordinator
 from custom_components.enecess.ecoplug.model import (

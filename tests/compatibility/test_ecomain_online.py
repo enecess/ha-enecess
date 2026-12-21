@@ -4,7 +4,7 @@ from types import MethodType, SimpleNamespace
 
 from homeassistant.helpers.update_coordinator import UpdateFailed
 
-from custom_components.enecess.client_modbus import EnecessModbusClient
+from custom_components.enecess.clients.modbus import EnecessModbusClient
 from custom_components.enecess.ecomain.coordinator import EcoMainModbusCoordinator
 from custom_components.enecess.ecomain.model import (
     build_sensor_descriptions,

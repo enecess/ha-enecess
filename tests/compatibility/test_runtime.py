@@ -19,8 +19,8 @@ from aiohttp.resolver import ThreadedResolver
 
 from custom_components import enecess
 from custom_components.enecess import const as c
-from custom_components.enecess.client_api import EnecessApi
-from custom_components.enecess.client_modbus import EnecessModbusClient
+from custom_components.enecess.clients.cloud import EnecessApi
+from custom_components.enecess.clients.modbus import EnecessModbusClient
 from custom_components.enecess.config_flow import ConfigFlow
 import homeassistant
 from homeassistant import loader

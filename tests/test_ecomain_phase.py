@@ -16,7 +16,7 @@ def load_runtime():
     package.__path__ = [str(ROOT)]
     sys.modules[package.__name__] = package
     return (
-        importlib.import_module("phase_test_enecess.client_modbus"),
+        importlib.import_module("phase_test_enecess.clients.modbus"),
         importlib.import_module("phase_test_enecess.ecomain.phase"),
     )
 

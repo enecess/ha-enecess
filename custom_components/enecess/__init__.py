@@ -6,8 +6,8 @@ from homeassistant.const import EVENT_HOMEASSISTANT_STOP, Platform
 from homeassistant.core import Event, HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
-from .client_api import EnecessApi
-from .client_modbus import EnecessModbusClient
+from .clients.cloud import EnecessApi
+from .clients.modbus import EnecessModbusClient
 from .const import (
     CONF_CLOUD_BASE_URL,
     CONF_ECOMAIN_PORT,

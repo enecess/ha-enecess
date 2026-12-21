@@ -12,19 +12,19 @@ import aiohttp
 from homeassistant.helpers.update_coordinator import UpdateFailed
 from pymodbus import ModbusException
 
-from custom_components.enecess.client_api import (
+from custom_components.enecess.clients.cloud import (
     EnecessApi,
     EnecessApiError,
     EnecessAuthError,
 )
-from custom_components.enecess.client_modbus import EnecessModbusClient
+from custom_components.enecess.clients.modbus import EnecessModbusClient
 from custom_components.enecess.ecomain.coordinator import (
     EcoMainModbusCoordinator,
     EcoMainCloudCoordinator,
 )
 from custom_components.enecess.ecomain.model import RegisterSpec
 from custom_components.enecess.ecoplug.coordinator import EcoPlugCloudCoordinator
-from test_runtime import RealHARuntimeFixture, PLUG_SERIAL
+from test_runtime import PLUG, PLUG_SERIAL, RealHARuntimeFixture
 
 _GET_PLUG_DATA = EnecessApi.get_plug_data
 _GET_PLUG_STATE = EnecessApi.get_plug_state
@@ -60,12 +60,20 @@ OK = (200, {"status": 200, "data": {"fictional": 42}})
 class CloudRecoveryTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         context = patch(
-            "custom_components.enecess.client_api.CONF_CLOUD_RETRY_DELAY",
+            "custom_components.enecess.clients.cloud.CONF_CLOUD_RETRY_DELAY",
             0,
             create=True,
         )
         context.start()
         self.addCleanup(context.stop)
+
+    async def test_plug_discovery_retries_once_after_move(self):
+        peer = HttpPeer((503, {}), (200, {"status": 200, "data": [PLUG]}))
+        self.assertEqual(
+            await EnecessApi(peer, "https://example.invalid").get_hardware_list("test", 2),
+            [PLUG],
+        )
+        self.assertEqual(len(peer.calls), 2)
 
     async def test_read_endpoints_recover_after_one_transient_failure(self):
         for method in ("get_passageway", "get_plug_data", "get_plug_state"):
@@ -334,7 +342,7 @@ class CoordinatorRecoveryTests(RealHARuntimeFixture):
         with (
             patch.object(EnecessApi, "get_plug_data", _GET_PLUG_DATA),
             patch.object(EnecessApi, "get_plug_state", _GET_PLUG_STATE),
-            patch("custom_components.enecess.client_api.CONF_CLOUD_RETRY_DELAY", 0),
+            patch("custom_components.enecess.clients.cloud.CONF_CLOUD_RETRY_DELAY", 0),
         ):
             recovered = (await coordinator._async_update_data())[PLUG_SERIAL]
             self.assertTrue(recovered.is_on)

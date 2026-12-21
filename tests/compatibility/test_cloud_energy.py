@@ -14,7 +14,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from custom_components import enecess
-from custom_components.enecess.client_api import EnecessApiError
+from custom_components.enecess.clients.cloud import EnecessApiError
 from custom_components.enecess.ecomain.coordinator import EcoMainCloudCoordinator
 from custom_components.enecess.ecomain.model import build_sensor_descriptions
 from custom_components.enecess.ecomain.sensor import (

@@ -6,7 +6,7 @@ from unittest.mock import AsyncMock, patch
 from homeassistant.config_entries import ConfigEntries
 
 from custom_components import enecess
-from custom_components.enecess.client_api import EnecessAuthError
+from custom_components.enecess.clients.cloud import EnecessAuthError
 from custom_components.enecess.const import CONST_CLOUD_TOKEN
 from custom_components.enecess.ecoplug.coordinator import EcoPlugCloudCoordinator
 from custom_components.enecess.runtime import EnecessRuntimeData

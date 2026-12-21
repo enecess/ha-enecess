@@ -16,8 +16,8 @@ import voluptuous as vol
 from zeroconf import ServiceStateChange
 from zeroconf.asyncio import AsyncServiceBrowser, AsyncServiceInfo
 
-from .client_api import EnecessApi, EnecessApiError, EnecessAuthError, ecosub_index
-from .client_modbus import EnecessModbusClient
+from .clients.cloud import EnecessApi, EnecessApiError, EnecessAuthError, ecosub_index
+from .clients.modbus import EnecessModbusClient
 from .const import (
     CONF_CLOUD_BASE_URL,
     CONF_ECOMAIN_EXTENDED_FIRMWARE_VERSION,

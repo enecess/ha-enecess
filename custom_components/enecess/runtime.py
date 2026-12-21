@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING
 from homeassistant.config_entries import ConfigEntry
 
 if TYPE_CHECKING:
-    from .client_modbus import EnecessModbusClient
+    from .clients.modbus import EnecessModbusClient
     from .ecomain.coordinator import EcoMainCloudCoordinator, EcoMainModbusCoordinator
     from .ecoplug.coordinator import EcoPlugCloudCoordinator
 

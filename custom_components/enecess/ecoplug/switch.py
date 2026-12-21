@@ -10,7 +10,7 @@ from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from ..client_api import EnecessApiError, EnecessAuthError
+from ..clients.cloud import EnecessApiError, EnecessAuthError
 from ..const import CONST_ECOPLUG_DEVICES
 from ..runtime import EnecessConfigEntry
 from .model import EcoPlugConfig, device_identifier, switch_unique_id

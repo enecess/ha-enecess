@@ -23,7 +23,7 @@ def load_runtime():
     package = types.ModuleType("settings_test_enecess")
     package.__path__ = [str(ROOT)]
     sys.modules[package.__name__] = package
-    return importlib.import_module("settings_test_enecess.client_modbus")
+    return importlib.import_module("settings_test_enecess.clients.modbus")
 
 
 class Transport:

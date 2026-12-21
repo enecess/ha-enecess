@@ -56,7 +56,12 @@ def load_runtime():
             return cls
 
     module("homeassistant.helpers.update_coordinator", DataUpdateCoordinator=Coordinator, UpdateFailed=RuntimeError)
-    module("register_test.client_api", EnecessApi=object, EnecessApiError=ValueError, EnecessAuthError=PermissionError)
+    module(
+        "register_test.clients.cloud",
+        EnecessApi=object,
+        EnecessApiError=ValueError,
+        EnecessAuthError=PermissionError,
+    )
     module("pymodbus", ModbusException=RuntimeError)
     module("pymodbus.client", AsyncModbusTcpClient=object)
     with patch.dict(sys.modules, modules):

@@ -6,7 +6,7 @@ from unittest.mock import AsyncMock, Mock, patch
 
 from homeassistant.exceptions import ConfigEntryAuthFailed
 
-from custom_components.enecess.client_api import EnecessApiError, EnecessAuthError
+from custom_components.enecess.clients.cloud import EnecessApiError, EnecessAuthError
 from custom_components.enecess.const import CONST_ECOPLUG_DEVICES
 from custom_components.enecess.ecoplug.coordinator import EcoPlugCloudCoordinator
 from custom_components.enecess.ecoplug.model import EcoPlugConfig

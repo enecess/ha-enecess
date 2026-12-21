@@ -6,7 +6,7 @@ from typing import Any, TypeVar
 
 import aiohttp
 
-from .const import CONF_CLOUD_RETRY_DELAY, CONST_CLOUD_HEADER_TOKEN
+from ..const import CONF_CLOUD_RETRY_DELAY, CONST_CLOUD_HEADER_TOKEN
 
 _PayloadT = TypeVar("_PayloadT", dict, list)
 

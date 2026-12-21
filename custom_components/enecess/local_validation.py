@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 from pymodbus import ModbusException
 
-from .client_modbus import EnecessModbusClient
+from .clients.modbus import EnecessModbusClient
 from .const import CONF_ECOMAIN_SOLAR_DEVICE_INDEX, CONF_ECOMAIN_SOLAR_FIRMWARE_VERSION
 
 

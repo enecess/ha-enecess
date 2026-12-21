@@ -163,7 +163,7 @@ def load_ecoplug_runtime():
     custom_components.enecess = enecess
     enecess.ecoplug = ecoplug
 
-    client_api = _module("custom_components.enecess.client_api")
+    cloud = _module("custom_components.enecess.clients.cloud")
 
     class EnecessApi:
         pass
@@ -174,9 +174,9 @@ def load_ecoplug_runtime():
     class EnecessAuthError(Exception):
         pass
 
-    client_api.EnecessApi = EnecessApi
-    client_api.EnecessApiError = EnecessApiError
-    client_api.EnecessAuthError = EnecessAuthError
+    cloud.EnecessApi = EnecessApi
+    cloud.EnecessApiError = EnecessApiError
+    cloud.EnecessAuthError = EnecessAuthError
 
     _load_module(
         "custom_components.enecess.const",

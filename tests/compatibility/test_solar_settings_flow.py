@@ -9,7 +9,7 @@ from homeassistant.helpers.data_entry_flow import FlowManagerResourceView
 from homeassistant.helpers.selector import NumberSelector, SelectSelectorMode
 import voluptuous as vol
 
-from custom_components.enecess.client_modbus import EnecessModbusClient
+from custom_components.enecess.clients.modbus import EnecessModbusClient
 from custom_components.enecess.config_flow import ConfigFlow
 from tests.test_ecomain_settings import Transport
 import test_runtime as runtime_fixture

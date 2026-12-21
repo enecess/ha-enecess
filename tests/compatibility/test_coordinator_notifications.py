@@ -4,7 +4,7 @@ from unittest.mock import AsyncMock, Mock
 
 from homeassistant.helpers.update_coordinator import UpdateFailed
 
-from custom_components.enecess.client_api import EnecessApiError
+from custom_components.enecess.clients.cloud import EnecessApiError
 from custom_components.enecess.ecomain.coordinator import EcoMainModbusCoordinator
 from custom_components.enecess.ecoplug.coordinator import EcoPlugCloudCoordinator
 import test_runtime as runtime_fixture

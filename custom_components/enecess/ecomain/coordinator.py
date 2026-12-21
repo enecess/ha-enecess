@@ -11,8 +11,8 @@ from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryError
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from pymodbus import ModbusException
 
-from ..client_api import EnecessApi, EnecessApiError, EnecessAuthError
-from ..client_modbus import (
+from ..clients.cloud import EnecessApi, EnecessApiError, EnecessAuthError
+from ..clients.modbus import (
     EnecessModbusClient,
     decode_int16,
     decode_int32_word_swap,

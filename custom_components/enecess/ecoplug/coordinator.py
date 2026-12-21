@@ -13,7 +13,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
-from ..client_api import EnecessApi, EnecessApiError, EnecessAuthError
+from ..clients.cloud import EnecessApi, EnecessApiError, EnecessAuthError
 from ..const import (
     CONF_CLOUD_UPDATE_INTERVAL,
     CONF_CLOUD_UPDATE_TIMEOUT,

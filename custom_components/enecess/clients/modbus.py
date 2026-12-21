@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from pymodbus import ModbusException
 from pymodbus.client import AsyncModbusTcpClient
 
-from .const import (
+from ..const import (
     CONF_ECOMAIN_UNIT_ID,
     CONF_LOCAL_RECONNECT_DELAY,
     CONF_LOCAL_RECONNECT_DELAY_MAX,
