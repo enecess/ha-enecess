@@ -82,6 +82,7 @@ class SolarCalibrationRuntime:
         since = self._options.since
         policy = recorder_retention(self._hass)
         period = self._options.period or (policy.default_period if policy else None)
+        saved_period = stored.get("period")
         if (
             not all(
                 type(number) in (int, float) and isfinite(number)
@@ -91,11 +92,19 @@ class SolarCalibrationRuntime:
             or type(days) is not int
             or type(valid) is not int
             or not 0 < valid <= days
-            or period is None
-            or stored.get("period") != period
-            or (policy is not None and days != policy.effective_days(period))
             or stored.get("since") != (since.isoformat() if since else None)
             or not isinstance(stamp, str)
+        ):
+            return False
+        if period is None:
+            # Without Recorder, only a possible first-use default can match.
+            if not (
+                (saved_period == "system" and days <= 14)
+                or (saved_period == "14" and days == 14)
+            ):
+                return False
+        elif saved_period != period or (
+            policy is not None and days != policy.effective_days(period)
         ):
             return False
         updated = None

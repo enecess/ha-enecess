@@ -137,6 +137,57 @@ class SolarCalibrationRuntimeTests(RealHARuntimeFixture):
         self.assertEqual(expired.updated_at, self.clock.utcnow())
         await self.unload_entry()
 
+    async def test_implicit_period_survives_recorder_outage_and_rechecks_retention(self):
+        self.manager.async_update_entry(
+            self.entry, options={**self.options, "solar_calibration": {"mode": "auto"}}
+        )
+        for limit, period, days in ((10, "system", 10), (30, "14", 14)):
+            with self.subTest(limit=limit):
+                self.set_time(NOW)
+                self.policy.return_value = Retention(limit, True)
+                self.read.return_value = trace()
+                runtime = await self.start()
+                saved = await self.store.async_load()
+                self.assertEqual((saved["period"], saved["effective_days"]), (period, days))
+                await self.unload_entry()
+
+                self.set_time(NOW + timedelta(days=1))
+                self.read.reset_mock()
+                self.policy.return_value = None
+                restored = await self.start()
+                self.assertEqual((restored.status, restored.line), ("frozen", LINE))
+                self.assertEqual(restored.updated_at, runtime.updated_at)
+                self.read.assert_not_awaited()
+                self.assertEqual(await self.store.async_load(), saved)
+
+                self.policy.return_value = Retention(limit, True)
+                self.read.return_value = trace(0.7, 300)
+                await restored.async_refresh()
+                self.assertEqual((restored.reason, restored.line), ("downward_shift", LINE))
+                self.assertEqual(await self.store.async_load(), saved)
+
+                self.policy.return_value = Retention(3, True)
+                self.read.return_value = []
+                await restored.async_refresh()
+                self.assertEqual((restored.status, restored.line), ("learning", None))
+                self.assertIsNone(await self.store.async_load())
+                await self.unload_entry()
+
+    async def test_missing_policy_cannot_make_an_unrelated_period_a_default(self):
+        await self.start()
+        await self.unload_entry()
+        saved = await self.store.async_load()
+        self.manager.async_update_entry(
+            self.entry, options={**self.options, "solar_calibration": {"mode": "auto"}}
+        )
+        self.policy.return_value = None
+        for period, days in (("7", 7), ("14", 10), ("system", 30)):
+            with self.subTest(period=period, days=days):
+                await self.store.async_save({**saved, "period": period, "effective_days": days})
+                runtime = await self.start()
+                self.assertEqual((runtime.status, runtime.line), ("unavailable", None))
+                await self.unload_entry()
+
     async def test_exact_ten_percent_drop_and_expiry_on_next_refresh(self):
         runtime = await self.start()
         self.read.return_value = trace(0.81, -90)
