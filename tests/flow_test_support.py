@@ -1,11 +1,12 @@
 """Small HA boundary doubles for offline config-flow behavior tests."""
 
 from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta, timezone
 import importlib
 from pathlib import Path
 import sys
 import types
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 
 import voluptuous as vol
 
@@ -118,6 +119,18 @@ def load_flow(test):
     module('homeassistant.helpers.device_registry', DeviceInfo=dict)
     module('homeassistant.helpers.entity_registry')
     module('homeassistant.helpers.aiohttp_client', async_get_clientsession=lambda h: None)
+    module("homeassistant.helpers.translation", async_get_translations=AsyncMock())
+    local = timezone(timedelta(hours=8))
+    module("homeassistant.util", dt=types.SimpleNamespace(
+        as_local=lambda stamp: stamp.astimezone(local),
+        as_utc=lambda stamp: stamp.replace(tzinfo=stamp.tzinfo or local).astimezone(UTC),
+    ))
+
+    class DateTimeSelector:
+        def __call__(self, value):
+            if not isinstance(value, datetime):
+                vol.Coerce(datetime.fromisoformat)(value)
+            return value
 
     class Selector:
         def __init__(self, config):
@@ -153,6 +166,7 @@ def load_flow(test):
             return value
 
     module('homeassistant.helpers.selector', SelectSelector=Selector,
+           DateTimeSelector=DateTimeSelector, BooleanSelector=lambda: vol.Coerce(bool),
            SelectSelectorConfig=lambda **kwargs: kwargs,
            NumberSelector=NumberSelector, NumberSelectorConfig=lambda **kwargs: kwargs,
            NumberSelectorMode=types.SimpleNamespace(BOX='box', SLIDER='slider'),

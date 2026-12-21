@@ -20,6 +20,7 @@ from ...ecomain.extras.model import selection_removes_extra_sources
 from ...ecomain.meter.model import CLOUD_MEASUREMENTS, LOCAL_MEASUREMENTS
 from ...ecomain.selection import (
     available_local_measurements,
+    eligible_calibration,
     get_entry_measurement_types,
     get_entry_slaves,
     get_entry_solar_measurement_types,
@@ -117,6 +118,15 @@ def has_measurements(entry_data: dict[str, Any], options: dict[str, Any]) -> boo
     )
 
 
+def removes_calibration_sources(entry_data, options, proposed) -> bool:
+    """Protect explicit solar selections even during temporary capability loss."""
+    current = eligible_calibration(entry_data, options, include_unsupported=True)
+    if current.mode == "off":
+        return False
+    updated = eligible_calibration(entry_data, proposed, include_unsupported=True)
+    return updated.mode == "off"
+
+
 def _measurement_form_details(entry_data: dict[str, Any]) -> dict[str, Any]:
     """Show firmware details on the shared local measurement form."""
     if entry_data.get(CONST_ADD_MODE) == CONST_ADD_MODE_CLOUD:
@@ -150,7 +160,9 @@ class MeasurementFlowMixin:
             )
             if solar is not None:
                 proposed[CONST_SOLAR_MEASUREMENT_TYPES] = solar
-            if not has_measurements(entry_data, proposed):
+            if removes_calibration_sources(entry_data, options, proposed):
+                errors["base"] = "solar_in_use"
+            elif not has_measurements(entry_data, proposed):
                 errors["base"] = "no_measurements_selected"
             elif selection_removes_extra_sources(entry_data, options, proposed):
                 errors["base"] = "measurement_in_use"

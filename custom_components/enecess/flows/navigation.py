@@ -27,6 +27,7 @@ SAVE_STEPS = {
     "measurement_types_local",
     "channel_configuration",
     "solar_configuration",
+    "solar_calibration",
     "ecoplug_select",
 }
 BRANCH_STEPS = {
@@ -92,9 +93,15 @@ def navigable_step(handler):
                     "cancel",
                 ):
                     action = values.pop(CONST_EXTRA_ACTION)
-                old_values = self._navigation_inputs.get(step, {})
                 if action in ("back", "cancel"):
-                    self._navigation_inputs[step] = {**old_values, **deepcopy(values)}
+                    if step == "solar_calibration":
+                        # Reopen from the saved draft, never a pending clear request.
+                        self._navigation_inputs.pop(step, None)
+                    else:
+                        self._navigation_inputs[step] = {
+                            **self._navigation_inputs.get(step, {}),
+                            **deepcopy(values),
+                        }
                     return await self._async_navigate(action)
                 self._navigation_inputs[step] = deepcopy(values)
                 form = self._navigation_forms.get(step)

@@ -492,9 +492,29 @@
           "capacity": "Wprowadź moc znamionową instalacji PV w warunkach STC jako liczbę całkowitą.",
           "temperature_coefficient": "Użyj wartości z karty katalogowej modułu, z maksymalnie trzema miejscami po przecinku."
         }
+      },
+      "solar_calibration": {
+        "title": "Moc możliwa do optymalizacji w ecoSolarMonitor",
+        "description": "**Bieżący stan** · {status}\n\n{history}",
+        "data": {
+          "mode": "Metoda obliczeń",
+          "period": "Okres historii",
+          "since": "Początek kalibracji (opcjonalnie)",
+          "clear_since": "Wyczyść datę i godzinę rozpoczęcia przy zapisie",
+          "flow_action": "Działanie"
+        },
+        "data_description": {
+          "mode": "Obliczenia bezpośrednie wykorzystują moc szacowaną. Automatyczna kalibracja wyznacza moc odniesienia na podstawie wcześniejszych pomiarów. Zapisz wersję roboczą i wybierz „Zakończ”, aby zastosować zmiany.",
+          "period": "Tylko przy automatycznej kalibracji. Limit systemowy zależy od ustawień przechowywania danych w Recorder. Pozostałe okresy są stałe. Przerwy, wykluczenia i czyszczenie danych mogą skrócić dostępną historię.",
+          "since": "Pozostaw to pole puste, aby użyć całej dostępnej historii z wybranego okresu.",
+          "clear_since": "Włącz, aby podczas zapisu pominąć podane wyżej datę i godzinę."
+        }
       }
     },
     "error": {
+      "solar_sources_required": "W sekcji „Rodzaje pomiarów” wybierz moc szacowaną i rzeczywistą, aby włączyć obliczanie mocy możliwej do optymalizacji.",
+      "solar_in_use": "Wyłącz obliczanie mocy możliwej do optymalizacji w ecoSolarMonitor, zanim odznaczysz urządzenie lub jeden z dwóch pomiarów mocy.",
+      "solar_recorder_required": "Włącz Recorder, aby korzystać z automatycznej kalibracji.",
       "extra_name_required": "Wprowadź nazwę encji.",
       "aggregate_sources_required": "Wybierz co najmniej dwie encje źródłowe.",
       "no_source_entities": "Brak zgodnych encji źródłowych.",
@@ -525,6 +545,7 @@
       "settings_transformer_verify_failed": "Odczytana wartość ustawienia „Przekładnik prądowy” w tej grupie nie odpowiada wyborowi. Ponów próbę."
     },
     "abort": {
+      "solar_unavailable": "Wybierz ecoSolarMonitor w lokalnym urządzeniu ecoMain z potwierdzoną wersją oprogramowania 140 lub nowszą.",
       "user_cancelled": "Anulowano.",
       "settings_unavailable": "Te ustawienia wymagają dostępnego klienta ecoMain w trybie lokalnym."
     }
@@ -534,7 +555,36 @@
       "message": "Oprogramowanie układowe ecoMain w wersji {version} nie jest obsługiwane. Zaktualizuj do wersji {minimum} lub nowszej."
     }
   },
+  "common": {
+    "solar_off": "Wyłączone",
+    "solar_direct": "Obliczenia bezpośrednie",
+    "solar_day": "{days} dzień",
+    "solar_days": "{days} dni",
+    "solar_system": "{duration} (limit systemowy)",
+    "solar_no_purge": "{duration} (systemowy okres przechowywania, automatyczne czyszczenie wyłączone)",
+    "solar_fixed": "Zapisany stały okres to {saved}. Obecny limit systemowy wynosi {effective}. Pozostaw puste pole, aby zachować stały okres.",
+    "solar_short": "Historia jest krótka. Kalibracja nadal wymaga pomiarów na różnych poziomach mocy.",
+    "solar_no_recorder": "Recorder jest niedostępny. Automatyczna kalibracja wymaga działania Recorder. Możesz wyłączyć tę funkcję lub wybrać obliczenia bezpośrednie.",
+    "solar_ready": "Skalibrowano",
+    "solar_learning": "Trwa uczenie",
+    "solar_frozen": "W użyciu jest ostatnia kalibracja",
+    "solar_unavailable": "Kalibracja niedostępna",
+    "solar_coverage": "Okres {duration} · Dni z prawidłowymi danymi {valid}",
+    "solar_updated": "Ostatnia kalibracja {time}",
+    "solar_coefficients": "Nachylenie {slope} · Stałe przesunięcie {offset} W",
+    "solar_insufficient_history": "Brakuje dni z prawidłowymi danymi lub pomiarów na różnych poziomach mocy.",
+    "solar_downward_shift": "Nowa moc odniesienia jest znacznie niższa. Kalibracja czeka na powrót do normalnej produkcji. Jeśli instalacja uległa zmianie, ustaw początek kalibracji na moment zmiany.",
+    "solar_expired": "Ostatnia kalibracja wygasła. Ponowna kalibracja nastąpi po zebraniu wystarczającej liczby reprezentatywnych pomiarów.",
+    "solar_history_unavailable": "Sprawdź, czy Recorder działa i czy żaden z dwóch czujników mocy nie został wykluczony."
+  },
   "selector": {
+    "solar_calibration_mode": {
+      "options": {
+        "off": "Wyłączone",
+        "direct": "Obliczenia bezpośrednie",
+        "auto": "Automatyczna kalibracja"
+      }
+    },
     "mode": {
       "options": {
         "auto": "Automatyczne wykrywanie (lokalnie)",
@@ -568,7 +618,8 @@
         "add_formula": "Dodaj encję formuły",
         "edit_formula": "Edytuj encję formuły",
         "channel_configuration": "Konfiguracja kanałów",
-        "solar_configuration": "Konfiguracja ecoSolarMonitor"
+        "solar_configuration": "Konfiguracja ecoSolarMonitor",
+        "solar_calibration": "Moc możliwa do optymalizacji w ecoSolarMonitor"
       }
     },
     "extra_entity_operation": {

@@ -492,9 +492,29 @@
           "capacity": "Enter the PV array's rated power at STC as a whole number.",
           "temperature_coefficient": "Use the module datasheet value; up to three decimal places."
         }
+      },
+      "solar_calibration": {
+        "title": "ecoSolarMonitor Optimizable Power",
+        "description": "**Current status** · {status}\n\n{history}",
+        "data": {
+          "mode": "Calculation method",
+          "period": "History period",
+          "since": "Calibration start time (optional)",
+          "clear_since": "Clear the start time on save",
+          "flow_action": "Action"
+        },
+        "data_description": {
+          "mode": "Direct calculation uses estimated power. Automatic calibration learns a baseline from past readings. Save the draft, then choose Finish to apply it.",
+          "period": "Automatic calibration only. The system limit follows Recorder settings. Other periods stay fixed. Gaps, exclusions and purges may reduce the available history.",
+          "since": "Leave blank to use all available history in the selected period.",
+          "clear_since": "Turn on to ignore the date and time above when you save."
+        }
       }
     },
     "error": {
+      "solar_sources_required": "Select Estimated Power and Actual Power under Measurement Types before enabling optimizable power.",
+      "solar_in_use": "Turn off ecoSolarMonitor optimizable power before deselecting the monitor or either power measurement.",
+      "solar_recorder_required": "Enable Recorder to use automatic calibration.",
       "extra_name_required": "Enter an entity name.",
       "aggregate_sources_required": "Select at least two source entities.",
       "no_source_entities": "No compatible source entities are available.",
@@ -525,6 +545,7 @@
       "settings_transformer_verify_failed": "The device readback for the current transformer in this group does not match your selection. Retry."
     },
     "abort": {
+      "solar_unavailable": "Select ecoSolarMonitor on a local ecoMain with confirmed firmware 140 or later.",
       "user_cancelled": "Cancelled.",
       "settings_unavailable": "These settings require an available ecoMain client in local mode."
     }
@@ -534,7 +555,36 @@
       "message": "ecoMain firmware {version} is unsupported. Update to version {minimum} or later."
     }
   },
+  "common": {
+    "solar_off": "Off",
+    "solar_direct": "Direct calculation",
+    "solar_day": "{days} day",
+    "solar_days": "{days} days",
+    "solar_system": "{duration} (system maximum)",
+    "solar_no_purge": "{duration} (system retention setting, automatic purge off)",
+    "solar_fixed": "Your fixed period is {saved}. Recorder currently allows {effective}. Leave the period blank to keep your fixed choice.",
+    "solar_short": "The history period is short. Calibration still needs readings at several power levels.",
+    "solar_no_recorder": "Recorder is unavailable. Automatic calibration needs Recorder. You can turn the feature off or use direct calculation.",
+    "solar_ready": "Calibrated",
+    "solar_learning": "Learning",
+    "solar_frozen": "Using the last calibration",
+    "solar_unavailable": "Calibration unavailable",
+    "solar_coverage": "Valid days in the last {duration} – {valid}",
+    "solar_updated": "Last calibration {time}",
+    "solar_coefficients": "Slope {slope} · Offset {offset} W",
+    "solar_insufficient_history": "Waiting for more days or a wider range of power readings.",
+    "solar_downward_shift": "The new baseline is much lower. Waiting for normal output to return. If the installation changed, set the start time to when it changed.",
+    "solar_expired": "The last calibration expired. Waiting for enough representative data to recalibrate.",
+    "solar_history_unavailable": "Check that Recorder is running and neither power sensor is excluded."
+  },
   "selector": {
+    "solar_calibration_mode": {
+      "options": {
+        "off": "Off",
+        "direct": "Direct calculation",
+        "auto": "Automatic calibration"
+      }
+    },
     "mode": {
       "options": {
         "auto": "Automatic Discovery (Local)",
@@ -568,7 +618,8 @@
         "add_formula": "Add Formula Entity",
         "edit_formula": "Edit Formula Entity",
         "channel_configuration": "Channel Configuration",
-        "solar_configuration": "ecoSolarMonitor Configuration"
+        "solar_configuration": "ecoSolarMonitor Configuration",
+        "solar_calibration": "ecoSolarMonitor Optimizable Power"
       }
     },
     "extra_entity_operation": {

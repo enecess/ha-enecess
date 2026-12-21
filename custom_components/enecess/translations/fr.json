@@ -492,9 +492,29 @@
           "capacity": "Saisissez la puissance nominale du champ photovoltaïque aux STC sous forme de nombre entier.",
           "temperature_coefficient": "Utilisez la valeur de la fiche technique du module, avec trois décimales au maximum."
         }
+      },
+      "solar_calibration": {
+        "title": "Puissance optimisable de l’ecoSolarMonitor",
+        "description": "**État actuel** · {status}\n\n{history}",
+        "data": {
+          "mode": "Méthode de calcul",
+          "period": "Période d’historique",
+          "since": "Début de l’étalonnage (facultatif)",
+          "clear_since": "Effacer la date et l’heure de début à l’enregistrement",
+          "flow_action": "Action"
+        },
+        "data_description": {
+          "mode": "Le calcul direct utilise la puissance estimée. L’étalonnage automatique détermine la puissance de référence à partir des mesures passées. Enregistrez le brouillon, puis choisissez « Terminer » pour l’appliquer.",
+          "period": "Uniquement pour l’étalonnage automatique. Le maximum du système suit la durée de conservation de Recorder. Les autres durées restent fixes. Les interruptions, les exclusions et les purges peuvent réduire l’historique disponible.",
+          "since": "Laissez ce champ vide pour utiliser tout l’historique disponible sur la période choisie.",
+          "clear_since": "Activez cette option pour ignorer la date et l’heure ci-dessus lors de l’enregistrement."
+        }
       }
     },
     "error": {
+      "solar_sources_required": "Sélectionnez la puissance estimée et la puissance réelle dans « Types de mesures » avant d’activer la puissance optimisable.",
+      "solar_in_use": "Désactivez la puissance optimisable de l’ecoSolarMonitor avant de désélectionner l’appareil ou l’une des deux mesures de puissance.",
+      "solar_recorder_required": "Activez Recorder pour utiliser l’étalonnage automatique.",
       "extra_name_required": "Saisissez un nom pour l’entité.",
       "aggregate_sources_required": "Sélectionnez au moins deux entités sources.",
       "no_source_entities": "Aucune entité source compatible n'est disponible.",
@@ -525,6 +545,7 @@
       "settings_transformer_verify_failed": "La valeur relue pour le transformateur de courant dans ce groupe ne correspond pas à votre sélection. Réessayez."
     },
     "abort": {
+      "solar_unavailable": "Sélectionnez l’ecoSolarMonitor sur un ecoMain local dont la version du micrologiciel est confirmée comme étant au moins 140.",
       "user_cancelled": "Annulé.",
       "settings_unavailable": "Ces réglages nécessitent un client ecoMain disponible en mode local."
     }
@@ -534,7 +555,36 @@
       "message": "Le micrologiciel {version} d’ecoMain n’est pas pris en charge. Passez à la version {minimum} ou ultérieure."
     }
   },
+  "common": {
+    "solar_off": "Désactivé",
+    "solar_direct": "Calcul direct",
+    "solar_day": "{days} jour",
+    "solar_days": "{days} jours",
+    "solar_system": "{duration} (maximum du système)",
+    "solar_no_purge": "{duration} (durée de conservation du système, purge automatique désactivée)",
+    "solar_fixed": "La période fixe enregistrée est de {saved}. Le système permet actuellement d’utiliser {effective}. Laissez ce champ vide pour conserver la période fixe.",
+    "solar_short": "L’historique est court. L’étalonnage nécessite des mesures à plusieurs niveaux de puissance.",
+    "solar_no_recorder": "Recorder est indisponible. L’étalonnage automatique nécessite Recorder. Vous pouvez désactiver la fonction ou choisir le calcul direct.",
+    "solar_ready": "Étalonnage terminé",
+    "solar_learning": "Apprentissage en cours",
+    "solar_frozen": "Dernier étalonnage maintenu",
+    "solar_unavailable": "Étalonnage indisponible",
+    "solar_coverage": "Jours valides sur une période de {duration} – {valid}",
+    "solar_updated": "Dernier étalonnage le {time}",
+    "solar_coefficients": "Pente {slope} · Décalage {offset} W",
+    "solar_insufficient_history": "Il manque des jours valides ou des mesures à différents niveaux de puissance.",
+    "solar_downward_shift": "La nouvelle référence est nettement plus basse. L’étalonnage attend le retour à une production normale. Si l’installation a changé, indiquez la date et l’heure de la modification comme début.",
+    "solar_expired": "Le dernier étalonnage a expiré. Un nouvel étalonnage aura lieu dès que les mesures représentatives seront suffisantes.",
+    "solar_history_unavailable": "Vérifiez que Recorder fonctionne et qu’aucun des deux capteurs de puissance n’est exclu."
+  },
   "selector": {
+    "solar_calibration_mode": {
+      "options": {
+        "off": "Désactivé",
+        "direct": "Calcul direct",
+        "auto": "Étalonnage automatique"
+      }
+    },
     "mode": {
       "options": {
         "auto": "Découverte automatique (local)",
@@ -568,7 +618,8 @@
         "add_formula": "Ajouter une entité de formule",
         "edit_formula": "Modifier une entité de formule",
         "channel_configuration": "Configuration des canaux",
-        "solar_configuration": "Configuration ecoSolarMonitor"
+        "solar_configuration": "Configuration ecoSolarMonitor",
+        "solar_calibration": "Puissance optimisable de l’ecoSolarMonitor"
       }
     },
     "extra_entity_operation": {

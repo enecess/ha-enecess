@@ -29,6 +29,7 @@ from ..registry import (
     async_remove_deselected_entries,
     async_remove_unconfigured_registry_entries,
 )
+from .ecomain.calibration import SolarCalibrationFlowMixin
 from .ecomain.cloud import CloudOptionsMixin
 from .ecomain.extras import ExtraEntityFlowMixin
 from .ecomain.formula import FormulaFlowMixin
@@ -50,6 +51,7 @@ class EnecessOptionsFlow(
     ExtraEntityFlowMixin,
     FormulaFlowMixin,
     SettingsFlowMixin,
+    SolarCalibrationFlowMixin,
     config_entries.OptionsFlow,
 ):
     """Handle mutable enecess options."""

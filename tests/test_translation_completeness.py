@@ -25,6 +25,42 @@ def placeholders(value):
 
 
 class TranslationCompletenessTests(unittest.TestCase):
+    def test_solar_calibration_page_and_controls_in_all_locales(self):
+        for language in ("de", "en", "fr", "it", "pl", "zh-Hans"):
+            with self.subTest(language=language):
+                path = ROOT / "translations" / f"{language}.json"
+                resources = json.loads(path.read_text(encoding="utf-8"))
+                selectors = resources["selector"]
+                options = resources["options"]
+                step = options["step"]["solar_calibration"]
+                self.assertEqual(
+                    step["title"], selectors["extra_action"]["options"]["solar_calibration"]
+                )
+                self.assertEqual(
+                    set(step["data"]), {"mode", "period", "since", "clear_since", "flow_action"}
+                )
+                self.assertEqual(
+                    set(step["data_description"]), {"mode", "period", "since", "clear_since"}
+                )
+                self.assertEqual(
+                    set(selectors["solar_calibration_mode"]["options"]), {"off", "direct", "auto"}
+                )
+                self.assertEqual(placeholders(step["description"]), {"status", "history"})
+                self.assertTrue(
+                    {"solar_sources_required", "solar_in_use", "solar_recorder_required"}
+                    <= options["error"].keys()
+                )
+                if language == "zh-Hans":
+                    self.assertEqual(step["title"], "ecoSolarMonitor 可优化功率")
+                    self.assertEqual(step["data"]["since"], "校准起始时间（可选）")
+                    self.assertEqual(step["data"]["clear_since"], "保存时清空起始时间")
+                    self.assertEqual(
+                        step["data_description"]["since"], "留空时使用所选周期内的全部可用历史数据。"
+                    )
+                    self.assertEqual(
+                        step["data_description"]["clear_since"], "开启后，本次保存将忽略上方日期和时间。"
+                    )
+
     def test_all_languages_match_source_keys_and_placeholders(self):
         source = flatten(json.loads((ROOT / "strings.json").read_text(encoding="utf-8")))
         paths = sorted((ROOT / "translations").glob("*.json"))

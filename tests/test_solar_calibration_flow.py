@@ -1,0 +1,280 @@
+"""Exercise the calibration draft through the displayed options forms."""
+
+from copy import deepcopy
+from datetime import UTC, datetime
+from importlib import import_module
+import json
+from types import SimpleNamespace
+import unittest
+from unittest.mock import Mock, patch
+
+from flow_test_support import load_flow, submit_values
+from test_translation_completeness import ROOT, flatten
+
+SINCE = "2026-12-18T06:30:00+00:00"
+LOCAL = "2026-12-18 14:30:00"
+
+
+class SolarCalibrationFlowTests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        self.ConfigFlow = load_flow(self)
+        history = import_module("custom_components.enecess.ecomain.solar.history")
+        self.Retention = history.Retention
+        self.retention = self.enterContext(
+            patch.object(history, "recorder_retention", return_value=self.Retention(10, True))
+        )
+        self.enterContext(patch("custom_components.enecess.flows.options.async_remove_deselected_entries"))
+
+        async def translated(hass, language, category, integrations):
+            path = ROOT / "translations" / f"{language}.json"
+            return flatten(json.loads(path.read_text(encoding="utf-8"))[category],
+                           f"component.enecess.{category}")
+
+        translations = import_module("homeassistant.helpers.translation")
+        translations.async_get_translations.side_effect = translated
+
+    def options(self, *, firmware=140, mode="manual", device="ecomain", **options):
+        entry = SimpleNamespace(
+            entry_id="fictional-calibration",
+            data={
+                "device_type": device,
+                "mode": mode,
+                "ecomain_serial": "FICTIONAL-CALIBRATION",
+                "ecomain_host": "192.0.2.22",
+                "ecomain_firmware_version": firmware,
+                "ecomain_selected_slaves": [4],
+            },
+            options=options,
+        )
+        flow = self.ConfigFlow.async_get_options_flow(entry)
+        flow.context = {}
+        flow.hass = SimpleNamespace(config=SimpleNamespace(language="zh-Hans"))
+        flow._update_entry_data = Mock()
+        return flow
+
+    async def submit(self, flow, form, **values):
+        step = getattr(flow, "async_step_" + form["step_id"])
+        return await step(submit_values(form, values))
+
+    async def editor(self, flow, menu=None):
+        if menu is None:
+            menu = await flow._show_options_menu()
+        actions = menu["data_schema"].schema["extra_action"].config["options"]
+        self.assertIn("solar_calibration", actions)
+        self.assertEqual(actions[actions.index("solar_configuration") + 1], "solar_calibration")
+        return await self.submit(flow, menu, extra_action="solar_calibration")
+
+    async def test_only_local_solar_and_both_sources(self):
+        for params in (
+            {"mode": "cloud"}, {"device": "ecoplug"}, {"firmware": 139},
+            {"firmware": None}, {"ecomain_selected_slaves": []},
+        ):
+            with self.subTest(params=params):
+                flow = self.options(**params)
+                rejected = await flow.async_step_solar_calibration()
+                self.assertEqual(rejected["type"], "abort")
+        for mode in ("direct", "auto"):
+            for source in ("solar_estimated_power", "solar_actual_power"):
+                with self.subTest(mode=mode, source=source):
+                    flow = self.options(solar_measurement_types=[source])
+                    page = await self.editor(flow)
+                    self.assertEqual(submit_values(page, {})["mode"], "off")
+                    error = await self.submit(flow, page, mode=mode)
+                    self.assertEqual(error["errors"], {"base": "solar_sources_required"})
+                    self.assertNotIn("solar_calibration", flow._options)
+
+                    flow = self.options()
+                    menu = await self.submit(flow, await self.editor(flow), mode=mode)
+                    blocked = await self.submit(flow, menu, ecomain_selected_slaves=[])
+                    self.assertEqual(blocked["errors"], {"base": "solar_in_use"})
+                    measurements = await self.submit(flow, blocked, extra_action="measurement_types")
+                    blocked = await self.submit(flow, measurements, solar_measurement_types=[source])
+                    self.assertEqual(blocked["errors"], {"base": "solar_in_use"})
+                    menu = await self.submit(flow, blocked, flow_action="cancel")
+                    menu = await self.submit(flow, await self.editor(flow, menu), mode="off")
+                    finished = await self.submit(flow, menu, ecomain_selected_slaves=[])
+                    self.assertEqual(finished["data"]["ecomain_selected_slaves"], [])
+
+    async def test_capability_loss_preserves_draft_and_dependencies(self):
+        saved = {"mode": "auto", "period": "7", "since": SINCE}
+        for firmware in (None, 139):
+            with self.subTest(firmware=firmware):
+                flow = self.options(firmware=firmware, solar_calibration=saved)
+                menu = await flow._show_options_menu()
+                actions = menu["data_schema"].schema["extra_action"].config["options"]
+                self.assertNotIn("solar_calibration", actions)
+                blocked = await self.submit(flow, menu, ecomain_selected_slaves=[])
+                self.assertEqual(blocked.get("errors"), {"base": "solar_in_use"})
+                form = await self.submit(flow, blocked, extra_action="measurement_types")
+                menu = await self.submit(flow, form, measurement_types=["power"])
+                result = await self.submit(flow, menu)
+                self.assertEqual(result["data"]["solar_calibration"], saved)
+
+    async def test_retention_presets_and_fixed_recovery(self):
+        for days, fixed in (
+            (1, []), (2, []), (3, []), (5, [3]), (7, [3]), (10, [3, 7]),
+            (14, [3, 7]), (30, [3, 7, 14]),
+        ):
+            with self.subTest(days=days):
+                self.retention.return_value = self.Retention(days, True)
+                flow = self.options()
+                page = await self.editor(flow)
+                choices = page["data_schema"].schema["period"].config["options"]
+                self.assertEqual([item["label"] for item in choices],
+                                 [*(f"{n} 天" for n in fixed), f"{days} 天（系统最高）"])
+                if days < 3:
+                    self.assertIn("偏短", page["description_placeholders"]["history"])
+                default = "14" if days == 30 else "system"
+                self.assertEqual(submit_values(page, {})["period"], default)
+                menu = await self.submit(flow, page, mode="auto")
+                result = await self.submit(flow, menu)
+                self.assertEqual(result["data"]["solar_calibration"], {"mode": "auto", "period": default})
+
+        for cap in (7, 14):
+            with self.subTest(cap=cap):
+                flow = self.options(solar_calibration={"mode": "auto", "period": "14"})
+                for days in (30, cap, 30):
+                    self.retention.return_value = self.Retention(days, True)
+                    page = await self.editor(flow)
+                    if days == 30:
+                        self.assertEqual(submit_values(page, {})["period"], "14")
+                    else:
+                        self.assertNotIn("period", submit_values(page, {}))
+                        hint = page["description_placeholders"]["history"]
+                        self.assertIn("固定 14 天", hint)
+                        self.assertIn(f"使用 {cap} 天", hint)
+                    menu = await self.submit(flow, page)
+                    result = await self.submit(flow, menu)
+                    self.assertEqual(result["data"]["solar_calibration"]["period"], "14")
+                    flow = self.options(**result["data"])
+
+                self.retention.return_value = self.Retention(cap, True)
+                menu = await self.submit(flow, await self.editor(flow), period="system")
+                result = await self.submit(flow, menu)
+                self.assertEqual(result["data"]["solar_calibration"]["period"], "system")
+
+        self.retention.return_value = self.Retention(10, False)
+        page = await self.editor(self.options())
+        self.assertEqual(page["data_schema"].schema["period"].config["options"][-1]["label"],
+                         "10 天（系统保留设置，自动清理已关闭）")
+
+    async def test_no_recorder_keeps_existing_auto_and_allows_direct(self):
+        self.retention.return_value = None
+        flow = self.options()
+        page = await self.editor(flow)
+        self.assertNotIn("period", page["data_schema"].schema)
+        self.assertIn("Recorder", page["description_placeholders"]["history"])
+        error = await self.submit(flow, page, mode="auto")
+        self.assertEqual(error["errors"], {"base": "solar_recorder_required"})
+        menu = await self.submit(flow, error, mode="direct", since=LOCAL)
+        self.assertEqual((await self.submit(flow, menu))["data"]["solar_calibration"], {"mode": "direct"})
+
+        saved = {"mode": "auto", "period": "7", "since": SINCE}
+        flow = self.options(solar_calibration=saved.copy())
+        page = await self.editor(flow)
+        self.assertEqual(submit_values(page, {})["mode"], "auto")
+        menu = await self.submit(flow, page, since=LOCAL)
+        self.assertEqual((await self.submit(flow, menu))["data"]["solar_calibration"], saved)
+
+    async def test_status_uses_effective_runtime_not_unsaved_mode(self):
+        flow = self.options(solar_calibration={"mode": "auto", "period": "system"})
+        active = SimpleNamespace(
+            status="ready", reason=None, valid_days=8, effective_days=10,
+            updated_at=datetime(2026, 12, 18, 6, 30, tzinfo=UTC),
+            line=SimpleNamespace(slope=0.9, offset_w=-100),
+        )
+        flow._entry.runtime_data = SimpleNamespace(solar=active)
+        menu = await self.submit(flow, await self.editor(flow), mode="off")
+        page = await self.editor(flow, menu)
+        self.assertEqual(submit_values(page, {})["mode"], "off")
+        status = page["description_placeholders"]["status"]
+        for text in ("已校准 · 近 10 天中有 8 个有效日", LOCAL, "0.9", "-100 W"):
+            self.assertIn(text, status)
+        for state, reason, expected in (
+            ("frozen", "downward_shift", "下移"),
+            ("learning", "expired", "过期"),
+            ("learning", "insufficient_history", "不足"),
+            ("unavailable", "history_unavailable", "排除"),
+        ):
+            with self.subTest(reason=reason):
+                active.status, active.reason = state, reason
+                if state != "frozen":
+                    active.line = None
+                menu = await self.submit(flow, page, flow_action="cancel")
+                page = await self.editor(flow, menu)
+                status = page["description_placeholders"]["status"]
+                self.assertIn(expected, status)
+                self.assertEqual("-100 W" in status, state == "frozen")
+
+    async def test_clear_is_single_use_and_cancel_preserves_entry(self):
+        flow = self.options(solar_calibration={"mode": "auto", "period": "7", "since": SINCE})
+        original = deepcopy(flow._entry.options)
+        page = await self.editor(flow)
+        fields = list(map(str, page["data_schema"].schema))
+        self.assertEqual(fields, ["mode", "period", "since", "clear_since", "flow_action"])
+        self.assertEqual(page["data_schema"].schema["flow_action"].config["options"],
+                         ["save", "back", "cancel"])
+        for action in ("back", "cancel"):
+            menu = await self.submit(flow, page, flow_action=action, since="2026-12-20 01:00:00",
+                                     clear_since=True, period="system")
+            page = await self.editor(flow, menu)
+            defaults = submit_values(page, {})
+            self.assertEqual(defaults["period"], "7")
+            self.assertFalse(defaults["clear_since"])
+            self.assertNotIn("since", defaults)
+            marker = next(key for key in page["data_schema"].schema if str(key) == "since")
+            self.assertEqual(marker.description["suggested_value"], LOCAL)
+        menu = await self.submit(flow, page, since=LOCAL, clear_since=False)
+        self.assertEqual(flow._options["solar_calibration"]["since"], SINCE)
+        page = await self.editor(flow, menu)
+        menu = await self.submit(flow, page, since=LOCAL, clear_since=True, period="system")
+        self.assertEqual(flow._options["solar_calibration"], {"mode": "auto", "period": "system"})
+        page = await self.editor(flow, menu)
+        self.assertFalse(submit_values(page, {})["clear_since"])
+        marker = next(key for key in page["data_schema"].schema if str(key) == "since")
+        self.assertFalse(marker.description)
+        menu = await self.submit(flow, page, flow_action="cancel")
+        result = await self.submit(flow, menu, extra_action="cancel")
+        self.assertEqual(result["reason"], "user_cancelled")
+        self.assertEqual(flow._entry.options, original)
+        flow._update_entry_data.assert_not_called()
+
+    async def test_inactive_modes_preserve_limits_unless_explicitly_cleared(self):
+        stamp = "2026-12-18T06:30:00.123456+00:00"
+        saved = {"mode": "auto", "period": "7", "since": stamp}
+        for mode in ("off", "direct"):
+            with self.subTest(mode=mode):
+                flow = self.options(solar_calibration=saved.copy())
+                page = await self.editor(flow)
+                menu = await self.submit(flow, page, since=LOCAL)
+                self.assertEqual(flow._options["solar_calibration"], saved)
+                page = await self.editor(flow, menu)
+                menu = await self.submit(flow, page, mode=mode, period="system", since="2026-12-16 14:30:00")
+                result = await self.submit(flow, menu)
+                self.assertEqual(result["data"]["solar_calibration"], {**saved, "mode": mode})
+                flow = self.options(**result["data"])
+                page = await self.editor(flow)
+                menu = await self.submit(flow, page, clear_since=True, since=LOCAL)
+                result = await self.submit(flow, menu)
+                self.assertEqual(result["data"]["solar_calibration"], {"mode": mode, "period": "7"})
+
+    async def test_set_edit_blank_clear_and_restart(self):
+        flow = self.options()
+        for values, expected in (
+            ({"since": LOCAL}, SINCE),
+            ({"since": "2026-12-15 07:00:00"}, "2026-12-14T23:00:00+00:00"),
+            ({}, None),
+            ({"since": LOCAL}, SINCE),
+            ({"since": LOCAL, "clear_since": True}, None),
+            ({}, None),
+            ({"since": "2026-12-21 14:30:00"}, "2026-12-21T06:30:00+00:00"),
+        ):
+            with self.subTest(values=values):
+                page = await self.editor(flow)
+                menu = await self.submit(flow, page, mode="auto", **values)
+                finished = await self.submit(flow, menu)
+                saved = {"mode": "auto", "period": "system"}
+                if expected:
+                    saved["since"] = expected
+                self.assertEqual(finished["data"]["solar_calibration"], saved)
+                flow = self.options(**finished["data"])

@@ -492,9 +492,29 @@
           "capacity": "Geben Sie die Nennleistung der PV-Anlage bei STC als ganze Zahl ein.",
           "temperature_coefficient": "Verwenden Sie den Wert aus dem Moduldatenblatt mit bis zu drei Nachkommastellen."
         }
+      },
+      "solar_calibration": {
+        "title": "Optimierbare Leistung des ecoSolarMonitor",
+        "description": "**Aktueller Status** · {status}\n\n{history}",
+        "data": {
+          "mode": "Berechnungsmethode",
+          "period": "Verlaufszeitraum",
+          "since": "Beginn der Kalibrierung (optional)",
+          "clear_since": "Startzeit beim Speichern löschen",
+          "flow_action": "Aktion"
+        },
+        "data_description": {
+          "mode": "Die direkte Berechnung verwendet die geschätzte Leistung. Die automatische Kalibrierung ermittelt die Referenzleistung aus früheren Messwerten. Speichern Sie den Entwurf und wählen Sie „Fertigstellen“, um ihn zu übernehmen.",
+          "period": "Nur für die automatische Kalibrierung. Das Systemmaximum folgt der Aufbewahrungsdauer von Recorder. Andere Zeiträume bleiben fest. Lücken, Ausschlüsse oder eine Bereinigung können den Verlauf verkürzen.",
+          "since": "Lassen Sie das Feld leer, um alle verfügbaren Daten im gewählten Zeitraum zu verwenden.",
+          "clear_since": "Bei aktivierter Option werden Datum und Uhrzeit oben beim Speichern ignoriert."
+        }
       }
     },
     "error": {
+      "solar_sources_required": "Wählen Sie unter „Messgrößen“ die geschätzte und die tatsächliche Leistung aus, um die optimierbare Leistung zu aktivieren.",
+      "solar_in_use": "Deaktivieren Sie die optimierbare Leistung des ecoSolarMonitor, bevor Sie das Gerät oder eine der beiden Leistungsmessungen abwählen.",
+      "solar_recorder_required": "Aktivieren Sie Recorder für die automatische Kalibrierung.",
       "extra_name_required": "Geben Sie einen Entitätsnamen ein.",
       "aggregate_sources_required": "Wählen Sie mindestens zwei Quellentitäten aus.",
       "no_source_entities": "Keine kompatiblen Quellentitäten verfügbar.",
@@ -525,6 +545,7 @@
       "settings_transformer_verify_failed": "Der zurückgelesene Wert für den Stromwandler in dieser Gruppe entspricht nicht Ihrer Auswahl. Erneut versuchen."
     },
     "abort": {
+      "solar_unavailable": "Wählen Sie bei einem lokalen ecoMain mit bestätigter Firmware ab Version 140 den ecoSolarMonitor aus.",
       "user_cancelled": "Abgebrochen.",
       "settings_unavailable": "Diese Einstellungen benötigen einen verfügbaren ecoMain-Client im lokalen Modus."
     }
@@ -534,7 +555,36 @@
       "message": "ecoMain-Firmware {version} wird nicht unterstützt. Aktualisiere auf Version {minimum} oder neuer."
     }
   },
+  "common": {
+    "solar_off": "Aus",
+    "solar_direct": "Direkte Berechnung",
+    "solar_day": "{days} Tag",
+    "solar_days": "{days} Tage",
+    "solar_system": "{duration} (Systemmaximum)",
+    "solar_no_purge": "{duration} (Aufbewahrungsdauer des Systems, automatische Bereinigung aus)",
+    "solar_fixed": "Gespeicherter fester Zeitraum – {saved}. Aktuell nutzbar – {effective}. Lassen Sie das Feld leer, um die feste Auswahl beizubehalten.",
+    "solar_short": "Der Verlauf ist kurz. Die Kalibrierung benötigt Messwerte bei verschiedenen Leistungen.",
+    "solar_no_recorder": "Recorder ist nicht verfügbar. Die automatische Kalibrierung benötigt Recorder. Sie können die Funktion ausschalten oder die direkte Berechnung wählen.",
+    "solar_ready": "Kalibriert",
+    "solar_learning": "Lernphase",
+    "solar_frozen": "Letzte Kalibrierung wird weiterverwendet",
+    "solar_unavailable": "Kalibrierung nicht verfügbar",
+    "solar_coverage": "Zeitraum {duration} · Gültige Tage {valid}",
+    "solar_updated": "Letzte Kalibrierung {time}",
+    "solar_coefficients": "Steigung {slope} · Versatz {offset} W",
+    "solar_insufficient_history": "Es fehlen gültige Tage oder Messwerte bei unterschiedlichen Leistungen.",
+    "solar_downward_shift": "Die neue Referenzleistung ist deutlich niedriger. Die Kalibrierung wartet auf normale Erträge. Falls Sie die Anlage geändert haben, geben Sie den Änderungszeitpunkt als Startzeit an.",
+    "solar_expired": "Die letzte Kalibrierung ist abgelaufen. Die Neukalibrierung beginnt, sobald genügend repräsentative Messwerte vorliegen.",
+    "solar_history_unavailable": "Prüfen Sie, ob Recorder läuft und keiner der beiden Leistungssensoren ausgeschlossen ist."
+  },
   "selector": {
+    "solar_calibration_mode": {
+      "options": {
+        "off": "Aus",
+        "direct": "Direkte Berechnung",
+        "auto": "Automatische Kalibrierung"
+      }
+    },
     "mode": {
       "options": {
         "auto": "Automatische Erkennung (Lokal)",
@@ -568,7 +618,8 @@
         "add_formula": "Formelentität hinzufügen",
         "edit_formula": "Formelentität bearbeiten",
         "channel_configuration": "Kanalkonfiguration",
-        "solar_configuration": "ecoSolarMonitor-Konfiguration"
+        "solar_configuration": "ecoSolarMonitor-Konfiguration",
+        "solar_calibration": "Optimierbare Leistung des ecoSolarMonitor"
       }
     },
     "extra_entity_operation": {

@@ -229,7 +229,7 @@ class SolarFlowTests(unittest.IsolatedAsyncioTestCase):
         for firmware, mode, selected, expected in [
             (136, "manual", [4], set()),
             (139, "manual", [4], {"channel_configuration"}),
-            (140, "manual", [4], {"channel_configuration", "solar_configuration"}),
+            (140, "manual", [4], {"channel_configuration", "solar_configuration", "solar_calibration"}),
             (140, "manual", [], {"channel_configuration"}),
             (140, "cloud", [1], set()),
         ]:
@@ -249,6 +249,7 @@ class SolarFlowTests(unittest.IsolatedAsyncioTestCase):
                         "channel_phases",
                         "channel_configuration",
                         "solar_configuration",
+                        "solar_calibration",
                     },
                     expected,
                 )

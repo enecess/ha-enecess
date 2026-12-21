@@ -21,7 +21,6 @@ from ...ecomain.const import (
     CONF_ECOMAIN_AVAILABLE_SLAVES,
     CONF_ECOMAIN_PHASE_FIRMWARE_VERSION,
     CONF_ECOMAIN_SOLAR_DEVICE_INDEX,
-    CONF_ECOMAIN_SOLAR_FIRMWARE_VERSION,
     CONST_ECOMAIN_SELECTED_SLAVES,
     CONST_ECOMAIN_SERIAL,
     CONST_EXTRA_ACTION,
@@ -34,9 +33,9 @@ from ...ecomain.const import (
     CONST_SOLAR_MEASUREMENT_TYPES,
 )
 from ...ecomain.extras.model import selection_removes_extra_sources
-from ...ecomain.selection import get_entry_measurement_types, get_entry_slaves
+from ...ecomain.selection import get_entry_measurement_types
 from ..navigation import navigable_step
-from .measurements import has_measurements
+from .measurements import has_measurements, removes_calibration_sources
 
 
 def modbus_polling_fields(
@@ -235,6 +234,8 @@ class EcoMainOptionsMenuMixin:
                 int(index) for index in user_input[CONST_ECOMAIN_SELECTED_SLAVES]
             )
             proposed = {**self._options, CONST_ECOMAIN_SELECTED_SLAVES: selected}
+            if removes_calibration_sources(self._entry.data, self._options, proposed):
+                return await self._show_options_menu({"base": "solar_in_use"})
             if selection_removes_extra_sources(
                 self._entry.data, self._options, proposed
             ):
@@ -259,6 +260,8 @@ class EcoMainOptionsMenuMixin:
         if action == "solar_configuration":
             self._solar_values = {}
             return await self.async_step_solar_configuration()
+        if action == "solar_calibration":
+            return await self.async_step_solar_calibration()
         if action == CONST_EXTRA_ACTION_ADD_TRANSFORM:
             return await self.async_step_extra_transform()
         if action == CONST_EXTRA_ACTION_ADD_AGGREGATE:
@@ -278,12 +281,8 @@ class EcoMainOptionsMenuMixin:
             and (self._firmware_version or 0) >= CONF_ECOMAIN_PHASE_FIRMWARE_VERSION
         ):
             actions.append("channel_configuration")
-            if (
-                self._firmware_version >= CONF_ECOMAIN_SOLAR_FIRMWARE_VERSION
-                and CONF_ECOMAIN_SOLAR_DEVICE_INDEX
-                in get_entry_slaves(self._entry.data, self._options)
-            ):
-                actions.append("solar_configuration")
+            if self._solar_options_available:
+                actions.extend(("solar_configuration", "solar_calibration"))
         if self._extra_entities:
             actions.append(CONST_EXTRA_ACTION_REMOVE)
         selected_slaves = [
