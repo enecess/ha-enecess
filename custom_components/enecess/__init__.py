@@ -26,7 +26,8 @@ from .ecomain.const import (
     CONST_ECOMAIN_HOST,
     CONST_ECOMAIN_PORT,
 )
-from .ecomain.selection import build_entry_specs
+from .ecomain.selection import build_entry_specs, eligible_calibration
+from .ecomain.solar.runtime import SolarCalibrationRuntime, calibration_store
 from .ecoplug.coordinator import EcoPlugCloudCoordinator
 from .registry import (
     async_remove_unconfigured_registry_entries as _async_remove_unconfigured_registry_entries,
@@ -38,13 +39,15 @@ PLATFORMS: tuple[Platform, ...] = (Platform.SENSOR, Platform.SWITCH)
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: EnecessConfigEntry) -> None:
-    """Delete entry-owned cumulative cloud energy when its entry is removed."""
-    if (
-        entry.data.get(CONST_DEVICE_TYPE) == CONST_DEVICE_ECOMAIN
-        and entry.data.get(CONST_ADD_MODE) == CONST_ADD_MODE_CLOUD
-    ):
+    """Remove persistent entry data, including calibration after switching it off."""
+    if entry.data.get(CONST_DEVICE_TYPE) != CONST_DEVICE_ECOMAIN:
+        return
+    if entry.data.get(CONST_ADD_MODE) == CONST_ADD_MODE_CLOUD:
         energy_store = CloudEnergyStore(hass, entry)
         await energy_store.async_remove()
+    else:
+        store = calibration_store(hass, entry)
+        await store.async_remove()
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: EnecessConfigEntry) -> bool:
@@ -114,6 +117,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: EnecessConfigEntry) -> b
 
     setup_complete = False
     platforms_started = False
+    solar = None
     try:
         await coordinator.async_config_entry_first_refresh()
         if isinstance(coordinator, EcoMainModbusCoordinator):
@@ -122,14 +126,21 @@ async def async_setup_entry(hass: HomeAssistant, entry: EnecessConfigEntry) -> b
                 hass.config_entries.async_update_entry(
                     entry, data={**entry.data, CONST_ECOMAIN_FIRMWARE_VERSION: firmware}
                 )
-        entry.runtime_data = EnecessRuntimeData(coordinator, client)
+            options = eligible_calibration(entry.data, entry.options)
+            if options.mode == "auto":
+                solar = SolarCalibrationRuntime(hass, entry, options)
+        entry.runtime_data = EnecessRuntimeData(coordinator, client, solar)
         _async_remove_unconfigured_registry_entries(hass, entry)
         platforms_started = True
         await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+        if solar is not None:
+            await solar.async_start()
         if client is not None:
 
             async def _async_close_on_stop(event: Event) -> None:
-                """Release the socket when HA stops without unloading entries."""
+                """Stop calibration and polling before releasing the socket."""
+                if solar is not None:
+                    await solar.async_shutdown()
                 await coordinator.async_shutdown()
                 await client.async_shutdown()
 
@@ -145,6 +156,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: EnecessConfigEntry) -> b
                 if platforms_started:
                     await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
             finally:
+                if solar is not None:
+                    await solar.async_shutdown()
                 await coordinator.async_shutdown()
                 if client is not None:
                     await client.async_shutdown()
@@ -160,6 +173,8 @@ async def async_unload_entry(hass: HomeAssistant, entry: EnecessConfigEntry) -> 
         return False
     runtime = getattr(entry, "runtime_data", None)
     if runtime is not None:
+        if runtime.solar is not None:
+            await runtime.solar.async_shutdown()
         await runtime.coordinator.async_shutdown()
         if runtime.modbus_client is not None:
             await runtime.modbus_client.async_shutdown()

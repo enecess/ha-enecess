@@ -1,8 +1,14 @@
 """Resolve ecoMain entry selections against local firmware and cloud capabilities."""
 
+from collections.abc import Mapping
 from typing import Any
 
-from ..const import CONST_ADD_MODE, CONST_ADD_MODE_CLOUD
+from ..const import (
+    CONST_ADD_MODE,
+    CONST_ADD_MODE_CLOUD,
+    CONST_DEVICE_ECOMAIN,
+    CONST_DEVICE_TYPE,
+)
 from .const import (
     CONF_ECOMAIN_EXTENDED_FIRMWARE_VERSION,
     CONF_ECOMAIN_SOLAR_DEVICE_INDEX,
@@ -24,12 +30,14 @@ from .model import EnecessSensorDescription, RegisterSpec, build_sensor_descript
 from .solar.model import (
     DEFAULT_SOLAR_MEASUREMENTS,
     SOLAR_MEASUREMENTS,
+    CalibrationOptions,
     build_solar_specs,
+    calibration_options,
 )
 
 
 def get_entry_slaves(
-    entry_data: dict[str, Any], entry_options: dict[str, Any] | None = None
+    entry_data: Mapping[str, Any], entry_options: Mapping[str, Any] | None = None
 ) -> list[int]:
     """Return selected slaves, preferring mutable options."""
     entry_options = entry_options or {}
@@ -51,7 +59,7 @@ def get_entry_measurement_types(
 
 
 def get_entry_solar_measurement_types(
-    entry_options: dict[str, Any] | None = None,
+    entry_options: Mapping[str, Any] | None = None,
 ) -> list[str]:
     """Use solar defaults only when no explicit selection has been saved."""
     return list(
@@ -59,6 +67,49 @@ def get_entry_solar_measurement_types(
             CONST_SOLAR_MEASUREMENT_TYPES, DEFAULT_SOLAR_MEASUREMENTS
         )
     )
+
+
+def eligible_calibration(
+    entry_data: Mapping[str, object],
+    entry_options: Mapping[str, object] | None,
+    *,
+    include_unsupported: bool = False,
+) -> CalibrationOptions:
+    """Resolve calibration only for a selected local monitor with both sources."""
+    firmware = entry_data.get(CONST_ECOMAIN_FIRMWARE_VERSION)
+    supported = (
+        isinstance(firmware, int) and firmware >= CONF_ECOMAIN_SOLAR_FIRMWARE_VERSION
+    )
+    if (
+        not entry_options
+        or entry_data.get(CONST_DEVICE_TYPE) != CONST_DEVICE_ECOMAIN
+        or entry_data.get(CONST_ADD_MODE) == CONST_ADD_MODE_CLOUD
+        or (not include_unsupported and not supported)
+        or CONF_ECOMAIN_SOLAR_DEVICE_INDEX
+        not in normalize_slaves(get_entry_slaves(entry_data, entry_options))
+        or not {"solar_estimated_power", "solar_actual_power"}.issubset(
+            get_entry_solar_measurement_types(entry_options)
+        )
+    ):
+        return CalibrationOptions()
+    return calibration_options(entry_options)
+
+
+def calibration_keys(
+    entry_data: Mapping[str, object],
+    entry_options: Mapping[str, object] | None,
+    *,
+    include_unsupported: bool = False,
+) -> tuple[str, ...]:
+    """Return derived keys, retaining configured identities across downgrades."""
+    options = eligible_calibration(
+        entry_data, entry_options, include_unsupported=include_unsupported
+    )
+    if options.mode == "auto":
+        return "solar_optimizable_power", "solar_calibrated_power"
+    if options.mode == "direct":
+        return ("solar_optimizable_power",)
+    return ()
 
 
 def available_local_measurements(firmware_version: int | None) -> tuple[str, ...]:

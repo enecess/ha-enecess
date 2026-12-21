@@ -1,0 +1,320 @@
+"""Exercise solar calibration through real HA entries, coordinators and storage."""
+
+import asyncio
+from dataclasses import replace
+from datetime import UTC, datetime, timedelta, timezone
+from threading import get_ident
+from unittest.mock import Mock, patch
+
+from homeassistant.config_entries import current_entry
+from homeassistant.helpers.storage import Store
+
+from custom_components import enecess
+from custom_components.enecess.ecomain.solar import runtime as solar
+from custom_components.enecess.ecomain.selection import calibration_keys
+from custom_components.enecess.ecomain.solar.calibration import Calibration, Sample, fit_power
+from custom_components.enecess.ecomain.solar.history import Retention
+from test_ecomain_solar import SolarClient
+from test_runtime import RealHARuntimeFixture
+
+NOW = datetime(2026, 6, 4, 12, tzinfo=timezone(timedelta(hours=2)))
+LINE = Calibration(0.9, -100)
+AUTO = {"mode": "auto", "period": "7"}
+
+
+def trace(slope=0.9, offset=-100):
+    """Three well-covered dates with a 4000 W reference."""
+    return [
+        Sample(
+            datetime(2026, 6, day, 10, tzinfo=UTC) + timedelta(minutes=5 * i),
+            w, slope * w + offset, 0, 0,
+        )
+        for day in (1, 2, 3)
+        for i, w in enumerate(w for w in range(500, 4001, 500) for _ in range(4))
+    ]
+
+
+class SolarCalibrationRuntimeTests(RealHARuntimeFixture):
+    async def asyncSetUp(self):
+        await super().asyncSetUp()
+        self.entry = self.make_entry("local")
+        self.addCleanup(current_entry.reset, current_entry.set(self.entry))
+        self.manager = self.hass.config_entries
+        self.options = {"ecomain_selected_slaves": [4], "solar_calibration": AUTO}
+        self.manager.async_update_entry(self.entry, options=self.options)
+        self.store = Store(self.hass, 1, f"enecess.{self.entry.entry_id}.solar_calibration")
+        self.clock = self.enterContext(patch.object(solar, "dt_util"))
+        self.set_time(NOW)
+        self.policy = self.enterContext(
+            patch.object(solar, "recorder_retention", return_value=Retention(10, True))
+        )
+        self.read = self.enterContext(
+            patch.object(solar, "async_read_samples", return_value=trace())
+        )
+        self.daily = self.enterContext(patch.object(solar, "async_track_time_change"))
+        self.expiry = self.enterContext(patch.object(solar, "async_track_point_in_utc_time"))
+        self.forward = self.enterContext(patch.object(self.manager, "async_forward_entry_setups"))
+        self.unload = self.enterContext(
+            patch.object(self.manager, "async_unload_platforms", return_value=True)
+        )
+        self.reader = self.mocks["read_holding_registers"]
+        self.legacy_reader = self.reader.side_effect
+        self.reader.side_effect = SolarClient().read_holding_registers
+
+    def set_time(self, now):
+        self.clock.now.return_value = now
+        self.clock.utcnow.return_value = now.astimezone(UTC)
+
+    async def start(self):
+        self.assertTrue(await enecess.async_setup_entry(self.hass, self.entry))
+        await self.hass.async_block_till_done(wait_background_tasks=True)
+        return self.entry.runtime_data.solar
+
+    async def unload_entry(self):
+        self.assertTrue(await enecess.async_unload_entry(self.hass, self.entry))
+        await self.entry._async_process_on_unload(self.hass)
+
+    async def test_fit_restore_freeze_and_expiry(self):
+        loop_thread = get_ident()
+
+        def fit(*args, **kwargs):
+            self.assertNotEqual(get_ident(), loop_thread)
+            return fit_power(*args, **kwargs)
+
+        with patch.object(solar, "fit_power", side_effect=fit):
+            runtime = await self.start()
+        self.assertEqual((runtime.status, runtime.line, runtime.valid_days), ("ready", LINE, 3))
+        last_good_time = NOW.astimezone(UTC)
+        self.assertEqual(runtime.updated_at, last_good_time)
+        self.assertIs(runtime.updated_at.tzinfo, UTC)
+        self.read.assert_awaited_once_with(
+            self.hass, self.entry,
+            datetime(2026, 5, 28, 10, tzinfo=UTC),
+            datetime(2026, 6, 3, 22, tzinfo=UTC),
+        )
+        self.assertEqual(self.daily.call_args.kwargs, {"hour": 0, "minute": 10, "second": 0})
+        self.assertEqual(self.expiry.call_args.args[2], last_good_time + timedelta(days=7))
+        saved = await self.store.async_load()
+        self.assertFalse(set(saved) & {"samples", "rows", "history", "daily"})
+        self.assertEqual((saved["period"], saved["effective_days"], saved["since"]), ("7", 7, None))
+
+        self.set_time(NOW + timedelta(days=1))
+        clean = trace()
+        self.read.return_value = [
+            replace(p, actual_w=p.actual_w / 2) if p.start.day == 1 else p for p in clean
+        ]
+        await runtime.async_refresh()
+        self.assertEqual((runtime.status, runtime.line), ("frozen", LINE))
+        self.assertEqual(runtime.reason, "insufficient_history")
+        self.assertEqual(runtime.updated_at, last_good_time)
+        await self.unload_entry()
+
+        self.read.return_value = None
+        restored = await self.start()
+        self.assertEqual((restored.status, restored.line, restored.valid_days), ("frozen", LINE, 3))
+        self.assertEqual(restored.reason, "history_unavailable")
+        self.assertEqual(restored.updated_at, last_good_time)
+        # The first candidate misses only at half power, the second only at full power.
+        for candidate in (trace(1.0, -500), trace(0.7, 300)):
+            self.read.return_value = candidate
+            await restored.async_refresh()
+            self.assertEqual((restored.status, restored.line), ("frozen", LINE))
+            self.assertEqual(restored.reason, "downward_shift")
+            self.assertEqual(restored.updated_at, last_good_time)
+        self.assertEqual(await self.store.async_load(), saved)
+
+        self.set_time(NOW + timedelta(days=7))
+        self.expiry.call_args.args[1](self.clock.utcnow())
+        self.assertIsNone(restored.line)
+        await self.unload_entry()
+        self.set_time(NOW + timedelta(days=8))
+        expired = await self.start()
+        self.assertIsNone(expired.line)
+        self.assertEqual(expired.updated_at, last_good_time)
+        self.read.return_value = trace(0.95, -100)
+        await expired.async_refresh()
+        self.assertEqual((expired.status, expired.line), ("ready", Calibration(0.95, -100)))
+        self.assertEqual(expired.updated_at, self.clock.utcnow())
+        await self.unload_entry()
+
+    async def test_exact_ten_percent_drop_and_expiry_on_next_refresh(self):
+        runtime = await self.start()
+        self.read.return_value = trace(0.81, -90)
+        await runtime.async_refresh()
+        self.assertEqual((runtime.status, runtime.line), ("ready", Calibration(0.81, -90)))
+        self.set_time(NOW + timedelta(days=8))
+        self.policy.return_value = None
+        await runtime.async_refresh()
+        self.assertEqual((runtime.status, runtime.line), ("unavailable", None))
+        await self.unload_entry()
+
+    async def test_changed_start_unload_and_removal(self):
+        await self.start()
+        await self.unload_entry()
+        since = self.clock.utcnow().isoformat()
+        self.manager.async_update_entry(
+            self.entry, options={**self.options, "solar_calibration": {**AUTO, "since": since}}
+        )
+        self.read.reset_mock()
+        restricted = await self.start()
+        self.assertIsNone(restricted.line)
+        self.assertEqual(restricted.status, "learning")
+        self.read.assert_not_awaited()
+        await self.unload_entry()
+        self.manager.async_update_entry(self.entry, options=self.options)
+        self.read.return_value = []
+        cleared = await self.start()
+        self.assertEqual((cleared.status, cleared.line), ("learning", None))
+        self.read.return_value = trace()
+        await cleared.async_refresh()
+        self.assertIsNotNone(await self.store.async_load())
+        await self.unload_entry()
+        self.manager.async_update_entry(self.entry, options={})
+        await enecess.async_remove_entry(self.hass, self.entry)
+        self.assertIsNone(await self.store.async_load())
+
+    async def test_failed_unload_keeps_running_then_shutdown_cancels_blocked_read(self):
+        started = asyncio.Event()
+        stopped = asyncio.Event()
+        release = asyncio.Event()
+
+        async def blocked(*args):
+            started.set()
+            try:
+                await release.wait()
+                return trace()
+            finally:
+                stopped.set()
+
+        self.read.side_effect = blocked
+        self.assertTrue(await enecess.async_setup_entry(self.hass, self.entry))
+        await asyncio.wait_for(started.wait(), 1)
+        runtime = self.entry.runtime_data.solar
+        coordinator = self.entry.runtime_data.coordinator
+        notify = Mock()
+        self.addCleanup(coordinator.async_add_listener(notify))
+        self.unload.side_effect = [False, True]
+        self.assertFalse(await enecess.async_unload_entry(self.hass, self.entry))
+        self.assertFalse(stopped.is_set())
+        self.daily.return_value.assert_not_called()
+        await asyncio.wait_for(self.unload_entry(), 1)
+        self.assertTrue(stopped.is_set())
+        self.daily.return_value.assert_called_once_with()
+        release.set()
+        await runtime.async_refresh()
+        self.read.assert_awaited_once()
+        await self.hass.async_block_till_done(wait_background_tasks=True)
+        notify.assert_not_called()
+        self.assertIsNone(await self.store.async_load())
+
+    async def test_daily_publication_and_changed_retention_without_device_poll(self):
+        notify = Mock()
+
+        async def forward(entry, platforms):
+            self.assertIsNotNone(entry.runtime_data.solar)
+            self.read.assert_not_awaited()
+            coordinator = entry.runtime_data.coordinator
+            self.addCleanup(coordinator.async_add_listener(notify))
+            self.reader.reset_mock()
+
+        self.forward.side_effect = forward
+        runtime = await self.start()
+        self.forward.side_effect = None
+        notify.assert_called_once_with()
+        notify.reset_mock()
+        self.read.return_value = [replace(p, actual_w=min(p.actual_w, 2700)) for p in trace()]
+        self.daily.call_args.args[1](NOW)
+        await self.hass.async_block_till_done(wait_background_tasks=True)
+        self.assertEqual(self.read.await_count, 2)
+        self.assertEqual(runtime.line, LINE)
+        notify.assert_not_called()
+        self.policy.return_value = Retention(3, False)
+        self.read.return_value = None
+        await runtime.async_refresh()
+        self.assertIsNone(runtime.line)
+        self.assertIsNone(runtime.updated_at)
+        self.assertEqual(runtime.status, "unavailable")
+        self.assertEqual(self.read.call_args.args[2], datetime(2026, 6, 1, 10, tzinfo=UTC))
+        notify.assert_called_once_with()
+        self.reader.assert_not_awaited()
+        await self.unload_entry()
+        self.policy.return_value = Retention(10, True)
+        restored = await self.start()
+        self.assertIsNone(restored.line)
+        await self.unload_entry()
+
+    async def test_unavailable_recorder_and_invalid_stored_models(self):
+        await self.start()
+        await self.unload_entry()
+        good = await self.store.async_load()
+        self.read.return_value = None
+        for key, value in (
+            ("period", "system"),
+            ("effective_days", 14),
+            ("valid_days", -1),
+            ("slope", 0),
+            ("offset_w", "invalid"),
+            ("updated_at", "2026-02-31T10:00:00+00:00"),
+            ("updated_at", "2026-06-04T10:00:00"),
+            ("updated_at", "2026-06-05T10:00:00+00:00"),
+        ):
+            with self.subTest(key=key, value=value):
+                await self.store.async_save({**good, key: value})
+                runtime = await self.start()
+                self.assertIsNone(runtime.line)
+                self.assertIsNone(runtime.updated_at)
+                await self.unload_entry()
+        self.policy.return_value = None
+        self.read.reset_mock()
+        runtime = await self.start()
+        self.assertEqual((runtime.status, runtime.line), ("unavailable", None))
+        self.read.assert_not_awaited()
+        await self.unload_entry()
+
+    async def test_shutdown_on_setup_rollback_and_ha_stop(self):
+        self.forward.side_effect = RuntimeError("fictional platform error")
+        with self.assertRaises(RuntimeError):
+            await enecess.async_setup_entry(self.hass, self.entry)
+        self.assertIsNone(getattr(self.entry, "runtime_data", None))
+        self.daily.assert_not_called()
+        self.read.assert_not_awaited()
+        self.forward.side_effect = None
+        await self.start()
+        await self.hass.async_stop(force=True)
+        self.daily.return_value.assert_called_once_with()
+        self.expiry.return_value.assert_called_once_with()
+
+    async def test_only_eligible_auto_entries_load_history_and_storage(self):
+        local = {**self.entry.data, "ecomain_firmware_version": 140}
+        keys = ("solar_optimizable_power", "solar_calibrated_power")
+        legacy = {key: value for key, value in local.items() if key != "mode"}
+        self.assertEqual(calibration_keys(legacy, self.options), keys)
+        direct = {**self.options, "solar_calibration": {"mode": "direct"}}
+        self.assertEqual(calibration_keys(local, direct), keys[:1])
+        self.assertEqual(calibration_keys(self.entry.data, self.options), ())
+        self.assertEqual(calibration_keys(self.entry.data, self.options, include_unsupported=True), keys)
+        for data, options in (
+            ({**local, "mode": "cloud"}, self.options),
+            ({**local, "device_type": "ecoplug"}, self.options),
+            (local, {**self.options, "ecomain_selected_slaves": []}),
+            (local, {**self.options, "solar_measurement_types": ["solar_actual_power"]}),
+            (local, {**self.options, "solar_measurement_types": ["solar_estimated_power"]}),
+            (local, {"ecomain_selected_slaves": [4]}),
+        ):
+            self.assertEqual(calibration_keys(data, options, include_unsupported=True), ())
+        with patch.object(solar, "Store") as storage:
+            for options in (direct, {"ecomain_selected_slaves": [4]}):
+                self.manager.async_update_entry(self.entry, options=options)
+                self.assertIsNone(await self.start())
+                await self.unload_entry()
+            self.reader.side_effect = self.legacy_reader
+            self.manager.async_update_entry(self.entry, options=self.options)
+            self.assertIsNone(await self.start())
+            await self.unload_entry()
+            self.entry = self.make_entry("cloud")
+            self.manager.async_update_entry(self.entry, options=self.options)
+            self.assertIsNone(await self.start())
+            await self.unload_entry()
+            self.assertEqual(storage.mock_calls, [])
+        self.policy.assert_not_called()
+        self.read.assert_not_awaited()

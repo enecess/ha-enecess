@@ -11,6 +11,7 @@ if TYPE_CHECKING:
     from .clients.modbus import EnecessModbusClient
     from .ecomain.access.cloud.coordinator import EcoMainCloudCoordinator
     from .ecomain.access.local.coordinator import EcoMainModbusCoordinator
+    from .ecomain.solar.runtime import SolarCalibrationRuntime
     from .ecoplug.coordinator import EcoPlugCloudCoordinator
 
 
@@ -22,6 +23,7 @@ class EnecessRuntimeData:
         EcoMainCloudCoordinator | EcoMainModbusCoordinator | EcoPlugCloudCoordinator
     )
     modbus_client: EnecessModbusClient | None = None
+    solar: SolarCalibrationRuntime | None = None
 
 
 type EnecessConfigEntry = ConfigEntry[EnecessRuntimeData]
