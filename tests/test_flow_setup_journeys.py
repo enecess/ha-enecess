@@ -105,6 +105,32 @@ class SetupJourneyTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual('TEST-CLOUD-02', r['data']['ecomain_serial'])
         self.assertEqual({1: 'TEST-CLOUD-02_1'}, r['data']['ecomain_cloud_slave_map'])
 
+    async def test_cloud_confirmation_maps_only_normalized_children(self):
+        flow, _ = await self.cloud()
+        # Seed discovery so the step handles raw input before any selector checks.
+        flow._ecomain_cloud_config.update(
+            ecomain_cloud_master={"id": 1, "hardware_number": "TEST-CLOUD-01"},
+            ecomain_serial="TEST-CLOUD-01",
+            ecomain_cloud_slaves=[
+                {"index": 1, "hardware_number": "TEST-CLOUD-01_1"},
+                {"index": 1, "hardware_number": "TEST-CLOUD-01_01"},
+                {"index": 2, "hardware_number": "TEST-CLOUD-01_2"},
+                {"index": 4, "hardware_number": "TEST-CLOUD-01_4"},
+            ],
+        )
+        result = await flow.async_step_ecomain_cloud_confirm(
+            {"ecomain_selected_slaves": ["4", "2", "1", "2"]}
+        )
+        self.assertEqual("measurement_types", result["step_id"])
+        result = await self.submit(flow, result, measurement_types=["power"])
+        result = await self.submit(flow, result, extra_action="finish")
+        self.assertEqual("create_entry", result["type"])
+        self.assertEqual([1, 2], result["data"]["ecomain_selected_slaves"])
+        self.assertEqual(
+            {1: "TEST-CLOUD-01_1", 2: "TEST-CLOUD-01_2"},
+            result["data"]["ecomain_cloud_slave_map"],
+        )
+
     async def test_cloud_hardware_discovery_preserves_good_choices_and_can_retry(self):
         flow = self.flow()
         session = MagicMock()

@@ -72,16 +72,8 @@ class DeviceType:
     discovery: DiscoveryConfig | None
 
 
-@dataclass(frozen=True)
-class EcoMainDeviceTyp(DeviceType):
-    """Describe the ecoMain product and its supported slave indexes."""
-
-    available_slaves: list[str] | None
-
-
 DEVICE_CONFIGS: dict[str, DeviceType] = {
-    CONST_DEVICE_ECOMAIN: EcoMainDeviceTyp(
-        available_slaves=ecomain.CONF_ECOMAIN_AVAILABLE_SLAVES,
+    CONST_DEVICE_ECOMAIN: DeviceType(
         discovery=DiscoveryConfig(
             mdns_type=ecomain.CONF_ECOMAIN_MDNS_TYPE,
             mdns_prefix=ecomain.CONF_ECOMAIN_MDNS_PREFIX,

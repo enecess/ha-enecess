@@ -71,10 +71,8 @@ class CloudRecoveryTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_plug_discovery_retries_once_after_move(self):
         peer = HttpPeer((503, {}), (200, {"status": 200, "data": [PLUG]}))
-        self.assertEqual(
-            await EnecessApi(peer, "https://example.invalid").get_hardware_list("test", 2),
-            [PLUG],
-        )
+        api = EnecessApi(peer, "https://example.invalid")
+        self.assertEqual(await api.get_hardware_list("test", 2), [PLUG])
         self.assertEqual(len(peer.calls), 2)
 
     async def test_read_endpoints_recover_after_one_transient_failure(self):
@@ -88,9 +86,10 @@ class CloudRecoveryTests(unittest.IsolatedAsyncioTestCase):
             ):
                 with self.subTest(method=method, failure=failure):
                     peer = HttpPeer(failure, OK)
-                    result = await getattr(
-                        EnecessApi(peer, "https://example.invalid"), method
-                    )("fictional-token", "FICTIONAL-001")
+                    api = EnecessApi(peer, "https://example.invalid")
+                    result = await getattr(api, method)(
+                        "fictional-token", "FICTIONAL-001"
+                    )
                     self.assertEqual(result, {"fictional": 42})
                     self.assertEqual(len(peer.calls), 2)
                     self.assertEqual(peer.active, 0)
@@ -118,10 +117,9 @@ class CloudRecoveryTests(unittest.IsolatedAsyncioTestCase):
         ):
             with self.subTest(failure=failure):
                 peer = HttpPeer(failure, OK)
+                api = EnecessApi(peer, "https://example.invalid")
                 with self.assertRaises(error):
-                    await EnecessApi(peer, "https://example.invalid").get_plug_data(
-                        "fictional", "FICTIONAL-001"
-                    )
+                    await api.get_plug_data("fictional", "FICTIONAL-001")
                 self.assertEqual(len(peer.calls), 1)
 
     async def test_control_and_login_are_not_retried_on_timeout(self):
@@ -130,14 +128,14 @@ class CloudRecoveryTests(unittest.IsolatedAsyncioTestCase):
             ("generate_token", ("fictional", "fictional")),
         ):
             peer = HttpPeer(TimeoutError(), OK)
+            api = EnecessApi(peer, "https://example.invalid")
             with self.assertRaises(EnecessApiError):
-                await getattr(EnecessApi(peer, "https://example.invalid"), method)(
-                    *args
-                )
+                await getattr(api, method)(*args)
             self.assertEqual(len(peer.calls), 1)
 
     async def test_retry_wait_releases_response_and_is_cancellable(self):
         peer = HttpPeer((503, {}), OK)
+        api = EnecessApi(peer, "https://example.invalid")
 
         async def cancel_wait(delay):
             self.assertEqual(peer.active, 0)
@@ -145,9 +143,7 @@ class CloudRecoveryTests(unittest.IsolatedAsyncioTestCase):
 
         with patch("asyncio.sleep", side_effect=cancel_wait):
             with self.assertRaises(asyncio.CancelledError):
-                await EnecessApi(peer, "https://example.invalid").get_plug_state(
-                    "fictional", "FICTIONAL-001"
-                )
+                await api.get_plug_state("fictional", "FICTIONAL-001")
         self.assertEqual(len(peer.calls), 1)
 
     async def test_device_listing_read_can_recover(self):
@@ -155,9 +151,8 @@ class CloudRecoveryTests(unittest.IsolatedAsyncioTestCase):
             TimeoutError(),
             (200, {"status": 200, "data": [{"hardware_number": "FICTIONAL-001_1"}]}),
         )
-        result = await EnecessApi(peer, "https://example.invalid").get_hardware_list(
-            "fictional", 1
-        )
+        api = EnecessApi(peer, "https://example.invalid")
+        result = await api.get_hardware_list("fictional", 1)
         self.assertEqual(result, [{"hardware_number": "FICTIONAL-001_1"}])
         self.assertEqual(len(peer.calls), 2)
 

@@ -184,8 +184,9 @@ class CloudSetupMixin:
                 },
             )
         options = self._options_data()
-        submitted_slaves = user_input.get(CONST_ECOMAIN_SELECTED_SLAVES, [])
-        selected_slaves = self._normalize_slaves(submitted_slaves)
+        selected_slaves = self._normalize_slaves(
+            user_input.get(CONST_ECOMAIN_SELECTED_SLAVES)
+        )
         proposed = {**options, CONST_ECOMAIN_SELECTED_SLAVES: selected_slaves}
         if selection_removes_extra_sources(self._entry_data, options, proposed):
             result = await self.async_step_ecomain_cloud_confirm()
@@ -202,7 +203,7 @@ class CloudSetupMixin:
         cloud_slaves = self._ecomain_cloud_config.get(CONST_ECOMAIN_CLOUD_SLAVES)
 
         slave_map = {}
-        for index in map(int, submitted_slaves):
+        for index in selected_slaves:
             slave = next(
                 (s for s in cloud_slaves if s.get("index") == index),
                 {},

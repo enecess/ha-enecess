@@ -43,7 +43,8 @@ async def async_remove_entry(hass: HomeAssistant, entry: EnecessConfigEntry) -> 
         entry.data.get(CONST_DEVICE_TYPE) == CONST_DEVICE_ECOMAIN
         and entry.data.get(CONST_ADD_MODE) == CONST_ADD_MODE_CLOUD
     ):
-        await CloudEnergyStore(hass, entry).async_remove()
+        energy_store = CloudEnergyStore(hass, entry)
+        await energy_store.async_remove()
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: EnecessConfigEntry) -> bool:
