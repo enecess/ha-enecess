@@ -9,9 +9,15 @@ from flow_test_support import load_flow, submit_values
 
 class SetupJourneyTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
-        self.m = load_flow(self)
+        self.ConfigFlow = load_flow(self)
+        from custom_components.enecess.clients import cloud
+        from custom_components.enecess.flows.ecomain import local
+
+        self.cloud_client = cloud
+        self.local_flow = local
+
     def flow(self):
-        f = self.m.ConfigFlow()
+        f = self.ConfigFlow()
         f.context = {}
         f.async_set_unique_id = AsyncMock(return_value=None)
         return f
@@ -22,12 +28,12 @@ class SetupJourneyTests(unittest.IsolatedAsyncioTestCase):
 
     async def local(self, mode, slaves):
         f = self.flow()
-        f._async_mdns_scan = AsyncMock(return_value=[self.m.DiscoveredDevice('TEST-AUDIT-01', 'audit.local', 'audit', '192.0.2.10')])
+        f._async_mdns_scan = AsyncMock(return_value=[self.local_flow.DiscoveredDevice('TEST-AUDIT-01', 'audit.local', 'audit', '192.0.2.10')])
         async def validate(host, port):
             f._ecomain_local_config.update(ecomain_online_slaves=list(slaves), ecomain_firmware_version=139)
         f._async_validate_local_device = AsyncMock(side_effect=validate)
         if mode == 'zeroconf':
-            discovery = self.m.DEVICE_CONFIGS['ecomain'].discovery
+            discovery = self.local_flow.DEVICE_CONFIGS['ecomain'].discovery
             r = await f.async_step_zeroconf(types.SimpleNamespace(type=discovery.mdns_type, name=f'{discovery.mdns_prefix}TEST-AUDIT-01.{discovery.mdns_type}', hostname='audit.local.', host='192.0.2.10'))
         else:
             r = await f.async_step_user()
@@ -120,7 +126,7 @@ class SetupJourneyTests(unittest.IsolatedAsyncioTestCase):
             ]},
         ])
         session.get.return_value.__aenter__.return_value = hardware
-        flow._cloud_api = self.m.EnecessApi(session, "https://example.invalid")
+        flow._cloud_api = self.cloud_client.EnecessApi(session, "https://example.invalid")
 
         result = await flow.async_step_user()
         result = await self.submit(flow, result, device_type="ecomain")
@@ -205,7 +211,7 @@ class SetupJourneyTests(unittest.IsolatedAsyncioTestCase):
                             get_hardware_list=AsyncMock(return_value=[]))
                         f._cloud_api = api
                         if error == 'auth_failed':
-                            api.generate_token.side_effect = self.m.EnecessAuthError('offline auth failure')
+                            api.generate_token.side_effect = self.cloud_client.EnecessAuthError('offline auth failure')
                         elif error == 'cannot_connect':
                             api.generate_token.side_effect = OSError('offline network failure')
                         r = await f.async_step_user()
@@ -234,7 +240,7 @@ class SetupJourneyTests(unittest.IsolatedAsyncioTestCase):
                         f.async_set_unique_id.assert_not_awaited()
 
     async def test_cloud_master_errors_allow_retry_back_and_cancel(self):
-        for exception in (self.m.EnecessAuthError('offline auth failure'), OSError('offline network failure')):
+        for exception in (self.cloud_client.EnecessAuthError('offline auth failure'), OSError('offline network failure')):
             for action in ('retry', 'back', 'cancel'):
                 with self.subTest(exception=type(exception).__name__, action=action):
                     f, r = await self.cloud(fail=exception)
@@ -244,7 +250,7 @@ class SetupJourneyTests(unittest.IsolatedAsyncioTestCase):
                         self.fail(f'Cloud master error escaped instead of returning a form: {error!r}')
                     self.assertEqual('form', r['type'])
                     self.assertEqual('ecomain_cloud_master', r['step_id'])
-                    expected = 'auth_failed' if isinstance(exception, self.m.EnecessAuthError) else 'cannot_connect'
+                    expected = 'auth_failed' if isinstance(exception, self.cloud_client.EnecessAuthError) else 'cannot_connect'
                     self.assertEqual(expected, r['errors']['base'])
                     if action == 'retry':
                         f._cloud_api.get_hardware_list.side_effect = None
@@ -326,7 +332,7 @@ class SetupJourneyTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_scan_no_devices_retry(self):
         f = self.flow()
-        f._async_mdns_scan = AsyncMock(side_effect=[[], [self.m.DiscoveredDevice('TEST-SCAN-01', 'audit.local', 'audit', '192.0.2.10')]])
+        f._async_mdns_scan = AsyncMock(side_effect=[[], [self.local_flow.DiscoveredDevice('TEST-SCAN-01', 'audit.local', 'audit', '192.0.2.10')]])
         r = await f.async_step_user()
         r = await self.submit(f, r, device_type='ecomain')
         r = await self.submit(f, r, mode='auto')
@@ -341,7 +347,7 @@ class SetupJourneyTests(unittest.IsolatedAsyncioTestCase):
         for unused in range(5):
             r = await self.submit(f, r, flow_action='back')
         self.assertEqual('ecomain_mode', r['step_id'])
-        f._async_mdns_scan = AsyncMock(side_effect=[[], [self.m.DiscoveredDevice(
+        f._async_mdns_scan = AsyncMock(side_effect=[[], [self.local_flow.DiscoveredDevice(
             'TEST-RETRY-AUTO-01', 'retry.local', 'retry-service', '192.0.2.20')]])
         r = await self.submit(f, r, mode='auto')
         self.assertEqual('ecomain_auto_scan', r['step_id'])

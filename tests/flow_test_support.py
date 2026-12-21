@@ -51,6 +51,7 @@ def formula_source_values(result, sources):
 
 
 def load_flow(test):
+    """Load the registered setup class and its options factory with HA doubles."""
     saved = patch.dict(sys.modules)
     saved.start()
     test.addCleanup(saved.stop)
@@ -184,4 +185,4 @@ def load_flow(test):
            UnitOfElectricCurrent=types.SimpleNamespace(AMPERE='A'),
            UnitOfFrequency=types.SimpleNamespace(HERTZ='Hz'), PERCENTAGE='%')
     module('aiohttp', ClientSession=object, ClientResponse=object)
-    return importlib.import_module('custom_components.enecess.config_flow')
+    return importlib.import_module('custom_components.enecess.config_flow').ConfigFlow

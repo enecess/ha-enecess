@@ -11,7 +11,8 @@ from test_ecomain_solar import SOLAR
 
 class SolarFlowTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
-        self.module = load_flow(self)
+        self.ConfigFlow = load_flow(self)
+        self.enterContext(patch("custom_components.enecess.flows.options.async_remove_deselected_entries"))
         self.data = {
             "device_type": "ecomain",
             "mode": "manual",
@@ -27,10 +28,10 @@ class SolarFlowTests(unittest.IsolatedAsyncioTestCase):
             data={**self.data, "mode": mode, "ecomain_firmware_version": firmware},
             options=options,
         )
-        flow = self.module.EnecessOptionsFlow(entry)
+        flow = self.ConfigFlow.async_get_options_flow(entry)
         flow._available_slaves = ["1", "2", "4"]
         flow._async_refresh_available_slaves = AsyncMock(return_value=None)
-        flow._async_remove_stale_sensor_entries = Mock()
+        flow.hass = object()
         flow._update_entry_data = Mock()
         return flow
 
@@ -40,7 +41,7 @@ class SolarFlowTests(unittest.IsolatedAsyncioTestCase):
         )
 
     async def test_local_discovery_offers_solar_and_setup_can_save_only_solar(self):
-        flow = self.module.ConfigFlow()
+        flow = self.ConfigFlow()
         flow.context = {}
         flow._mode = "manual"
         flow._ecomain_local_config = {
@@ -56,7 +57,7 @@ class SolarFlowTests(unittest.IsolatedAsyncioTestCase):
             ),
             async_close=AsyncMock(),
         )
-        with patch.object(self.module, "EnecessModbusClient", return_value=client):
+        with patch("custom_components.enecess.flows.ecomain.local.EnecessModbusClient", return_value=client):
             result = await flow.async_step_ecomain_local_setup()
         fields = {
             str(key): value for key, value in result["data_schema"].schema.items()
@@ -109,7 +110,7 @@ class SolarFlowTests(unittest.IsolatedAsyncioTestCase):
             ),
             async_close=AsyncMock(),
         )
-        with patch.object(self.module, "EnecessModbusClient", return_value=client):
+        with patch("custom_components.enecess.flows.ecomain.local.EnecessModbusClient", return_value=client):
             self.assertIsNone(await flow._async_refresh_local_slaves())
         result = await flow._show_options_menu()
         choices = next(

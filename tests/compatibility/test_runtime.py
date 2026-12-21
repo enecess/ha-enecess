@@ -23,6 +23,7 @@ from custom_components.enecess.clients.cloud import EnecessApi
 from custom_components.enecess.clients.modbus import EnecessModbusClient
 from custom_components.enecess.config_flow import ConfigFlow
 from custom_components.enecess.ecomain import const as ecomain
+from custom_components.enecess.flows.options import EnecessOptionsFlow
 import homeassistant
 from homeassistant import loader
 from homeassistant.components.sensor import SensorEntity
@@ -262,6 +263,28 @@ class RealHARuntimeTests(RealHARuntimeFixture):
         measurement = await flow.async_step_measurement_types()
         self.assertEqual(measurement["step_id"], "measurement_types_local")
         self.assertTrue(measurement["data_schema"]({})[ecomain.CONST_MEASUREMENT_TYPES])
+
+    async def test_options_host_keeps_legacy_local_root(self):
+        entry = self.make_entry("local")
+        data = dict(entry.data)
+        del data["mode"]
+        original = {"local_update_interval": 30}
+        self.hass.config_entries.async_update_entry(
+            entry, data=data, options=original.copy()
+        )
+        flow = ConfigFlow.async_get_options_flow(entry)
+        self.assertIsInstance(flow, EnecessOptionsFlow)
+        flow.hass = self.hass
+        flow.handler = entry.entry_id
+        flow.context = {}
+        menu = await flow.async_step_init()
+        self.assertEqual(menu["step_id"], "ecomain_local_options")
+        self.assertFalse(menu["errors"])
+        result = await flow.async_step_ecomain_local_options(
+            menu["data_schema"]({"extra_action": "cancel", "local_update_interval": "5"})
+        )
+        self.assertEqual(result["reason"], "user_cancelled")
+        self.assertEqual(dict(entry.options), original)
 
     async def test_options_overview_matches_setup_mode_in_each_language(self):
         self.register_integration()

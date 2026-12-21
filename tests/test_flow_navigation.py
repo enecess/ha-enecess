@@ -10,7 +10,10 @@ from flow_test_support import select_formula_sources, load_flow, submit_values
 
 class FlowNavigationTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
-        self.module = load_flow(self)
+        self.ConfigFlow = load_flow(self)
+        from custom_components.enecess.flows.ecomain import local
+
+        self.local_flow = local
         self.data = {"device_type": "ecomain", "mode": "manual", "ecomain_serial": "TEST-NAV-01",
                      "ecomain_firmware_version": 139}
         self.formula = {"extra_entity_name": "Difference", "extra_formula_result_type": "power",
@@ -18,8 +21,8 @@ class FlowNavigationTests(unittest.IsolatedAsyncioTestCase):
 
     def flow(self, options=False):
         if options:
-            return self.module.EnecessOptionsFlow(types.SimpleNamespace(data=dict(self.data), options={}, entry_id="test"))
-        flow = self.module.ConfigFlow()
+            return self.ConfigFlow.async_get_options_flow(types.SimpleNamespace(data=dict(self.data), options={}, entry_id="test"))
+        flow = self.ConfigFlow()
         flow._entry_data = dict(self.data)
         flow.context = {}
         return flow
@@ -221,9 +224,9 @@ class FlowNavigationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual({"type": "abort", "reason": "user_cancelled"}, result)
 
     async def test_discovered_entry_confirmation_has_no_navigation_actions(self):
-        flow = self.module.ConfigFlow()
+        flow = self.ConfigFlow()
         flow.context = {"source": "zeroconf"}
-        discovery = self.module.DEVICE_CONFIGS["ecomain"].discovery
+        discovery = self.local_flow.DEVICE_CONFIGS["ecomain"].discovery
         result = await flow.async_step_zeroconf(types.SimpleNamespace(
             type=discovery.mdns_type,
             name=f"{discovery.mdns_prefix}TEST-DISCOVERED-01.{discovery.mdns_type}",
@@ -248,7 +251,7 @@ class FlowNavigationTests(unittest.IsolatedAsyncioTestCase):
         for mode in ("manual", "auto"):
             with self.subTest(mode=mode):
                 flow = self.flow()
-                flow._async_mdns_scan = AsyncMock(return_value=[self.module.DiscoveredDevice(
+                flow._async_mdns_scan = AsyncMock(return_value=[self.local_flow.DiscoveredDevice(
                     serial="TEST-SCAN-01", hostname="test-device.local", service_name="test-service", ip="192.0.2.10")])
                 await flow.async_step_user()
                 await flow.async_step_user({"device_type": "ecomain"})
@@ -321,7 +324,7 @@ class FlowNavigationTests(unittest.IsolatedAsyncioTestCase):
         from test_ecomain_phase import Transport
         transport = Transport()
         transport.values[3009] = 139
-        client = self.module.EnecessModbusClient("example.invalid", 502)
+        client = self.local_flow.EnecessModbusClient("example.invalid", 502)
         client._client = transport
         flow = self.flow(True)
         flow._entry.runtime_data = types.SimpleNamespace(modbus_client=client)
@@ -344,7 +347,7 @@ class FlowNavigationTests(unittest.IsolatedAsyncioTestCase):
         from test_ecomain_phase import Transport
         transport = Transport()
         transport.values[3009] = 139
-        client = self.module.EnecessModbusClient("example.invalid", 502)
+        client = self.local_flow.EnecessModbusClient("example.invalid", 502)
         client._client = transport
         flow = self.flow(True)
         flow._options["ecomain_selected_slaves"] = [1]
@@ -361,7 +364,7 @@ class FlowNavigationTests(unittest.IsolatedAsyncioTestCase):
         from test_ecomain_phase import Transport
         transport = Transport()
         transport.values[3009] = 139
-        client = self.module.EnecessModbusClient("example.invalid", 502)
+        client = self.local_flow.EnecessModbusClient("example.invalid", 502)
         client._client = transport
         flow = self.flow(True)
         flow._options["ecomain_selected_slaves"] = [1]

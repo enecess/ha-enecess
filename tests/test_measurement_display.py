@@ -25,7 +25,7 @@ LOCAL_ORDER = [
 
 class MeasurementDisplayTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
-        self.module = load_flow(self)
+        self.ConfigFlow = load_flow(self)
         self.measurements = import_module("custom_components.enecess.flows.ecomain.measurements")
 
     async def test_setup_and_options_order_does_not_promote_selected_measurements(self):
@@ -42,7 +42,7 @@ class MeasurementDisplayTests(unittest.IsolatedAsyncioTestCase):
             ):
                 with self.subTest(options=options, selected=selected):
                     if options:
-                        flow = self.module.EnecessOptionsFlow(
+                        flow = self.ConfigFlow.async_get_options_flow(
                             SimpleNamespace(
                                 data=data,
                                 options={"measurement_types": selected},
@@ -50,7 +50,7 @@ class MeasurementDisplayTests(unittest.IsolatedAsyncioTestCase):
                             )
                         )
                     else:
-                        flow = self.module.ConfigFlow()
+                        flow = self.ConfigFlow()
                         flow._entry_data = data
                         flow._measurement_types = selected
                     result = await flow.async_step_measurement_types()
@@ -71,10 +71,10 @@ class MeasurementDisplayTests(unittest.IsolatedAsyncioTestCase):
             "ecomain_serial": "FICTIONAL-DISPLAY-002",
             "ecomain_firmware_version": 136,
         }
-        setup = self.module.ConfigFlow()
+        setup = self.ConfigFlow()
         setup._entry_data = data
         setup._measurement_types = ["voltage", "power"]
-        options = self.module.EnecessOptionsFlow(
+        options = self.ConfigFlow.async_get_options_flow(
             SimpleNamespace(
                 data=data,
                 options={"measurement_types": ["voltage", "power"]},

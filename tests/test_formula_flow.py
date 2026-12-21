@@ -7,15 +7,15 @@ from flow_test_support import select_formula_sources, load_flow
 
 class FormulaFlowTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
-        self.module = load_flow(self)
+        self.ConfigFlow = load_flow(self)
         self.data = {"device_type": "ecomain", "mode": "manual", "ecomain_serial": "TEST-MAIN-01", "ecomain_firmware_version": 139}
         self.sources = ["main_l1_power_rt", "main_l2_power_rt"]
 
     def flow(self, options=False, extras=None):
         if options:
-            return self.module.EnecessOptionsFlow(types.SimpleNamespace(
+            return self.ConfigFlow.async_get_options_flow(types.SimpleNamespace(
                 data=self.data, options={"extra_entities": extras or []}, entry_id="test"))
-        flow = self.module.ConfigFlow()
+        flow = self.ConfigFlow()
         flow._entry_data = dict(self.data)
         flow._extra_entities = extras or []
         return flow

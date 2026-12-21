@@ -11,8 +11,10 @@ from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
 from homeassistant.helpers.translation import async_get_translations
 from test_runtime import RealHARuntimeFixture
 
-from custom_components.enecess import config_flow as flow_module, const as c
+from custom_components.enecess import const as c
+from custom_components.enecess.config_flow import ConfigFlow
 from custom_components.enecess.ecomain import const as ecomain
+from custom_components.enecess.flows.ecomain import local
 
 
 class DiscoveryFlowTests(RealHARuntimeFixture):
@@ -23,7 +25,7 @@ class DiscoveryFlowTests(RealHARuntimeFixture):
         self.register_integration()
         context = patch(
             "homeassistant.config_entries._async_get_flow_handler",
-            AsyncMock(return_value=flow_module.ConfigFlow),
+            AsyncMock(return_value=ConfigFlow),
         )
         context.start()
         self.addCleanup(context.stop)
@@ -224,7 +226,7 @@ class DiscoveryFlowTests(RealHARuntimeFixture):
                 self.hass.config_entries._entries.pop(entry.entry_id)
 
     async def test_cancelled_scan_releases_shared_zeroconf_browser(self):
-        flow = flow_module.ConfigFlow()
+        flow = ConfigFlow()
         flow.hass = self.hass
         started = asyncio.Event()
         browser = SimpleNamespace(async_cancel=AsyncMock())
@@ -235,11 +237,11 @@ class DiscoveryFlowTests(RealHARuntimeFixture):
 
         with (
             patch.object(
-                flow_module.zeroconf,
+                local.zeroconf,
                 "async_get_async_instance",
                 AsyncMock(return_value=SimpleNamespace(zeroconf=object())),
             ),
-            patch.object(flow_module, "AsyncServiceBrowser", side_effect=start_browser),
+            patch.object(local, "AsyncServiceBrowser", side_effect=start_browser),
         ):
             task = asyncio.create_task(
                 flow._async_mdns_scan(c.DEVICE_CONFIGS["ecomain"].discovery)

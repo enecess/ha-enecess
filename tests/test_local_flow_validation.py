@@ -33,10 +33,13 @@ class ValidationClient:
 
 class LocalFlowValidationTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
-        self.module = load_flow(self)
+        self.ConfigFlow = load_flow(self)
+        from custom_components.enecess.flows.ecomain import local
+
+        self.local_flow = local
 
     def options_flow(self):
-        return self.module.EnecessOptionsFlow(
+        return self.ConfigFlow.async_get_options_flow(
             SimpleNamespace(
                 data={
                     "device_type": "ecomain",
@@ -54,8 +57,8 @@ class LocalFlowValidationTests(unittest.IsolatedAsyncioTestCase):
         flow = self.options_flow()
         client = ValidationClient(block=True)
         with (
-            patch.object(self.module, "EnecessModbusClient", return_value=client),
-            patch.object(self.module, "CONF_ECOMAIN_FIRMWARE_READ_TIMEOUT", 0.001),
+            patch.object(self.local_flow, "EnecessModbusClient", return_value=client),
+            patch.object(self.local_flow, "CONF_ECOMAIN_FIRMWARE_READ_TIMEOUT", 0.001),
         ):
             try:
                 result = await asyncio.wait_for(flow._async_refresh_local_slaves(), 0.1)
@@ -69,7 +72,7 @@ class LocalFlowValidationTests(unittest.IsolatedAsyncioTestCase):
     async def test_options_preserves_detected_firmware_when_slave_probe_fails(self):
         flow = self.options_flow()
         client = ValidationClient(slaves=ConnectionError())
-        with patch.object(self.module, "EnecessModbusClient", return_value=client):
+        with patch.object(self.local_flow, "EnecessModbusClient", return_value=client):
             result = await flow._async_refresh_local_slaves()
         self.assertEqual(result, {"base": "cannot_connect_local"})
         self.assertEqual(flow._firmware_version, 139)
@@ -81,7 +84,7 @@ class LocalFlowValidationTests(unittest.IsolatedAsyncioTestCase):
             with self.subTest(probe=probe):
                 client = ValidationClient()
                 setattr(client, probe, TypeError("fictional validation bug"))
-                with patch.object(self.module, "EnecessModbusClient", return_value=client):
+                with patch.object(self.local_flow, "EnecessModbusClient", return_value=client):
                     with self.assertRaisesRegex(TypeError, "fictional validation bug"):
                         await self.options_flow()._async_refresh_local_slaves()
                 self.assertTrue(client.closed)
@@ -89,7 +92,7 @@ class LocalFlowValidationTests(unittest.IsolatedAsyncioTestCase):
     async def test_options_rejects_old_firmware_with_local_connection_error(self):
         flow = self.options_flow()
         client = ValidationClient(firmware=135)
-        with patch.object(self.module, "EnecessModbusClient", return_value=client):
+        with patch.object(self.local_flow, "EnecessModbusClient", return_value=client):
             result = await flow._async_refresh_local_slaves()
         self.assertEqual(result, {"base": "cannot_connect_local"})
         self.assertEqual(flow._firmware_version, 135)
@@ -98,7 +101,7 @@ class LocalFlowValidationTests(unittest.IsolatedAsyncioTestCase):
     async def test_options_closes_connection_when_validation_is_cancelled(self):
         flow = self.options_flow()
         client = ValidationClient(block=True)
-        with patch.object(self.module, "EnecessModbusClient", return_value=client):
+        with patch.object(self.local_flow, "EnecessModbusClient", return_value=client):
             task = asyncio.create_task(flow._async_refresh_local_slaves())
             await client.started.wait()
             task.cancel()
@@ -109,7 +112,7 @@ class LocalFlowValidationTests(unittest.IsolatedAsyncioTestCase):
     async def test_options_exposes_only_online_slaves_after_success(self):
         flow = self.options_flow()
         client = ValidationClient()
-        with patch.object(self.module, "EnecessModbusClient", return_value=client):
+        with patch.object(self.local_flow, "EnecessModbusClient", return_value=client):
             result = await flow._async_refresh_local_slaves()
         self.assertIsNone(result)
         self.assertEqual(flow._firmware_version, 139)

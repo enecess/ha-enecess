@@ -8,7 +8,7 @@ from flow_test_support import load_flow, submit_values
 
 class GroupedFormulaTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
-        self.module = load_flow(self)
+        self.ConfigFlow = load_flow(self)
 
     def flow(self, *, options=False, firmware=139, cloud=False, measurements=None):
         data = {
@@ -24,14 +24,14 @@ class GroupedFormulaTests(unittest.IsolatedAsyncioTestCase):
                 else ["power", "energy_forward", "voltage", "current"]
             )
         if options:
-            return self.module.EnecessOptionsFlow(
+            return self.ConfigFlow.async_get_options_flow(
                 SimpleNamespace(
                     data=data,
                     options={"measurement_types": measurements},
                     entry_id="groups",
                 )
             )
-        flow = self.module.ConfigFlow()
+        flow = self.ConfigFlow()
         flow._entry_data = data
         flow._measurement_types = measurements
         return flow

@@ -11,7 +11,8 @@ from flow_test_support import load_flow, submit_values
 
 class OptionsPreservationTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
-        self.module = load_flow(self)
+        self.ConfigFlow = load_flow(self)
+        self.registry = importlib.import_module("custom_components.enecess.registry")
         self.entry = SimpleNamespace(
             entry_id="fictional-preservation",
             data={"device_type": "ecomain", "mode": "manual",
@@ -36,17 +37,17 @@ class OptionsPreservationTests(unittest.IsolatedAsyncioTestCase):
         registry = SimpleNamespace(
             async_remove=lambda entity_id: self.records.pop(entity_id),
         )
-        self.enterContext(patch.object(self.module.er, "async_get", return_value=registry, create=True))
-        self.enterContext(patch.object(self.module.er, "async_entries_for_config_entry",
+        self.enterContext(patch.object(self.registry.er, "async_get", return_value=registry, create=True))
+        self.enterContext(patch.object(self.registry.er, "async_entries_for_config_entry",
                                      side_effect=lambda registry, entry_id: [
                                          item for item in self.records.values()
                                          if item.config_entry_id == entry_id
                                      ], create=True))
-        self.enterContext(patch.object(self.module.dr, "async_get", return_value=object(), create=True))
-        self.enterContext(patch.object(self.module.dr, "async_entries_for_config_entry", return_value=[], create=True))
+        self.enterContext(patch.object(self.registry.dr, "async_get", return_value=object(), create=True))
+        self.enterContext(patch.object(self.registry.dr, "async_entries_for_config_entry", return_value=[], create=True))
 
     def flow(self):
-        flow = self.module.EnecessOptionsFlow(self.entry)
+        flow = self.ConfigFlow.async_get_options_flow(self.entry)
 
         def update(entry, **changes):
             entry.__dict__.update(changes)
@@ -60,7 +61,7 @@ class OptionsPreservationTests(unittest.IsolatedAsyncioTestCase):
                 raise ConnectionError("offline fixture")
             return SimpleNamespace(registers=[firmware] if address == 3009 else [0, 0, 0])
 
-        self.enterContext(patch.object(self.module, "EnecessModbusClient", return_value=SimpleNamespace(
+        self.enterContext(patch("custom_components.enecess.flows.ecomain.local.EnecessModbusClient", return_value=SimpleNamespace(
             read_holding_registers=read, async_close=AsyncMock())))
 
     async def submit(self, flow, result, **values):
@@ -140,8 +141,7 @@ class OptionsPreservationTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_registry_cleanup_preserves_configured_unsupported_entities(self):
         self.entry.data["ecomain_firmware_version"] = 138
-        registry_module = importlib.import_module("custom_components.enecess.registry")
-        registry_module.async_remove_unconfigured_registry_entries(SimpleNamespace(), self.entry)
+        self.registry.async_remove_unconfigured_registry_entries(SimpleNamespace(), self.entry)
         self.assertIn("sensor.my_voltage", self.records)
 
     async def test_unsupported_extra_keeps_its_ecosub_unique_id(self):

@@ -8,7 +8,7 @@ from flow_test_support import formula_source_values, load_flow, submit_values
 
 class FormulaFilteringTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
-        self.module = load_flow(self)
+        self.ConfigFlow = load_flow(self)
 
     def flow(self, *, options=False, cloud=False, firmware=139, measurements=None):
         data = {
@@ -26,14 +26,14 @@ class FormulaFilteringTests(unittest.IsolatedAsyncioTestCase):
                 else list(available_local_measurements(firmware))
             )
         if options:
-            return self.module.EnecessOptionsFlow(
+            return self.ConfigFlow.async_get_options_flow(
                 SimpleNamespace(
                     data=data,
                     options={"measurement_types": measurements},
                     entry_id="filter-test",
                 )
             )
-        flow = self.module.ConfigFlow()
+        flow = self.ConfigFlow()
         flow._entry_data = data
         flow._measurement_types = measurements
         return flow

@@ -49,6 +49,44 @@ def device_is_exclusively_owned(device: dr.DeviceEntry, entry_id: str) -> bool:
     return getattr(device, "config_entries", None) == {entry_id}
 
 
+def async_remove_deselected_entries(
+    hass: HomeAssistant,
+    entry: ConfigEntry,
+    data: dict[str, Any],
+    options: dict[str, Any],
+) -> None:
+    """Remove only ecoMain identities dropped by the submitted options."""
+    old_unique_ids = build_entry_sensor_unique_ids(entry.data, entry.options)
+    new_unique_ids = build_entry_sensor_unique_ids(data, options)
+    stale_unique_ids = old_unique_ids - new_unique_ids
+    if stale_unique_ids:
+        registry = er.async_get(hass)
+        for entity in er.async_entries_for_config_entry(registry, entry.entry_id):
+            if (
+                entity.domain == Platform.SENSOR
+                and entity.platform == DOMAIN
+                and entity.unique_id in stale_unique_ids
+            ):
+                registry.async_remove(entity.entity_id)
+
+    old_identifiers = build_entry_device_identifiers(entry.data, entry.options)
+    new_identifiers = build_entry_device_identifiers(data, options)
+    stale_identifiers = old_identifiers - new_identifiers
+    if not stale_identifiers:
+        return
+
+    device_registry = dr.async_get(hass)
+    for device_entry in dr.async_entries_for_config_entry(
+        device_registry, entry.entry_id
+    ):
+        if (
+            not device_entry.identifiers.isdisjoint(stale_identifiers)
+            and device_entry.identifiers.isdisjoint(new_identifiers)
+            and device_is_exclusively_owned(device_entry, entry.entry_id)
+        ):
+            device_registry.async_remove_device(device_entry.id)
+
+
 def async_remove_unconfigured_registry_entries(
     hass: HomeAssistant,
     entry: ConfigEntry,

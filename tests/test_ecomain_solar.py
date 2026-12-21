@@ -168,7 +168,8 @@ class SolarModelTests(unittest.TestCase):
 
 class SolarPollingTests(unittest.IsolatedAsyncioTestCase):
     async def test_validation_rejects_malformed_firmware_at_client_boundary(self):
-        module = load_flow(self)
+        load_flow(self)
+        from custom_components.enecess.clients.modbus import EnecessModbusClient
         validate = import_module(
             "custom_components.enecess.ecomain.access.local.validation"
         ).async_validate_local_device
@@ -188,7 +189,7 @@ class SolarPollingTests(unittest.IsolatedAsyncioTestCase):
                 transport = Transport()
                 transport.firmware = firmware
                 transport.calls = []
-                client = module.EnecessModbusClient("192.0.2.1", 502)
+                client = EnecessModbusClient("192.0.2.1", 502)
                 client._client = transport
                 result = await validate(client, firmware_register=3009, minimum_firmware=136,
                                         slave_register_start=3101, slave_register_count=3,
@@ -370,7 +371,8 @@ class SolarPollingTests(unittest.IsolatedAsyncioTestCase):
                     self.assertTrue(client.closed)
 
     async def test_validation_rejects_incomplete_or_invalid_fourth_status(self):
-        module = load_flow(self)
+        load_flow(self)
+        from custom_components.enecess.clients.modbus import EnecessModbusClient
         validate = import_module(
             "custom_components.enecess.ecomain.access.local.validation"
         ).async_validate_local_device
@@ -388,7 +390,7 @@ class SolarPollingTests(unittest.IsolatedAsyncioTestCase):
             with self.subTest(status=status):
                 transport = Transport()
                 transport.status = status
-                client = module.EnecessModbusClient("192.0.2.1", 502)
+                client = EnecessModbusClient("192.0.2.1", 502)
                 client._client = transport
                 result = await validate(client, firmware_register=3009, minimum_firmware=136,
                                         slave_register_start=3101, slave_register_count=3,

@@ -1,14 +1,23 @@
 # Offline unit tests
 
 Run builds, compilation and tests in WSL after copying the repository with
-`rsync` to a dedicated directory under `/dev-tmp`. Run these commands inside
-WSL, using Python 3.12 or later with `venv` and pip support installed:
+`rsync` to a dedicated directory under `/dev-tmp`. Start in the checkout
+you want to test in WSL, using Python 3.12 or later with `venv` and pip support.
+Prepare a fresh mirror so deleted modules from earlier runs cannot be imported.
 
 ```sh
-mkdir -p /dev-tmp/ha-enecess-tests
-rsync -a --exclude='.git' --exclude='.superpowers' --exclude='.worktrees' --exclude='__pycache__' \
-  /mnt/d/UserFiles/PycharmProjects/ha-enecess/ /dev-tmp/ha-enecess-tests/
-cd /dev-tmp/ha-enecess-tests
+checkout="$(pwd -P)"
+mirror="$(mktemp -d /dev-tmp/ha-enecess-tests.XXXXXXXX)"
+printf 'From %s\nInto %s/\n' "$checkout" "$mirror"
+```
+
+Check both printed paths and the quoted arguments before running the copy
+in the same shell.
+
+```sh
+rsync -a --exclude=__pycache__ -- "$checkout/custom_components" "$checkout/tests" \
+  "$checkout/hacs.json" "$checkout/ruff.toml" "$mirror/"
+cd "$mirror"
 python3 -m venv /dev-tmp/ha-enecess-tests-venv
 /dev-tmp/ha-enecess-tests-venv/bin/python -m pip install -r tests/requirements.txt
 /dev-tmp/ha-enecess-tests-venv/bin/python -m unittest discover -s tests -v
@@ -57,6 +66,15 @@ For isolated checks against installed Home Assistant releases, see
 2025.12.5 and 2026.12.2 and the newest available stable patch in each intervening
 quarterly sample month. Its smoke suite uses real HA objects and runs separately
 from the framework doubles above.
+
+`flow_test_support.py` loads `ConfigFlow` from `config_flow.py` after installing
+the offline HA doubles. Use `ConfigFlow.async_get_options_flow(entry)` for
+existing entries. The setup and options journeys in `test_flow_setup_journeys.py`
+and `test_flow_options_journeys.py` patch discovery and refresh where the
+clients are used in `flows/ecomain/local.py`, `flows/ecomain/cloud.py` and
+`flows/ecoplug.py`. The options host in `flows/options.py` calls `registry.py`
+on Finish. `test_options_offline_preservation.py` checks that cleanup retains
+offline measurements until the user explicitly deselects them.
 
 Flow journey tests start at setup or options entry points and submit the schema
 returned by each page. The selector double rejects unavailable choices and wrong

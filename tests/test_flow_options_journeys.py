@@ -19,7 +19,13 @@ OPTIONS_STEPS = {
 
 class OptionsJourneyTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
-        self.module = load_flow(self)
+        self.ConfigFlow = load_flow(self)
+        from custom_components.enecess.clients import modbus
+
+        self.modbus = modbus
+        self.remove_deselected = self.enterContext(
+            patch("custom_components.enecess.flows.options.async_remove_deselected_entries")
+        )
 
     def options_flow(self, *, selected=(1,), mode="manual", firmware=139, interval=None):
         entry = types.SimpleNamespace(
@@ -31,10 +37,11 @@ class OptionsJourneyTests(unittest.IsolatedAsyncioTestCase):
             del entry.data["mode"]
         if interval is not None:
             entry.options["local_update_interval"] = interval
-        flow = self.module.EnecessOptionsFlow(entry)
+        flow = self.ConfigFlow.async_get_options_flow(entry)
         flow._available_slaves = ["1", "2"]
         flow._async_refresh_available_slaves = AsyncMock(return_value=None)
-        flow._async_remove_stale_sensor_entries = Mock()
+        flow.hass = object()
+        self.remove_deselected.reset_mock()
         flow._update_entry_data = Mock()
         return flow
 
@@ -95,7 +102,7 @@ class OptionsJourneyTests(unittest.IsolatedAsyncioTestCase):
         flow = self.options_flow(firmware=136, selected=(1, 2))
         del flow._async_refresh_available_slaves
         with patch.object(
-            self.module.EnecessModbusClient, "read_holding_registers", AsyncMock(side_effect=OSError)
+            self.modbus.EnecessModbusClient, "read_holding_registers", AsyncMock(side_effect=OSError)
         ):
             result = await flow.async_step_init()
         self.assertEqual({"base": "cannot_connect_local"}, result["errors"])
@@ -141,7 +148,7 @@ class OptionsJourneyTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual({"base": "slave_in_use"}, result["errors"])
                 self.assertEqual("30", result["data_schema"]({})["local_update_interval"])
                 self.assertEqual(5, flow._entry.options["local_update_interval"])
-                flow._async_remove_stale_sensor_entries.assert_not_called()
+                self.remove_deselected.assert_not_called()
                 flow._update_entry_data.assert_not_called()
 
                 if cancel:
@@ -165,13 +172,13 @@ class OptionsJourneyTests(unittest.IsolatedAsyncioTestCase):
                 entry = types.SimpleNamespace(data={"device_type": "ecoplug",
                     "username": "test@example.invalid", "password": "fake-password",
                     "ecoplug_devices": devices[:1]}, options={}, entry_id="offline-plug")
-                flow = self.module.EnecessOptionsFlow(entry)
+                flow = self.ConfigFlow.async_get_options_flow(entry)
                 update = Mock()
                 flow.hass = types.SimpleNamespace(config_entries=types.SimpleNamespace(async_update_entry=update))
                 api = types.SimpleNamespace(generate_token=AsyncMock(return_value="fake-new-token"),
                                             get_hardware_list=AsyncMock(return_value=devices))
-                with patch.object(self.module, "EnecessApi", return_value=api), patch.object(
-                    self.module, "async_remove_unconfigured_registry_entries"
+                with patch("custom_components.enecess.flows.ecoplug.EnecessApi", return_value=api), patch(
+                    "custom_components.enecess.flows.options.async_remove_unconfigured_registry_entries"
                 ) as cleanup:
                     result = await flow.async_step_init()
                     self.assertEqual("ecoplug_select", result["step_id"])
@@ -195,7 +202,7 @@ class OptionsJourneyTests(unittest.IsolatedAsyncioTestCase):
                         cleanup.assert_called_once()
                         persisted = update.call_args.kwargs["data"]
                         self.assertEqual(devices[1:], persisted["ecoplug_devices"])
-                        self.assertEqual("fake-new-token", persisted[self.module.CONST_CLOUD_TOKEN])
+                        self.assertEqual("fake-new-token", persisted["token"])
                         self.assertEqual(persisted, cleanup.call_args.kwargs["data"])
 
     async def test_ecoplug_options_retry_discovery_before_saving(self):
@@ -216,7 +223,7 @@ class OptionsJourneyTests(unittest.IsolatedAsyncioTestCase):
                         "ecoplug_devices": current,
                     }
                     entry = types.SimpleNamespace(data=data, options={}, entry_id="offline-plug")
-                    flow = self.module.EnecessOptionsFlow(entry)
+                    flow = self.ConfigFlow.async_get_options_flow(entry)
                     update = Mock()
                     flow.hass = types.SimpleNamespace(
                         config_entries=types.SimpleNamespace(async_update_entry=update)
@@ -233,10 +240,10 @@ class OptionsJourneyTests(unittest.IsolatedAsyncioTestCase):
                         {"status": 200, "data": [None, {}, *new]},
                     ])
                     session.get.return_value.__aenter__.return_value = hardware
-                    with patch.object(
-                        self.module, "async_get_clientsession", return_value=session
-                    ), patch.object(
-                        self.module, "async_remove_unconfigured_registry_entries"
+                    with patch(
+                        "custom_components.enecess.flows.ecoplug.async_get_clientsession", return_value=session
+                    ), patch(
+                        "custom_components.enecess.flows.options.async_remove_unconfigured_registry_entries"
                     ) as cleanup:
                         result = await flow.async_step_init()
                         self.assertEqual("ecoplug_select", result["step_id"])
@@ -277,7 +284,7 @@ class OptionsJourneyTests(unittest.IsolatedAsyncioTestCase):
         transport = Transport()
         transport.values[3009] = 139
         transport.fail_reads.add(2000)
-        client = self.module.EnecessModbusClient("example.invalid", 502)
+        client = self.modbus.EnecessModbusClient("example.invalid", 502)
         client._client = transport
         flow = self.options_flow()
         flow._entry.runtime_data = types.SimpleNamespace(modbus_client=client)
@@ -311,7 +318,7 @@ class OptionsJourneyTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual("user_cancelled", result["reason"])
         self.assertEqual(commands, transport.commands)
         self.assertEqual(2, transport.values[2009])
-        flow._async_remove_stale_sensor_entries.assert_not_called()
+        self.remove_deselected.assert_not_called()
         flow._update_entry_data.assert_not_called()
 
     async def test_phase_switch_read_failure_retries_and_writes_only_selected_slave(self):
@@ -320,7 +327,7 @@ class OptionsJourneyTests(unittest.IsolatedAsyncioTestCase):
         transport = Transport()
         transport.values[3009] = 139
         transport.fail_reads.add(2010)
-        client = self.module.EnecessModbusClient("example.invalid", 502)
+        client = self.modbus.EnecessModbusClient("example.invalid", 502)
         client._client = transport
         flow = self.options_flow()
         flow._entry.runtime_data = types.SimpleNamespace(modbus_client=client)
@@ -372,7 +379,7 @@ class OptionsJourneyTests(unittest.IsolatedAsyncioTestCase):
                     self.assertEqual(result["step_id"], expected_step)
                     self.assertEqual("slave_in_use", result["errors"]["base"])
                     self.assertEqual([1], flow._options["ecomain_selected_slaves"])
-                    flow._async_remove_stale_sensor_entries.assert_not_called()
+                    self.remove_deselected.assert_not_called()
                     flow._update_entry_data.assert_not_called()
                     result = await self.submit(flow, result, extra_action="remove", ecomain_selected_slaves=["1"])
                     result = await self.submit(flow, result, extra_entity_remove=flow._extra_entities[0]["key"])
@@ -415,7 +422,7 @@ class OptionsJourneyTests(unittest.IsolatedAsyncioTestCase):
         result = await self.submit(flow, result, extra_action="finish", ecomain_selected_slaves=[])
         self.assertEqual("form", result["type"])
         self.assertEqual("slave_in_use", result["errors"]["base"])
-        flow._async_remove_stale_sensor_entries.assert_not_called()
+        self.remove_deselected.assert_not_called()
 
     async def test_cloud_refresh_keeps_mapping_for_selected_missing_slave(self):
         flow = self.options_flow(selected=(1, 2), mode="cloud")
@@ -430,7 +437,7 @@ class OptionsJourneyTests(unittest.IsolatedAsyncioTestCase):
             get_hardware_list=AsyncMock(side_effect=[
                 [{"id": 17, "hardware_number": "TEST-OPTIONS-JOURNEY"}],
                 [{"hardware_number": "TEST-OPTIONS-JOURNEY_1"}]]))
-        with patch.object(self.module, "EnecessApi", return_value=api):
+        with patch("custom_components.enecess.flows.ecomain.cloud.EnecessApi", return_value=api):
             result = await flow.async_step_init()
         self.assertEqual("ecomain_cloud_options", result["step_id"])
         self.assertEqual(["1"], flow._available_slaves)
@@ -474,7 +481,7 @@ class OptionsJourneyTests(unittest.IsolatedAsyncioTestCase):
                     flow = self.options_flow()
                     result = await flow.async_step_init()
                 else:
-                    flow = self.module.ConfigFlow()
+                    flow = self.ConfigFlow()
                     flow._entry_data = {"device_type": "ecomain", "mode": "manual",
                         "ecomain_serial": "TEST-AGGREGATE", "ecomain_firmware_version": 139}
                     result = await flow.async_step_measurement_types()

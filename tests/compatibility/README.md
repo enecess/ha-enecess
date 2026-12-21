@@ -11,17 +11,24 @@ exits before creating environments or installing packages.
 
 Copy the repository to `/dev-tmp` before installing dependencies or running
 tests. Install `uv` in an isolated tools environment and put it on PATH, or
-pass its absolute executable path with `--uv`.
+pass its absolute executable path with `--uv`. Start from the checkout you
+want to test and prepare a fresh source mirror for every run.
 
 ```sh
-mkdir -p /dev-tmp/ha-enecess-compatibility/source
-rsync -a --exclude='.git' --exclude='.superpowers' --exclude='.worktrees' \
-  --exclude='__pycache__' --exclude='AGENTS.md' \
-  /mnt/d/UserFiles/PycharmProjects/ha-enecess/ \
-  /dev-tmp/ha-enecess-compatibility/source/
-cd /dev-tmp/ha-enecess-compatibility/source
-python3 tests/compatibility/run_matrix.py \
-  --work-dir /dev-tmp/ha-enecess-compatibility
+checkout="$(pwd -P)"
+work="$(mktemp -d /dev-tmp/ha-enecess-compatibility.XXXXXXXX)"
+mirror="$(mktemp -d "$work/source.XXXXXXXX")"
+printf 'From %s\nInto %s/\n' "$checkout" "$mirror"
+```
+
+Verify the printed paths and the quoted arguments before copying the four
+inputs. Continue in the same shell.
+
+```sh
+rsync -a --exclude=__pycache__ -- "$checkout/custom_components" "$checkout/tests" \
+  "$checkout/hacs.json" "$checkout/ruff.toml" "$mirror/"
+cd "$mirror"
+python3 tests/compatibility/run_matrix.py --work-dir "$work"
 ```
 
 The runner creates one virtual environment per HA release, runs dependency
@@ -68,6 +75,13 @@ failed polling. Tests do not cover frontend flows, complete HA startup,
 complete recorder startup or real devices/cloud services. Cloud energy checks
 exercise HA storage reload and migration of native RestoreSensor data, including
 disabled source entities, formula callback order and removal of entry-owned totals.
+
+`test_runtime.py` verifies that the registered `config_flow.ConfigFlow` creates
+`flows.options.EnecessOptionsFlow`, including the local menu for entries with
+no saved add method. `test_discovery_flow.py` exercises the discovery card and
+the browser in `flows/ecomain/local.py`. `test_registry_capabilities.py` checks
+both load-time cleanup and the explicit deselections submitted through the
+options flow to `registry.async_remove_deselected_entries`.
 
 Network recovery regressions use fictional HTTP responses and a loopback Modbus
 TCP peer with the real installed pymodbus client. They cover a lost reply,

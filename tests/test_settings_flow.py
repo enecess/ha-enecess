@@ -12,10 +12,12 @@ from test_ecomain_settings import PhaseOnlyTransport, Transport
 
 class SettingsFlowTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
-        self.module = load_flow(self)
+        ConfigFlow = load_flow(self)
+        from custom_components.enecess.clients.modbus import EnecessModbusClient
+
         self.transport = Transport()
         self.transport.values[3009] = 140
-        client = self.module.EnecessModbusClient("fictional.invalid", 502)
+        client = EnecessModbusClient("fictional.invalid", 502)
         client._client = self.transport
         self.client = client
         entry = SimpleNamespace(
@@ -30,7 +32,7 @@ class SettingsFlowTests(unittest.IsolatedAsyncioTestCase):
             options={},
             runtime_data=SimpleNamespace(modbus_client=client),
         )
-        self.flow = self.module.EnecessOptionsFlow(entry)
+        self.flow = ConfigFlow.async_get_options_flow(entry)
         self.flow._available_slaves = ["1", "2", "4"]
         self.flow._async_refresh_available_slaves = AsyncMock(return_value=None)
 

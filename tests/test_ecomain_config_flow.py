@@ -9,7 +9,7 @@ from flow_test_support import load_flow
 
 class MeasurementFlowTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
-        self.module = load_flow(self)
+        self.ConfigFlow = load_flow(self)
 
     def entry(self, mode='manual', options=None):
         return types.SimpleNamespace(data={'device_type': 'ecomain', 'mode': mode,
@@ -17,7 +17,7 @@ class MeasurementFlowTests(unittest.IsolatedAsyncioTestCase):
                                      options=options or {}, entry_id='test')
 
     async def test_local_setup_routes_through_measurements(self):
-        flow = self.module.ConfigFlow()
+        flow = self.ConfigFlow()
         flow._mode = 'manual'
         flow._ecomain_local_config = {'ecomain_host': 'example.invalid',
                                      'ecomain_serial': 'test', 'ecomain_online_slaves': []}
@@ -25,7 +25,7 @@ class MeasurementFlowTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual('measurement_types_local', result['step_id'])
 
     async def test_new_flow_defaults_and_persists_selection(self):
-        flow = self.module.ConfigFlow()
+        flow = self.ConfigFlow()
         flow._entry_data = self.entry().data
         result = await flow.async_step_measurement_types()
         self.assertEqual(['power', 'energy_forward', 'energy_reverse'],
@@ -37,7 +37,7 @@ class MeasurementFlowTests(unittest.IsolatedAsyncioTestCase):
     async def test_measurement_choices_follow_detected_firmware(self):
         for version in (None, 136, 138, 139, 140):
             with self.subTest(version=version):
-                flow = self.module.ConfigFlow()
+                flow = self.ConfigFlow()
                 flow._entry_data = {**self.entry().data, "ecomain_firmware_version": version}
                 result = await flow.async_step_measurement_types()
                 choices = next(iter(result["data_schema"].schema.values())).config["options"]
@@ -50,13 +50,13 @@ class MeasurementFlowTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_local_detection_carries_firmware_into_creation(self):
         for version in (136, 139):
-            flow = self.module.ConfigFlow()
+            flow = self.ConfigFlow()
             flow._mode = "manual"
             flow._ecomain_local_config = {"ecomain_host": "offline", "ecomain_serial": "test"}
             client = types.SimpleNamespace(read_holding_registers=AsyncMock(side_effect=[
                 types.SimpleNamespace(registers=[version]), types.SimpleNamespace(registers=[0, 0, 0])]),
                 async_close=AsyncMock())
-            with patch.object(self.module, "EnecessModbusClient", return_value=client):
+            with patch("custom_components.enecess.flows.ecomain.local.EnecessModbusClient", return_value=client):
                 result = await flow.async_step_ecomain_local_setup()
             self.assertEqual("ecomain_local_setup", result["step_id"])
             result = await flow.async_step_ecomain_local_setup(result["data_schema"]({}))
@@ -69,11 +69,11 @@ class MeasurementFlowTests(unittest.IsolatedAsyncioTestCase):
         entry = self.entry()
         entry.data["ecomain_host"] = "offline"
         entry.data["ecomain_firmware_version"] = 136
-        flow = self.module.EnecessOptionsFlow(entry)
+        flow = self.ConfigFlow.async_get_options_flow(entry)
         client = types.SimpleNamespace(read_holding_registers=AsyncMock(side_effect=[
             types.SimpleNamespace(registers=[139]), types.SimpleNamespace(registers=[0, 0, 0])]),
             async_close=AsyncMock())
-        with patch.object(self.module, "EnecessModbusClient", return_value=client):
+        with patch("custom_components.enecess.flows.ecomain.local.EnecessModbusClient", return_value=client):
             self.assertIsNone(await flow._async_refresh_local_slaves())
         result = await flow.async_step_measurement_types()
         choices = next(iter(result["data_schema"].schema.values())).config["options"]
@@ -81,19 +81,28 @@ class MeasurementFlowTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_failed_firmware_refresh_does_not_remove_existing_entities(self):
         entry = self.entry(options={"measurement_types": ["power", "voltage"]})
-        flow = self.module.EnecessOptionsFlow(entry)
+        flow = self.ConfigFlow.async_get_options_flow(entry)
         flow._firmware_version = None
         removed = []
-        registry = types.SimpleNamespace(async_get_entity_id=lambda *args: args[-1], async_remove=removed.append)
+        registry = types.SimpleNamespace(async_remove=removed.append)
+        voltage = types.SimpleNamespace(
+            entity_id="sensor.saved_voltage", domain="sensor", platform="enecess",
+            unique_id="ecomain:test:key_main_l1_voltage_rt:mode_local",
+        )
         flow.hass = object()
-        with patch.object(self.module.er, "async_get", return_value=registry, create=True):
-            flow._async_remove_stale_sensor_entries()
+        with (
+            patch("custom_components.enecess.registry.er.async_get", return_value=registry, create=True),
+            patch("custom_components.enecess.registry.er.async_entries_for_config_entry",
+                  return_value=[voltage], create=True),
+        ):
+            result = await flow.async_step_init({"extra_action": "finish"})
+        self.assertEqual(result["type"], "create_entry")
         self.assertEqual([], removed)
 
     async def test_firmware_136_hides_new_measurements_and_phase_action(self):
         entry = self.entry()
         entry.data["ecomain_firmware_version"] = 136
-        flow = self.module.EnecessOptionsFlow(entry)
+        flow = self.ConfigFlow.async_get_options_flow(entry)
         result = await flow.async_step_measurement_types()
         choices = next(iter(result["data_schema"].schema.values())).config["options"]
         self.assertEqual(["energy_forward", "energy_reverse", "power"], choices)
@@ -106,7 +115,7 @@ class MeasurementFlowTests(unittest.IsolatedAsyncioTestCase):
             with self.subTest(version=version):
                 entry = self.entry()
                 entry.data["ecomain_firmware_version"] = version
-                flow = self.module.EnecessOptionsFlow(entry)
+                flow = self.ConfigFlow.async_get_options_flow(entry)
                 result = await flow._show_options_menu()
                 actions = next(value.config["options"] for key, value in result["data_schema"].schema.items()
                                if str(key) == "extra_action")
@@ -134,7 +143,7 @@ class MeasurementFlowTests(unittest.IsolatedAsyncioTestCase):
                          {"solar_actual_power": "solar_actual_power"})
 
     async def test_empty_cloud_selection_can_be_corrected(self):
-        flow = self.module.ConfigFlow()
+        flow = self.ConfigFlow()
         flow._entry_data = self.entry('cloud').data
         result = await flow.async_step_measurement_types()
         choices = next(iter(result['data_schema'].schema.values())).config['options']
@@ -145,31 +154,31 @@ class MeasurementFlowTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual('extra_entities', result['step_id'])
 
     async def test_options_retain_legacy_default_and_unknown_options(self):
-        flow = self.module.EnecessOptionsFlow(self.entry(options={'future_option': 1}))
+        flow = self.ConfigFlow.async_get_options_flow(self.entry(options={'future_option': 1}))
         self.assertEqual(['power', 'energy_forward', 'energy_reverse'], flow._options.get('measurement_types'))
         self.assertEqual(1, flow._options.get('future_option'))
 
     async def test_options_prevent_removing_derived_source(self):
-        flow = self.module.EnecessOptionsFlow(self.entry(options={'extra_entities': [
+        flow = self.ConfigFlow.async_get_options_flow(self.entry(options={'extra_entities': [
             {'key': 'absolute', 'sources': ['main_l1_power_rt'], 'operation': 'absolute'}]}))
         result = await flow.async_step_measurement_types({'measurement_types': ['voltage']})
         self.assertEqual('measurement_in_use', result['errors']['base'])
         self.assertIn('power', flow._options['measurement_types'])
 
     async def test_options_dispatch_measurements_without_finishing(self):
-        flow = self.module.EnecessOptionsFlow(self.entry())
+        flow = self.ConfigFlow.async_get_options_flow(self.entry())
         result = await flow.async_step_init({'extra_action': 'measurement_types'})
         self.assertEqual('measurement_types_local', result['step_id'])
 
     async def test_cloud_does_not_offer_phase_writes(self):
-        flow = self.module.EnecessOptionsFlow(self.entry('cloud'))
+        flow = self.ConfigFlow.async_get_options_flow(self.entry('cloud'))
         result = await flow._show_options_menu()
         actions = next(value.config['options'] for key, value in result['data_schema'].schema.items()
                        if str(key) == 'extra_action')
         self.assertNotIn('channel_configuration', actions)
 
     async def test_phase_device_tracks_current_selection_and_online_slaves(self):
-        flow = self.module.EnecessOptionsFlow(self.entry())
+        flow = self.ConfigFlow.async_get_options_flow(self.entry())
         flow._available_slaves = ["2", "3"]
         flow._options["ecomain_selected_slaves"] = [1, 2]
         result = await flow.async_step_channel_device()
@@ -178,12 +187,13 @@ class MeasurementFlowTests(unittest.IsolatedAsyncioTestCase):
 
 class FirmwareTests(unittest.IsolatedAsyncioTestCase):
     async def test_unreadable_firmware_uses_local_connection_error(self):
-        module = load_flow(self)
+        load_flow(self)
+        from custom_components.enecess.ecomain.access.local.validation import async_validate_local_device
         for response in (ConnectionRefusedError(), TimeoutError()):
             with self.subTest(response=response):
                 read = AsyncMock(side_effect=response)
                 client = types.SimpleNamespace(read_holding_registers=read, async_close=AsyncMock())
-                result = await module.async_validate_local_device(
+                result = await async_validate_local_device(
                     client, firmware_register=3009, minimum_firmware=136,
                     slave_register_start=3101, slave_register_count=3, allowed_slaves={'1', '2', '3'}, firmware_timeout=5)
                 self.assertEqual(result.error, 'cannot_connect_local')
@@ -192,7 +202,8 @@ class FirmwareTests(unittest.IsolatedAsyncioTestCase):
                 client.async_close.assert_awaited_once()
 
     async def test_firmware_boundary_and_closed_connections(self):
-        module = load_flow(self)
+        load_flow(self)
+        from custom_components.enecess.ecomain.access.local.validation import async_validate_local_device
         from custom_components.enecess.ecomain.const import CONF_ECOMAIN_MIN_FIRMWARE_VERSION
 
         for version, expected in ((135, 'cannot_connect_local'), (136, None), (138, None), (139, None), (140, None)):
@@ -201,7 +212,7 @@ class FirmwareTests(unittest.IsolatedAsyncioTestCase):
                     read_holding_registers=AsyncMock(side_effect=[types.SimpleNamespace(registers=[version]),
                                                                  types.SimpleNamespace(registers=[1, 0, 0, 0] if version >= 140 else [1, 0, 0])]),
                     async_close=AsyncMock())
-                result = await module.async_validate_local_device(
+                result = await async_validate_local_device(
                     client, firmware_register=3009, minimum_firmware=CONF_ECOMAIN_MIN_FIRMWARE_VERSION,
                     slave_register_start=3101, slave_register_count=3, allowed_slaves={'1', '2', '3'}, firmware_timeout=5)
                 self.assertEqual(expected, result.error)
@@ -212,15 +223,16 @@ class FirmwareTests(unittest.IsolatedAsyncioTestCase):
 
 class PhaseOnlyChannelFlowTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
-        self.module = load_flow(self)
+        self.ConfigFlow = load_flow(self)
+        from custom_components.enecess.clients.modbus import EnecessModbusClient
         from test_ecomain_phase import Transport
         self.transport = Transport()
         self.transport.values[3009] = 139
-        client = self.module.EnecessModbusClient("unused", 502)
+        client = EnecessModbusClient("unused", 502)
         client._client = self.transport
         entry = types.SimpleNamespace(data={"device_type": "ecomain", "mode": "manual", "ecomain_serial": "test"},
                                       options={}, entry_id="test")
-        self.flow = self.module.EnecessOptionsFlow(entry)
+        self.flow = self.ConfigFlow.async_get_options_flow(entry)
         entry.runtime_data = types.SimpleNamespace(modbus_client=client)
 
     async def test_programming_errors_in_phase_reads_and_writes_are_not_form_errors(self):

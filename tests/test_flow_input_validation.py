@@ -10,15 +10,15 @@ from flow_test_support import load_flow, submit_values
 
 class FlowInputValidationTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
-        self.module = load_flow(self)
+        self.ConfigFlow = load_flow(self)
 
     def extra_flow(self, options):
         data = {"device_type": "ecomain", "mode": "manual",
                 "ecomain_serial": "TEST-VALIDATION-01", "ecomain_firmware_version": 139}
         if options:
-            return self.module.EnecessOptionsFlow(types.SimpleNamespace(
+            return self.ConfigFlow.async_get_options_flow(types.SimpleNamespace(
                 data=data, options={}, entry_id="test-validation"))
-        flow = self.module.ConfigFlow()
+        flow = self.ConfigFlow()
         flow.context = {}
         flow._entry_data = data
         return flow
@@ -34,15 +34,17 @@ class FlowInputValidationTests(unittest.IsolatedAsyncioTestCase):
         return result
 
     async def test_cloud_password_whitespace_survives_login_and_entry_creation(self):
+        from custom_components.enecess.clients.cloud import EnecessAuthError
+
         for device in ("ecomain", "ecoplug"):
             with self.subTest(device=device):
-                flow = self.module.ConfigFlow()
+                flow = self.ConfigFlow()
                 flow.context = {}
                 password = " fake-secret\t "
 
                 async def authenticate(username, supplied_password):
                     if username != "test@example.invalid" or supplied_password != password:
-                        raise self.module.EnecessAuthError("Invalid test credentials")
+                        raise EnecessAuthError("Invalid test credentials")
                     return "fake-token"
 
                 flow._cloud_api = types.SimpleNamespace(

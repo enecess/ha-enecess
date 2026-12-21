@@ -16,18 +16,21 @@ class ClosingTransport(Transport):
 
 class JourneyCancellationTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
-        self.module = load_flow(self)
+        self.ConfigFlow = load_flow(self)
+        from custom_components.enecess.flows.ecomain import local
+
+        self.local_flow = local
 
     async def submit(self, flow, result, **values):
         self.assertEqual('form', result['type'], 'A terminal flow cannot accept another submission')
         return await getattr(flow, 'async_step_' + result['step_id'])(submit_values(result, values))
 
     def make_flow(self):
-        flow = self.module.ConfigFlow()
+        flow = self.ConfigFlow()
         flow.context = {}
         flow.async_create_entry = Mock(wraps=flow.async_create_entry)
         flow.hass = types.SimpleNamespace(config_entries=types.SimpleNamespace(async_update_entry=Mock()))
-        flow._async_mdns_scan = AsyncMock(return_value=[self.module.DiscoveredDevice(
+        flow._async_mdns_scan = AsyncMock(return_value=[self.local_flow.DiscoveredDevice(
             'TEST-JOURNEY-01', 'test.local', 'test-service', '192.0.2.10')])
         api = types.SimpleNamespace(generate_token=AsyncMock(return_value='fake-token'),
             get_hardware_list=AsyncMock(side_effect=lambda token, hardware_type, parent_id=None:
@@ -36,13 +39,13 @@ class JourneyCancellationTests(unittest.IsolatedAsyncioTestCase):
         flow._cloud_api = api
         transport = ClosingTransport()
         transport.values.update({3009: 139, 3101: 1, 3102: 0, 3103: 0})
-        client = self.module.EnecessModbusClient('192.0.2.10', 502)
+        client = self.local_flow.EnecessModbusClient('192.0.2.10', 502)
         client._client = transport
         return flow, api, transport, client
 
     async def start(self, flow, route):
         if route == 'zeroconf':
-            discovery = self.module.DEVICE_CONFIGS['ecomain'].discovery
+            discovery = self.local_flow.DEVICE_CONFIGS['ecomain'].discovery
             return await flow.async_step_zeroconf(types.SimpleNamespace(
                 type=discovery.mdns_type,
                 name=f'{discovery.mdns_prefix}TEST-JOURNEY-01.{discovery.mdns_type}',
@@ -80,7 +83,7 @@ class JourneyCancellationTests(unittest.IsolatedAsyncioTestCase):
             for target in steps:
                 with self.subTest(route=route, target=target):
                     flow, api, transport, client = self.make_flow()
-                    with patch.object(self.module, 'EnecessModbusClient', return_value=client):
+                    with patch.object(self.local_flow, 'EnecessModbusClient', return_value=client):
                         result = await self.start(flow, route)
                         while result['step_id'] != target:
                             result = await self.submit(flow, result, **self.inputs(route)[result['step_id']])
@@ -100,7 +103,7 @@ class JourneyCancellationTests(unittest.IsolatedAsyncioTestCase):
                 flow.context = {'source': 'zeroconf', 'discovery_key': 'fake-discovery-key'}
                 flow.flow_id = 'fake-discovery-flow'
                 flow.async_abort = Mock(wraps=flow.async_abort)
-                with patch.object(self.module, 'EnecessModbusClient', return_value=client):
+                with patch.object(self.local_flow, 'EnecessModbusClient', return_value=client):
                     result = await self.start(flow, 'zeroconf')
                     initial = deepcopy(flow._navigation_snapshot())
                     context = deepcopy(flow.context)
@@ -133,7 +136,7 @@ class JourneyCancellationTests(unittest.IsolatedAsyncioTestCase):
                     inputs = self.inputs(route)
                     if not online:
                         del inputs['ecomain_local_setup']['ecomain_selected_slaves']
-                    with patch.object(self.module, 'EnecessModbusClient', return_value=client):
+                    with patch.object(self.local_flow, 'EnecessModbusClient', return_value=client):
                         result = await self.start(flow, route)
                         while result['step_id'] != 'extra_entities':
                             result = await self.submit(flow, result, **inputs[result['step_id']])
@@ -159,7 +162,7 @@ class JourneyCancellationTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_discovery_cancel_discards_completed_settings_and_can_start_again(self):
         flow, _, _, client = self.make_flow()
-        with patch.object(self.module, 'EnecessModbusClient', return_value=client):
+        with patch.object(self.local_flow, 'EnecessModbusClient', return_value=client):
             result = await self.start(flow, 'zeroconf')
             while result['step_id'] != 'extra_entities':
                 result = await self.submit(flow, result, **self.inputs('zeroconf')[result['step_id']])
@@ -184,7 +187,7 @@ class JourneyCancellationTests(unittest.IsolatedAsyncioTestCase):
 
         # A new attempt must probe again and use only its new selections.
         _, _, transport, new_client = self.make_flow()
-        with patch.object(self.module, 'EnecessModbusClient', return_value=new_client):
+        with patch.object(self.local_flow, 'EnecessModbusClient', return_value=new_client):
             result = await self.submit(flow, result)
         self.assertTrue(transport.commands)
         self.assertEqual('5', result['data_schema']({})['local_update_interval'])
@@ -202,7 +205,7 @@ class JourneyCancellationTests(unittest.IsolatedAsyncioTestCase):
     async def test_discovery_cancel_after_probe_error_returns_confirmation_without_retry(self):
         flow, _, transport, client = self.make_flow()
         transport.fail_reads.add(3009)
-        with patch.object(self.module, 'EnecessModbusClient', return_value=client):
+        with patch.object(self.local_flow, 'EnecessModbusClient', return_value=client):
             result = await self.start(flow, 'zeroconf')
             result = await self.submit(flow, result)
             self.assertEqual('ecomain_local_setup', result['step_id'])
@@ -219,7 +222,7 @@ class JourneyCancellationTests(unittest.IsolatedAsyncioTestCase):
                 data = {'device_type': 'ecomain', 'mode': 'manual', 'ecomain_serial': 'TEST-JOURNEY-01',
                         'ecomain_firmware_version': 139}
                 if options:
-                    flow = self.module.EnecessOptionsFlow(types.SimpleNamespace(data=data, options={}, entry_id='test'))
+                    flow = self.ConfigFlow.async_get_options_flow(types.SimpleNamespace(data=data, options={}, entry_id='test'))
                     flow._async_refresh_available_slaves = AsyncMock()
                     result = await flow.async_step_init()
                 else:
@@ -247,7 +250,7 @@ class JourneyCancellationTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_rejected_upstream_change_preserves_completed_entities(self):
         flow, _, _, client = self.make_flow()
-        with patch.object(self.module, 'EnecessModbusClient', return_value=client):
+        with patch.object(self.local_flow, 'EnecessModbusClient', return_value=client):
             result = await self.start(flow, 'manual')
             while result['step_id'] != 'extra_entities':
                 result = await self.submit(flow, result, **self.inputs('manual')[result['step_id']])

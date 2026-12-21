@@ -10,7 +10,7 @@ from flow_test_support import load_flow, submit_values
 
 class MeasurementFirmwareFlowTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
-        self.module = load_flow(self)
+        self.ConfigFlow = load_flow(self)
 
     async def test_local_versions_cloud_and_navigation_in_both_flows(self):
         for options in (False, True):
@@ -32,12 +32,12 @@ class MeasurementFirmwareFlowTests(unittest.IsolatedAsyncioTestCase):
                         "ecomain_firmware_version": version,
                     }
                     if options:
-                        flow = self.module.EnecessOptionsFlow(
+                        flow = self.ConfigFlow.async_get_options_flow(
                             SimpleNamespace(data=data, options={}, entry_id="firmware")
                         )
                         home = await flow._show_options_menu()
                     else:
-                        flow = self.module.ConfigFlow()
+                        flow = self.ConfigFlow()
                         flow._entry_data = data
                         home = await flow.async_step_extra_entities()
                     result = await flow.async_step_measurement_types()
