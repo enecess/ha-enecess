@@ -67,9 +67,10 @@ class SetupJourneyTests(unittest.IsolatedAsyncioTestCase):
         r = await self.submit(f, r, measurement_types=['power'])
         return f, r
 
-    async def cloud(self, device='ecomain', fail=None):
+    async def cloud(self, device='ecomain', fail=None, records=None):
         f = self.flow()
-        records = [{'id': 1, 'hardware_number': 'TEST-CLOUD-01'}, {'id': 2, 'hardware_number': 'TEST-CLOUD-02'}]
+        if records is None:
+            records = [{'id': 1, 'hardware_number': 'TEST-CLOUD-01'}, {'id': 2, 'hardware_number': 'TEST-CLOUD-02'}]
         async def hardware(token, hardware_type, parent_id=None):
             if hardware_type in (0, 2):
                 return records
@@ -249,31 +250,44 @@ class SetupJourneyTests(unittest.IsolatedAsyncioTestCase):
                         f.async_set_unique_id.assert_not_awaited()
 
     async def test_cloud_master_errors_allow_retry_back_and_cancel(self):
+        masters = [
+            {'id': 42, 'name': 'Roof', 'hardware_number': 'TEST-CLOUD-42'},
+            {'id': 17, 'name': 'Roof', 'hardware_number': 'TEST-CLOUD-17'},
+        ]
         for exception in (self.cloud_client.EnecessAuthError('offline auth failure'), OSError('offline network failure')):
             for action in ('retry', 'back', 'cancel'):
                 with self.subTest(exception=type(exception).__name__, action=action):
-                    f, r = await self.cloud(fail=exception)
-                    try:
-                        r = await self.submit(f, r, ecomain_cloud_master_id='1')
-                    except Exception as error:
-                        self.fail(f'Cloud master error escaped instead of returning a form: {error!r}')
+                    f, r = await self.cloud(fail=exception, records=masters)
+                    hardware = f._cloud_api.get_hardware_list
+                    self.assertEqual('42', r['data_schema']({})['ecomain_cloud_master_id'])
+                    with self.assertRaises(vol.Invalid):
+                        r['data_schema']({'ecomain_cloud_master_id': '999'})
+                    self.assertEqual(1, hardware.await_count)
+                    r = await self.submit(f, r, ecomain_cloud_master_id='17')
+                    hardware.assert_awaited_with('fake-token', hardware_type=1, parent_id=17)
                     self.assertEqual('form', r['type'])
                     self.assertEqual('ecomain_cloud_master', r['step_id'])
                     expected = 'auth_failed' if isinstance(exception, self.cloud_client.EnecessAuthError) else 'cannot_connect'
                     self.assertEqual(expected, r['errors']['base'])
+                    master = next(key for key in r['data_schema'].schema if str(key) == 'ecomain_cloud_master_id')
+                    self.assertIsInstance(master, vol.Required)
+                    self.assertEqual('17', r['data_schema']({})['ecomain_cloud_master_id'])
+                    self.assertEqual(2, hardware.await_count)
                     if action == 'retry':
-                        f._cloud_api.get_hardware_list.side_effect = None
-                        f._cloud_api.get_hardware_list.return_value = []
-                        r = await self.submit(f, r, ecomain_cloud_master_id='1')
+                        hardware.side_effect = None
+                        hardware.return_value = []
+                        r = await self.submit(f, r)
+                        hardware.assert_awaited_with('fake-token', hardware_type=1, parent_id=17)
+                        self.assertEqual(3, hardware.await_count)
                         self.assertEqual('ecomain_cloud_confirm', r['step_id'])
                         r = await self.submit(f, r)
                         r = await self.submit(f, r, measurement_types=['power'])
                         r = await self.submit(f, r, extra_action='finish')
                         self.assertEqual('create_entry', r['type'])
+                        self.assertEqual('TEST-CLOUD-17', r['data']['ecomain_serial'])
                     else:
-                        before = f._cloud_api.get_hardware_list.await_count
                         r = await self.submit(f, r, flow_action=action)
-                        self.assertEqual(before, f._cloud_api.get_hardware_list.await_count)
+                        self.assertEqual(2, hardware.await_count)
                         if action == 'back':
                             self.assertEqual('ecomain_cloud_login', r['step_id'])
                         else:

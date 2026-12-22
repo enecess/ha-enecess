@@ -351,6 +351,31 @@ class OptionsJourneyTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(0, transport.values[2000])
         self.assertEqual(2, transport.values[2010])
 
+    async def test_duplicate_labels_remove_only_selected_key(self):
+        flow = self.options_flow()
+        flow._extra_entities = [
+            {"key": "a", "name": "Roof", "operation": "invert", "sources": ["main_l1_power_rt"]},
+            {"key": "b", "name": "Roof", "operation": "invert", "sources": ["main_l2_power_rt"]},
+        ]
+        result = await flow.async_step_init()
+        for action in ("back", "cancel"):
+            result = await self.submit(flow, result, extra_action="remove")
+            result = await self.submit(flow, result, extra_entity_remove="b", flow_action=action)
+            self.assertEqual("init", result["step_id"])
+            self.assertEqual(["a", "b"], [item["key"] for item in flow._extra_entities])
+
+        result = await self.submit(flow, result, extra_action="remove")
+        self.assertNotIn("extra_entity_remove", result["data_schema"]({}))
+        result = await self.submit(flow, result)
+        self.assertEqual({"extra_entity_remove": "invalid_input"}, result["errors"])
+        self.assertEqual(["a", "b"], [item["key"] for item in flow._extra_entities])
+        result = await self.submit(flow, result, extra_entity_remove="b")
+        self.assertEqual("init", result["step_id"])
+        self.assertEqual(["a"], [item["key"] for item in flow._extra_entities])
+        flow._async_refresh_available_slaves.assert_awaited_once()
+        self.remove_deselected.assert_not_called()
+        flow._update_entry_data.assert_not_called()
+
     async def test_options_reject_removing_slave_used_by_each_extra_entity(self):
         for mode, expected_step in OPTIONS_STEPS.items():
             for operation in ("add_formula", "add_transform", "add_aggregate"):

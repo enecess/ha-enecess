@@ -28,6 +28,7 @@ from ...ecomain.extras.model import (
 )
 from ...ecomain.selection import build_entry_descriptions
 from ..navigation import navigable_step
+from .menu import id_dropdown
 
 
 def build_source_options(
@@ -131,7 +132,9 @@ class ExtraEntityFlowMixin:
                             mode=SelectSelectorMode.LIST,
                         )
                     ),
-                    vol.Required(CONST_EXTRA_ENTITY_SOURCE): vol.In(source_options),
+                    vol.Required(CONST_EXTRA_ENTITY_SOURCE): id_dropdown(
+                        source_options
+                    ),
                 }
             ),
             errors=errors or ({} if source_options else {"base": "no_source_entities"}),
@@ -241,7 +244,7 @@ class ExtraEntityFlowMixin:
             step_id="extra_remove",
             data_schema=vol.Schema(
                 {
-                    vol.Required(CONST_EXTRA_ENTITY_REMOVE): vol.In(options),
+                    vol.Required(CONST_EXTRA_ENTITY_REMOVE): id_dropdown(options),
                 }
             ),
             errors={} if options else {"base": "no_extra_entities"},

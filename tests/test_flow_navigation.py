@@ -210,6 +210,21 @@ class FlowNavigationTests(unittest.IsolatedAsyncioTestCase):
                              flow._formula_draft["variables"])
             self.assertEqual("", result["data_schema"]({})["extra_formula_expression"])
 
+    async def test_empty_extra_choices_keep_errors_and_no_default(self):
+        for options in (False, True):
+            with self.subTest(options=options):
+                flow = self.flow(options)
+                if options:
+                    flow._options["measurement_types"] = ["energy_forward"]
+                else:
+                    flow._measurement_types = ["energy_forward"]
+                result = await flow.async_step_extra_transform()
+                self.assertEqual({"base": "no_source_entities"}, result["errors"])
+                self.assertNotIn("extra_entity_source", result["data_schema"]({}))
+                result = await flow.async_step_extra_remove()
+                self.assertEqual({"base": "no_extra_entities"}, result["errors"])
+                self.assertNotIn("extra_entity_remove", result["data_schema"]({}))
+
     async def test_empty_extra_forms_allow_back_and_cancel_without_saving(self):
         for options in (False, True):
             for action, step in (("add_transform", "extra_transform"), ("add_aggregate", "extra_aggregate_kind"),
@@ -327,6 +342,8 @@ class FlowNavigationTests(unittest.IsolatedAsyncioTestCase):
                 flow._cloud_api = types.SimpleNamespace()
                 flow._ecomain_cloud_config = {"ecomain_cloud_slaves": [], "ecomain_masters": []}
                 result = await getattr(flow, "async_step_" + step)()
+                if step == "ecomain_cloud_master":
+                    self.assertNotIn("ecomain_cloud_master_id", result["data_schema"]({}))
                 result = await getattr(flow, "async_step_" + step)(self.navigation_input(result, "cancel"))
                 self.assertEqual({"type": "abort", "reason": "user_cancelled"}, result)
                 self.assertEqual({}, flow._entry_data)

@@ -31,6 +31,7 @@ from ...ecomain.const import (
 )
 from ...ecomain.extras.model import selection_removes_extra_sources
 from ..navigation import navigable_step
+from .menu import id_dropdown
 
 
 class CloudSetupMixin:
@@ -94,14 +95,14 @@ class CloudSetupMixin:
                 str(int(m["id"])): str(m.get("name") or m["hardware_number"])
                 for m in masters
             }
-            default_master = next(iter(options)) if options else None
             return self.async_show_form(  # type: ignore[return-value]
                 step_id="ecomain_cloud_master",
                 data_schema=vol.Schema(
                     {
                         vol.Required(
-                            CONST_ECOMAIN_CLOUD_MASTER_ID, default=default_master
-                        ): vol.In(options)
+                            CONST_ECOMAIN_CLOUD_MASTER_ID,
+                            default=next(iter(options), vol.UNDEFINED),
+                        ): id_dropdown(options)
                     }
                 ),
                 errors={},

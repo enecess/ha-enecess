@@ -38,6 +38,16 @@ from ..navigation import navigable_step
 from .measurements import has_measurements, removes_calibration_sources
 
 
+def id_dropdown(options: dict[str, str]) -> selector.SelectSelector:
+    """Show ordered labels while submitting the selected device or entity ID."""
+    return selector.SelectSelector(
+        selector.SelectSelectorConfig(
+            options=[{"value": key, "label": label} for key, label in options.items()],
+            mode=SelectSelectorMode.DROPDOWN,
+        )
+    )
+
+
 def modbus_polling_fields(
     interval: int,
 ) -> dict[vol.Required, selector.SelectSelector]:

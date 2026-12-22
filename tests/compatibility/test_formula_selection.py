@@ -1,6 +1,7 @@
 """Validate the formula wizard with real Home Assistant selectors."""
 
 from types import SimpleNamespace
+from unittest.mock import patch
 
 from homeassistant.helpers.selector import SelectSelectorMode
 from homeassistant.helpers.data_entry_flow import FlowManagerResourceView
@@ -11,6 +12,69 @@ from test_runtime import RealHARuntimeFixture
 
 
 class FormulaSelectionTests(RealHARuntimeFixture):
+    async def test_single_choice_dropdowns_keep_ids_and_defaults(self):
+        candidates = (
+            ("42", "Roof"),
+            ("17", "Roof"),
+            ("9", "Garden"),
+            ("8", "Shed"),
+            ("25", "Garage"),
+            ("3", "Kitchen"),
+        )
+        for count in (1, 5, 6):
+            offered = dict(candidates[:count])
+            self.mocks["get_hardware_list"].return_value = [
+                {"id": int(key), "name": name, "hardware_number": f"FICTIONAL-{key}"}
+                for key, name in offered.items()
+            ]
+            setup = ConfigFlow()
+            setup.hass = self.hass
+            setup.context = {}
+            cloud = await setup.async_step_ecomain_cloud_login(
+                {"username": "user@example.invalid", "password": "fake-password"}
+            )
+            entry = self.make_entry("local")
+            options = ConfigFlow.async_get_options_flow(entry)
+            options.handler = entry.entry_id
+            options.hass = self.hass
+            options.context = {}
+            forms = [("setup", "ecomain_cloud_master_id", cloud)]
+            for path, flow in (("setup", setup), ("options", options)):
+                flow._extra_entities = [
+                    {"key": key, "name": name} for key, name in offered.items()
+                ]
+                with patch(
+                    "custom_components.enecess.flows.ecomain.extras.build_source_options",
+                    return_value=offered,
+                ):
+                    source = await flow.async_step_extra_transform()
+                forms.append((path, "extra_entity_source", source))
+                forms.append(
+                    (path, "extra_entity_remove", await flow.async_step_extra_remove())
+                )
+
+            for path, name, result in forms:
+                with self.subTest(count=count, path=path, name=name):
+                    master = name == "ecomain_cloud_master_id"
+                    with self.assertRaises(vol.Invalid):
+                        result["data_schema"]({name: "999"})
+                    fields = FlowManagerResourceView(None)._prepare_result_json(result)[
+                        "data_schema"
+                    ]
+                    field = next(item for item in fields if item["name"] == name)
+                    self.assertIn("selector", field)
+                    select = field["selector"]["select"]
+                    self.assertEqual(select["mode"], "dropdown")
+                    self.assertFalse(select.get("multiple", False))
+                    self.assertEqual(
+                        select["options"],
+                        [{"value": k, "label": v} for k, v in offered.items()],
+                    )
+                    self.assertEqual(field.get("required", False), master)
+                    self.assertEqual(
+                        field.get("default"), next(iter(offered)) if master else None
+                    )
+
     async def test_detected_firmware_flows_through_measurements_to_formula_choices(
         self,
     ):
