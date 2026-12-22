@@ -119,7 +119,7 @@ Für ecoMain und Home Assistant im selben LAN mit erlaubter mDNS-Erkennung:
 
 1. Starte über **Integration hinzufügen → enecess → ecoMain → Automatische Erkennung (Lokal)** oder **Hinzufügen** auf der gefundenen ecoMain-Karte.
 2. Wähle ecoMain anhand von Seriennummer und IP / Hostname und bestätige die Gerätedaten.
-3. Wähle unter **Gerät konfigurieren** die gewünschten verfügbaren ecoSub oder **ecoSolarMonitor**. Stelle unter **Modbus-Abfrageintervall → Sekunden** das Intervall ein (Standard **5**) und wähle **Weiter**. Die Intervalleinstellung ist auch ohne verfügbare Untergeräte sichtbar.
+3. Wähle unter **Gerät konfigurieren** die gewünschten verfügbaren ecoSub oder **ecoSolarMonitor**. Wähle unter **Modbus-Abfrageintervall** einen der Werte **1, 5, 10, 30 oder 60 Sekunden** (Standard **5 Sekunden**) und dann **Weiter**. Du kannst das Intervall auch einstellen, wenn keine Untergeräte online sind.
 4. Wähle unter **Messgrößen** getrennt die Messgrößen für **ecoSolarMonitor** (falls ausgewählt) und **ecoMain / ecoSub**, dann **Speichern**.
 5. Konfiguriere bei Bedarf **Zusätzliche Entitäten**, etwa für den Vorzeichenwechsel oder den Absolutwert der Wirkleistung sowie für Summen oder Mittelwerte. Wähle abschließend **Fertigstellen**.
 
@@ -161,7 +161,7 @@ Wenn die automatische Erkennung fehlschlägt: Ermittle die **IP / den Hostnamen*
 
 1. Wähle **ecoMain → Manuelle Einrichtung (Lokal)**.
 2. Gib **Master-Seriennummer** und **Adresse (IP oder Hostname)** ein und bestätige die Gerätedaten.
-3. Wähle unter **Gerät konfigurieren** die gewünschten verfügbaren ecoSub oder **ecoSolarMonitor**. Stelle unter **Modbus-Abfrageintervall → Sekunden** das Intervall ein (Standard **5**) und wähle **Weiter**. Die Intervalleinstellung ist auch ohne verfügbare Untergeräte sichtbar.
+3. Wähle unter **Gerät konfigurieren** die gewünschten verfügbaren ecoSub oder **ecoSolarMonitor**. Wähle unter **Modbus-Abfrageintervall** einen der Werte **1, 5, 10, 30 oder 60 Sekunden** (Standard **5 Sekunden**) und dann **Weiter**. Du kannst das Intervall auch einstellen, wenn keine Untergeräte online sind.
 4. Wähle unter **Messgrößen** die Messgrößen für **ecoSolarMonitor** (falls ausgewählt) und **ecoMain / ecoSub**, dann **Speichern**.
 5. Konfiguriere bei Bedarf **Zusätzliche Entitäten** und wähle **Fertigstellen**.
 
@@ -281,7 +281,7 @@ Die Daten aktualisieren sich etwa alle **60 Sekunden**. Nach erfolgreichem Schal
 Öffne **Einstellungen → Geräte & Dienste → enecess → Konfigurieren**.
 
 - ecoMain: ausgewählte ecoSub/ecoSolarMonitor, Messgrößen, zusätzliche Entitäten und lokale Installationseinstellungen ändern.
-- Wähle für einen lokalen ecoMain-Eintrag unter **Gerät konfigurieren → Modbus-Abfrageintervall → Sekunden** den Wert **1, 5, 10, 30 oder 60**. Das Feld zeigt den gespeicherten Wert an. Bei einem Eintrag ohne gespeichertes Intervall sind **5 Sekunden** voreingestellt. Wähle unter **Nächste Aktion** den Eintrag **Fertigstellen**, um die Änderung zu übernehmen.
+- Wähle für einen lokalen ecoMain-Eintrag unter **Gerät konfigurieren → Modbus-Abfrageintervall** einen der Werte **1, 5, 10, 30 oder 60 Sekunden**. Das Feld zeigt den gespeicherten Wert an. Ist kein Wert gespeichert, sind **5 Sekunden** voreingestellt. Wähle unter **Nächste Aktion** den Eintrag **Fertigstellen**, um die Änderung zu übernehmen.
 - ecoPlug: ausgewählte Steckdosen ändern.
 - Für einen anderen Gerätetyp, Verbindungsweg oder ecoMain entferne den Eintrag und füge ihn neu hinzu.
 
@@ -574,7 +574,7 @@ Phasenmessungen gibt es nur lokal. Die Cloud liefert ecoMain-Summe und Kanäle m
 
 ### F13: Wie oft werden Daten aktualisiert?
 
-Lokale ecoMain-Daten werden standardmäßig alle **5 Sekunden** abgefragt. Das Intervall lässt sich unter **Konfigurieren → Gerät konfigurieren → Modbus-Abfrageintervall → Sekunden** ändern. Cloud-Daten aktualisieren sich etwa alle **60 Sekunden**. Cloud-Leistung und -Energie beruhen selbst auf Minutenwerten und ändern sich daher langsamer.
+Lokale ecoMain-Daten werden standardmäßig alle **5 Sekunden** abgefragt. Unter **Konfigurieren → Gerät konfigurieren → Modbus-Abfrageintervall** kannst du **1, 5, 10, 30 oder 60 Sekunden** wählen. Cloud-Daten aktualisieren sich etwa alle **60 Sekunden**. Cloud-Leistung und -Energie beruhen selbst auf Minutenwerten und ändern sich daher langsamer.
 
 ### F14: Wie werden Cloud-Zugangsdaten gespeichert?
 

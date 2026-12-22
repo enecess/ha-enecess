@@ -109,7 +109,7 @@ Per ecoMain e Home Assistant sulla stessa LAN, con rilevamento mDNS consentito:
 
 1. Inizia da **Aggiungi integrazione → enecess → ecoMain → Rilevamento automatico (locale)**, oppure **Aggiungi** sulla scheda ecoMain rilevata.
 2. Scegli ecoMain usando numero di serie e IP / nome host, poi conferma i dati.
-3. In **Configura dispositivo**, scegli gli ecoSub o **ecoSolarMonitor** online che vuoi aggiungere. Imposta **Intervallo di polling Modbus → Secondi** (valore predefinito **5**) e seleziona **Avanti**. Puoi impostare l’intervallo anche senza dispositivi secondari online.
+3. In **Configura dispositivo**, scegli gli ecoSub o **ecoSolarMonitor** online che vuoi aggiungere. In **Intervallo di polling Modbus** scegli **1, 5, 10, 30 o 60 secondi** (valore predefinito **5 secondi**), poi seleziona **Avanti**. Puoi impostare l’intervallo anche senza dispositivi secondari online.
 4. In **Tipi di misurazione**, scegli separatamente i tipi di misurazione per **ecoSolarMonitor** (se selezionato) ed **ecoMain / ecoSub**, poi **Salva**.
 5. Configura eventuali **Entità aggiuntive**, per esempio per invertire il segno della potenza attiva, ricavarne il valore assoluto o calcolare somme e medie. Infine scegli **Fine**.
 
@@ -151,7 +151,7 @@ Se il rilevamento automatico fallisce, recupera **IP / nome host** di ecoMain da
 
 1. Scegli **ecoMain → Configurazione manuale (locale)**.
 2. Inserisci **Numero di serie del dispositivo principale** e **Indirizzo (IP o nome host)**, poi conferma i dati.
-3. In **Configura dispositivo**, scegli gli ecoSub o **ecoSolarMonitor** online che vuoi aggiungere. Imposta **Intervallo di polling Modbus → Secondi** (valore predefinito **5**) e seleziona **Avanti**. Puoi impostare l’intervallo anche senza dispositivi secondari online.
+3. In **Configura dispositivo**, scegli gli ecoSub o **ecoSolarMonitor** online che vuoi aggiungere. In **Intervallo di polling Modbus** scegli **1, 5, 10, 30 o 60 secondi** (valore predefinito **5 secondi**), poi seleziona **Avanti**. Puoi impostare l’intervallo anche senza dispositivi secondari online.
 4. In **Tipi di misurazione**, scegli i tipi di misurazione per **ecoSolarMonitor** (se selezionato) ed **ecoMain / ecoSub**, poi **Salva**.
 5. Configura eventuali **Entità aggiuntive**, poi scegli **Fine**.
 
@@ -271,7 +271,7 @@ Aggiornamento circa ogni **60 secondi**. Dopo un comando riuscito lo stato richi
 Apri **Impostazioni → Dispositivi e servizi → enecess → Configura**.
 
 - ecoMain: modifica ecoSub/ecoSolarMonitor selezionati, misurazioni, entità aggiuntive e impostazioni locali di installazione.
-- Per una voce ecoMain locale, in **Configura dispositivo → Intervallo di polling Modbus → Secondi** scegli **1, 5, 10, 30 o 60**. Il campo mostra l’intervallo salvato e propone **5 secondi** per le voci senza un valore salvato. In **Azione successiva** scegli **Fine** per applicare la modifica.
+- Per una voce ecoMain locale, in **Configura dispositivo → Intervallo di polling Modbus** scegli **1, 5, 10, 30 o 60 secondi**. Il campo mostra l’intervallo salvato o **5 secondi** se non è stato salvato alcun valore. In **Azione successiva** scegli **Fine** per applicare la modifica.
 - ecoPlug: modifica le prese selezionate.
 - Per cambiare tipo di dispositivo, metodo di connessione o ecoMain principale, rimuovi la voce e aggiungila nuovamente.
 
@@ -564,7 +564,7 @@ Le misurazioni per fase sono solo locali. Il cloud offre totale ecoMain e canali
 
 ### D13: Ogni quanto si aggiornano i dati?
 
-Per impostazione predefinita, ecoMain viene interrogato ogni **5 secondi** in modalità locale. Puoi modificare l’intervallo in **Configura → Configura dispositivo → Intervallo di polling Modbus → Secondi**. I dati cloud si aggiornano circa ogni **60 secondi**. Potenza ed energia cloud sono già elaborate al minuto e cambiano più lentamente.
+Per impostazione predefinita, ecoMain viene interrogato ogni **5 secondi** in modalità locale. In **Configura → Configura dispositivo → Intervallo di polling Modbus** puoi scegliere **1, 5, 10, 30 o 60 secondi**. I dati cloud si aggiornano circa ogni **60 secondi**. Potenza ed energia cloud sono già elaborate al minuto e cambiano più lentamente.
 
 ### D14: Come sono salvate le credenziali cloud?
 

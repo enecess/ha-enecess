@@ -205,23 +205,34 @@ class TranslationCompletenessTests(unittest.TestCase):
                     self.assertEqual(local["data"], manual["data"])
 
     def test_device_settings_share_local_title_and_polling_labels(self):
+        labels = {
+            "en": ("Modbus Polling Interval", "second", "seconds"),
+            "zh-Hans": ("Modbus 轮询间隔", "秒", "秒"),
+            "de": ("Modbus-Abfrageintervall", "Sekunde", "Sekunden"),
+            "fr": ("Intervalle d’interrogation Modbus", "seconde", "secondes"),
+            "it": ("Intervallo di polling Modbus", "secondo", "secondi"),
+            "pl": ("Interwał odpytywania Modbus", "sekunda", "sekund"),
+        }
         for path in (ROOT / "strings.json", *sorted((ROOT / "translations").glob("*.json"))):
             with self.subTest(language=path.stem):
+                label, singular, plural = labels["en" if path.stem == "strings" else path.stem]
                 resources = json.loads(path.read_text(encoding="utf-8"))
                 setup = resources["config"]["step"]["ecomain_local_setup"]
-                options = resources["options"]["step"]["init"]
-                cloud = resources["options"]["step"]["ecomain_cloud_options"]
-                self.assertEqual(setup["title"], options["title"])
-                self.assertNotEqual(options["title"], cloud["title"])
+                options = resources["options"]["step"]
+                cloud = options["ecomain_cloud_options"]
+                self.assertNotEqual(setup["title"], cloud["title"])
                 for key in ("modbus_polling", "local_update_interval"):
-                    self.assertEqual(setup["data"][key], options["data"][key])
                     self.assertNotIn(key, cloud["data"])
-                for step in (setup, options):
+                for step in (
+                    setup, options["init"], options["ecomain_auto_options"], options["ecomain_local_options"]
+                ):
+                    self.assertEqual(setup["title"], step["title"])
+                    self.assertNotIn("modbus_polling", step["data"])
                     self.assertNotIn("modbus_polling", step.get("sections", {}))
-                if path.stem in ("strings", "en"):
-                    self.assertEqual("Modbus Polling Interval", setup["data"]["modbus_polling"])
-                    self.assertEqual("Seconds", setup["data"]["local_update_interval"])
-                elif path.stem == "zh-Hans":
+                    self.assertEqual(label, step["data"]["local_update_interval"])
+                self.assertEqual(
+                    {"1": f"1 {singular}", **{n: f"{n} {plural}" for n in ("5", "10", "30", "60")}},
+                    resources["selector"]["local_update_interval"]["options"],
+                )
+                if path.stem == "zh-Hans":
                     self.assertEqual("设备设置", setup["title"])
-                    self.assertEqual("Modbus 轮询间隔", setup["data"]["modbus_polling"])
-                    self.assertEqual("秒数", setup["data"]["local_update_interval"])

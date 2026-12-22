@@ -119,7 +119,7 @@ Use this when ecoMain and Home Assistant share a LAN that allows mDNS discovery.
 
 1. Start from **Add Integration → enecess → ecoMain → Automatic Discovery (Local)**, or select **Add** on a discovered ecoMain card.
 2. Select ecoMain by serial number and IP / hostname, then confirm the device details.
-3. In **Setup Device**, select any online ecoSub devices or **ecoSolarMonitor** you want to add. Set **Modbus Polling Interval → Seconds** (default **5**) and select **Continue**. When there are no online sub-devices, the page still lets you set the interval.
+3. In **Setup Device**, select any online ecoSub devices or **ecoSolarMonitor** you want to add. Set **Modbus Polling Interval** to **1, 5, 10, 30 or 60 seconds** (default **5 seconds**), then select **Continue**. You can set the interval even if no sub-devices are online.
 4. In **Measurement Types**, choose measurement types separately for **ecoSolarMonitor** (when selected) and **ecoMain / ecoSub**, then select **Save**.
 5. If needed, use **Extra Entities** to invert the sign of active power, take its absolute value or calculate sums and averages. Select **Finish** when done.
 
@@ -161,7 +161,7 @@ Use this if automatic discovery fails. Find ecoMain's **IP / hostname** in your 
 
 1. Select **ecoMain → Manual Setup (Local)**.
 2. Enter **Master Serial Number** and **Address (IP or Hostname)**, then confirm the device details.
-3. In **Setup Device**, select any online ecoSub devices or **ecoSolarMonitor** you want to add. Set **Modbus Polling Interval → Seconds** (default **5**) and select **Continue**. When there are no online sub-devices, the page still lets you set the interval.
+3. In **Setup Device**, select any online ecoSub devices or **ecoSolarMonitor** you want to add. Set **Modbus Polling Interval** to **1, 5, 10, 30 or 60 seconds** (default **5 seconds**), then select **Continue**. You can set the interval even if no sub-devices are online.
 4. In **Measurement Types**, choose measurement types for **ecoSolarMonitor** (when selected) and **ecoMain / ecoSub**, then select **Save**.
 5. Configure **Extra Entities** if needed, then select **Finish**.
 
@@ -281,7 +281,7 @@ Data updates about every **60 seconds**. After a successful switch command, the 
 Open **Settings → Devices & services → enecess → Configure**.
 
 - For ecoMain, adjust selected ecoSub/ecoSolarMonitor devices, measurements, extra entities and local installation settings.
-- For local ecoMain, open **Setup Device → Modbus Polling Interval → Seconds** and choose **1, 5, 10, 30 or 60**. The form shows the saved interval and defaults to **5 seconds** for entries without a saved value. Choose **Finish** under **Next Action** to apply the change.
+- For local ecoMain, choose **1, 5, 10, 30 or 60 seconds** under **Setup Device → Modbus Polling Interval**. The field shows the saved interval or **5 seconds** if none is saved. Choose **Finish** under **Next Action** to apply the change.
 - For ecoPlug, change the selected plugs.
 - To change device type, connection method or the main ecoMain device, remove the entry and add it again.
 
@@ -574,7 +574,7 @@ Per-phase measurements are local only. Cloud mode provides the ecoMain total and
 
 ### Q13: How often does data update?
 
-Local ecoMain polls every **5 seconds** by default. You can change the interval under **Configure → Setup Device → Modbus Polling Interval → Seconds**. Cloud data updates about every **60 seconds**. Cloud power and energy are themselves minute-based, so changes appear more slowly.
+Local ecoMain polls every **5 seconds** by default. Under **Configure → Setup Device → Modbus Polling Interval**, you can choose **1, 5, 10, 30 or 60 seconds**. Cloud data updates about every **60 seconds**. Cloud power and energy are themselves minute-based, so changes appear more slowly.
 
 ### Q14: How are cloud credentials stored?
 

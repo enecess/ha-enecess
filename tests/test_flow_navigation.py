@@ -5,6 +5,8 @@ import types
 import unittest
 from unittest.mock import AsyncMock
 
+import voluptuous as vol
+
 from flow_test_support import select_formula_sources, load_flow, submit_values
 
 
@@ -81,6 +83,48 @@ class FlowNavigationTests(unittest.IsolatedAsyncioTestCase):
             for selector in source_fields.values():
                 self.assertEqual("dropdown", selector.config["mode"])
                 self.assertTrue(selector.config["multiple"])
+
+    async def test_dropdown_required_only_with_declared_selection(self):
+        for options in (False, True):
+            with self.subTest(options=options):
+                flow = self.flow(options)
+                await self.menu(flow, options)
+                result = await self.choose(flow, "add_formula", options)
+                fields = result["data_schema"].schema
+                result_type = next(key for key in fields if str(key) == "extra_formula_result_type")
+                self.assertIsInstance(result_type, vol.Required)
+                self.assertIn(result_type.default(), fields[result_type].config["options"])
+                invalid = flow._navigation_fields(
+                    flow._navigation_forms["extra_formula"]["data_schema"],
+                    {"extra_formula_result_type": "missing"},
+                    step="extra_formula",
+                )
+                self.assertNotIn("extra_formula_result_type", vol.Schema(invalid)({}))
+
+                await select_formula_sources(flow, self.formula)
+                await flow.async_step_extra_formula_expression({"extra_formula_expression": "a-b"})
+                original = deepcopy(flow._extra_entities)
+                choice = {"extra_formula_entity": original[0]["key"]}
+                result = await self.choose(flow, "edit_formula", options)
+                step = result["step_id"]
+                self.assertEqual("extra_formula_edit", step)
+                self.assertNotIn("extra_formula_entity", result["data_schema"]({}))
+                schema = flow._navigation_forms[step]["data_schema"]
+                replay = flow._navigation_fields(schema, choice, step=step)
+                edit = next(key for key in replay if str(key) == "extra_formula_entity")
+                self.assertIsInstance(edit, vol.Optional)
+                self.assertEqual(choice, vol.Schema(replay)({}))
+
+                result = await flow.async_step_extra_formula_edit(
+                    self.navigation_input(result, "back", **choice)
+                )
+                self.assertEqual("init" if options else "extra_entities", result["step_id"])
+                self.assertEqual(original, flow._extra_entities)
+                result = await self.choose(flow, "edit_formula", options)
+                self.assertEqual(original[0]["key"], result["data_schema"]({})["extra_formula_entity"])
+                result = await flow.async_step_extra_formula_edit(self.navigation_input(result, "cancel"))
+                self.assertEqual("init" if options else "extra_entities", result["step_id"])
+                self.assertEqual(original, flow._extra_entities)
 
     async def test_back_from_expression_keeps_sources_but_resubmit_clears_expression(self):
         for options in (False, True):

@@ -300,6 +300,8 @@ class FlowNavigationMixin:
             default = vol.UNDEFINED
             if isinstance(key, vol.Marker) and key.default is not vol.UNDEFINED:
                 default = key.default()
+            # Replaying a draft must not make an initially empty dropdown required.
+            preselected = default is not vol.UNDEFINED and bool(default)
             candidate = values.get(name, default)
             if isinstance(validator, section):
                 validator = section(
@@ -326,6 +328,13 @@ class FlowNavigationMixin:
             required = isinstance(key, vol.Required) and (
                 step == "user"
                 or (step == "channel_configuration" and default is not vol.UNDEFINED)
+                or (
+                    preselected
+                    and default is not vol.UNDEFINED
+                    and isinstance(validator, selector.SelectSelector)
+                    and validator.config.get("mode") == SelectSelectorMode.DROPDOWN
+                    and not validator.config.get("multiple")
+                )
             )
             marker = vol.Required if required else vol.Optional
             fields[

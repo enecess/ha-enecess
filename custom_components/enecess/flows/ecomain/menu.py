@@ -40,20 +40,15 @@ from .measurements import has_measurements, removes_calibration_sources
 
 def modbus_polling_fields(
     interval: int,
-) -> dict[vol.Optional, selector.SelectSelector]:
-    """Place the polling interval under a plain list label."""
+) -> dict[vol.Required, selector.SelectSelector]:
+    """Offer the local polling interval with translated units."""
     return {
-        # A list with no items shows the same caption as the child-device list.
-        vol.Optional("modbus_polling"): selector.SelectSelector(
-            selector.SelectSelectorConfig(
-                options=[], multiple=True, mode=SelectSelectorMode.LIST
-            )
-        ),
-        vol.Optional(
+        vol.Required(
             CONST_LOCAL_UPDATE_INTERVAL, default=str(interval)
         ): selector.SelectSelector(
             selector.SelectSelectorConfig(
                 options=[str(value) for value in CONF_LOCAL_UPDATE_INTERVAL_CHOICES],
+                translation_key=CONST_LOCAL_UPDATE_INTERVAL,
                 mode=SelectSelectorMode.DROPDOWN,
             )
         ),

@@ -53,20 +53,17 @@ class OptionsJourneyTests(unittest.IsolatedAsyncioTestCase):
             with self.subTest(mode=mode):
                 flow = self.options_flow(mode=mode)
                 result = await flow.async_step_init()
-                fields = {str(key): control for key, control in result["data_schema"].schema.items()}
+                fields = result["data_schema"].schema
                 self.assertEqual(
-                    ["ecomain_selected_slaves", "modbus_polling", "local_update_interval", "extra_action"],
-                    list(fields),
+                    ["ecomain_selected_slaves", "local_update_interval", "extra_action"],
+                    list(map(str, fields)),
                 )
-                heading = fields["modbus_polling"].config
-                slave_list = fields["ecomain_selected_slaves"].config
-                self.assertEqual(slave_list["mode"], heading["mode"])
-                self.assertEqual(slave_list["multiple"], heading["multiple"])
-                self.assertEqual([], heading["options"])
-                self.assertNotIn("modbus_polling", result["data_schema"]({}))
-                interval = fields["local_update_interval"]
-                self.assertEqual(["1", "5", "10", "30", "60"], interval.config["options"])
-                self.assertEqual("dropdown", interval.config["mode"])
+                interval = next(key for key in fields if str(key) == "local_update_interval")
+                self.assertIsInstance(interval, vol.Required)
+                select = fields[interval].config
+                self.assertEqual(["1", "5", "10", "30", "60"], select["options"])
+                self.assertEqual("dropdown", select["mode"])
+                self.assertEqual("local_update_interval", select["translation_key"])
                 self.assertEqual("5", result["data_schema"]({})["local_update_interval"])
 
     async def test_local_polling_interval_rejects_unoffered_value(self):

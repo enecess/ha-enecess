@@ -4,6 +4,8 @@ import types
 import unittest
 from unittest.mock import AsyncMock, MagicMock
 
+import voluptuous as vol
+
 from flow_test_support import load_flow, submit_values
 
 
@@ -51,8 +53,15 @@ class SetupJourneyTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(list(slaves), defaults['ecomain_selected_slaves'])
         else:
             self.assertNotIn('ecomain_selected_slaves', defaults)
-        fields = list(map(str, r['data_schema'].schema))
-        self.assertEqual(['modbus_polling', 'local_update_interval', 'flow_action'], fields[-3:])
+        fields = r['data_schema'].schema
+        self.assertNotIn('modbus_polling', fields)
+        self.assertEqual(['local_update_interval', 'flow_action'], list(map(str, fields))[-2:])
+        interval = next(key for key in fields if str(key) == 'local_update_interval')
+        self.assertIsInstance(interval, vol.Required)
+        select = fields[interval].config
+        self.assertEqual('dropdown', select['mode'])
+        self.assertEqual('local_update_interval', select['translation_key'])
+        self.assertEqual(['1', '5', '10', '30', '60'], select['options'])
         r = await self.submit(f, r, local_update_interval='30')
         self.assertEqual('measurement_types_local', r['step_id'])
         r = await self.submit(f, r, measurement_types=['power'])

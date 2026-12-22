@@ -34,8 +34,7 @@
         "description": "Numero di serie: {ecomain_serial}\nIndirizzo: {ecomain_host}\n\nSeleziona gli ecoSub e l’ecoSolarMonitor online da aggiungere con questo ecoMain. Se non sono presenti, continua senza selezionare nulla.",
         "data": {
           "ecomain_selected_slaves": "Seleziona i dispositivi secondari da aggiungere",
-          "modbus_polling": "Intervallo di polling Modbus",
-          "local_update_interval": "Secondi",
+          "local_update_interval": "Intervallo di polling Modbus",
           "flow_action": "Azione"
         }
       },
@@ -246,8 +245,7 @@
         "description": "- Tipo di dispositivo: {device_type}\n- Metodo di aggiunta: Configurazione manuale (locale)\n- Numero di serie ecoMain: {ecomain_serial}\n- Entità aggiuntive configurate: {extra_entities}",
         "data": {
           "ecomain_selected_slaves": "Seleziona i dispositivi secondari da aggiungere",
-          "modbus_polling": "Intervallo di polling Modbus",
-          "local_update_interval": "Secondi",
+          "local_update_interval": "Intervallo di polling Modbus",
           "extra_action": "Azione successiva",
           "flow_action": "Azione"
         }
@@ -257,8 +255,7 @@
         "description": "- Tipo di dispositivo: {device_type}\n- Metodo di aggiunta: Rilevamento automatico (locale)\n- Numero di serie ecoMain: {ecomain_serial}\n- Entità aggiuntive configurate: {extra_entities}",
         "data": {
           "ecomain_selected_slaves": "Seleziona i dispositivi secondari da aggiungere",
-          "modbus_polling": "Intervallo di polling Modbus",
-          "local_update_interval": "Secondi",
+          "local_update_interval": "Intervallo di polling Modbus",
           "extra_action": "Azione successiva",
           "flow_action": "Azione"
         }
@@ -268,8 +265,7 @@
         "description": "- Tipo di dispositivo: {device_type}\n- Metodo di aggiunta: Locale\n- Numero di serie ecoMain: {ecomain_serial}\n- Entità aggiuntive configurate: {extra_entities}",
         "data": {
           "ecomain_selected_slaves": "Seleziona i dispositivi secondari da aggiungere",
-          "modbus_polling": "Intervallo di polling Modbus",
-          "local_update_interval": "Secondi",
+          "local_update_interval": "Intervallo di polling Modbus",
           "extra_action": "Azione successiva",
           "flow_action": "Azione"
         }
@@ -578,6 +574,15 @@
     "solar_history_unavailable": "Verifica che Recorder sia in esecuzione e che nessuno dei due sensori di potenza sia escluso."
   },
   "selector": {
+    "local_update_interval": {
+      "options": {
+        "1": "1 secondo",
+        "5": "5 secondi",
+        "10": "10 secondi",
+        "30": "30 secondi",
+        "60": "60 secondi"
+      }
+    },
     "solar_calibration_mode": {
       "options": {
         "off": "Disattivato",

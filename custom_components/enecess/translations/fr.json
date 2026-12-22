@@ -34,8 +34,7 @@
         "description": "Numéro de série : {ecomain_serial}\nAdresse : {ecomain_host}\n\nSélectionnez les ecoSub et ecoSolarMonitor en ligne à ajouter avec cet ecoMain. Continuez directement s’il n’y en a aucun.",
         "data": {
           "ecomain_selected_slaves": "Sélectionner les modules esclaves à ajouter",
-          "modbus_polling": "Intervalle d’interrogation Modbus",
-          "local_update_interval": "Secondes",
+          "local_update_interval": "Intervalle d’interrogation Modbus",
           "flow_action": "Action"
         }
       },
@@ -246,8 +245,7 @@
         "description": "- Type d'appareil : {device_type}\n- Méthode d'ajout : Configuration manuelle (local)\n- Numéro de série ecoMain : {ecomain_serial}\n- Entités supplémentaires configurées : {extra_entities}",
         "data": {
           "ecomain_selected_slaves": "Sélectionner les modules esclaves à ajouter",
-          "modbus_polling": "Intervalle d’interrogation Modbus",
-          "local_update_interval": "Secondes",
+          "local_update_interval": "Intervalle d’interrogation Modbus",
           "extra_action": "Action suivante",
           "flow_action": "Action"
         }
@@ -257,8 +255,7 @@
         "description": "- Type d'appareil : {device_type}\n- Méthode d'ajout : Découverte automatique (local)\n- Numéro de série ecoMain : {ecomain_serial}\n- Entités supplémentaires configurées : {extra_entities}",
         "data": {
           "ecomain_selected_slaves": "Sélectionner les modules esclaves à ajouter",
-          "modbus_polling": "Intervalle d’interrogation Modbus",
-          "local_update_interval": "Secondes",
+          "local_update_interval": "Intervalle d’interrogation Modbus",
           "extra_action": "Action suivante",
           "flow_action": "Action"
         }
@@ -268,8 +265,7 @@
         "description": "- Type d'appareil : {device_type}\n- Méthode d'ajout : Local\n- Numéro de série ecoMain : {ecomain_serial}\n- Entités supplémentaires configurées : {extra_entities}",
         "data": {
           "ecomain_selected_slaves": "Sélectionner les modules esclaves à ajouter",
-          "modbus_polling": "Intervalle d’interrogation Modbus",
-          "local_update_interval": "Secondes",
+          "local_update_interval": "Intervalle d’interrogation Modbus",
           "extra_action": "Action suivante",
           "flow_action": "Action"
         }
@@ -578,6 +574,15 @@
     "solar_history_unavailable": "Vérifiez que Recorder fonctionne et qu’aucun des deux capteurs de puissance n’est exclu."
   },
   "selector": {
+    "local_update_interval": {
+      "options": {
+        "1": "1 seconde",
+        "5": "5 secondes",
+        "10": "10 secondes",
+        "30": "30 secondes",
+        "60": "60 secondes"
+      }
+    },
     "solar_calibration_mode": {
       "options": {
         "off": "Désactivé",

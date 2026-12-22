@@ -34,8 +34,7 @@
         "description": "序列号：{ecomain_serial}\n地址：{ecomain_host}\n\n选择要随此 ecoMain 添加的在线 ecoSub 和 ecoSolarMonitor。没有子设备时可直接继续。",
         "data": {
           "ecomain_selected_slaves": "选择要添加的从机",
-          "modbus_polling": "Modbus 轮询间隔",
-          "local_update_interval": "秒数",
+          "local_update_interval": "Modbus 轮询间隔",
           "flow_action": "操作"
         }
       },
@@ -246,8 +245,7 @@
         "description": "- 设备类型：{device_type}\n- 添加方式：手动设置（本地）\n- ecoMain 序列号：{ecomain_serial}\n- 已配置额外实体：{extra_entities}",
         "data": {
           "ecomain_selected_slaves": "选择要添加的从机",
-          "modbus_polling": "Modbus 轮询间隔",
-          "local_update_interval": "秒数",
+          "local_update_interval": "Modbus 轮询间隔",
           "extra_action": "下一步操作",
           "flow_action": "操作"
         }
@@ -257,8 +255,7 @@
         "description": "- 设备类型：{device_type}\n- 添加方式：自动发现（本地）\n- ecoMain 序列号：{ecomain_serial}\n- 已配置额外实体：{extra_entities}",
         "data": {
           "ecomain_selected_slaves": "选择要添加的从机",
-          "modbus_polling": "Modbus 轮询间隔",
-          "local_update_interval": "秒数",
+          "local_update_interval": "Modbus 轮询间隔",
           "extra_action": "下一步操作",
           "flow_action": "操作"
         }
@@ -268,8 +265,7 @@
         "description": "- 设备类型：{device_type}\n- 添加方式：本地\n- ecoMain 序列号：{ecomain_serial}\n- 已配置额外实体：{extra_entities}",
         "data": {
           "ecomain_selected_slaves": "选择要添加的从机",
-          "modbus_polling": "Modbus 轮询间隔",
-          "local_update_interval": "秒数",
+          "local_update_interval": "Modbus 轮询间隔",
           "extra_action": "下一步操作",
           "flow_action": "操作"
         }
@@ -578,6 +574,15 @@
     "solar_history_unavailable": "请检查 Recorder 是否正常运行，以及是否排除了任一功率传感器。"
   },
   "selector": {
+    "local_update_interval": {
+      "options": {
+        "1": "1 秒",
+        "5": "5 秒",
+        "10": "10 秒",
+        "30": "30 秒",
+        "60": "60 秒"
+      }
+    },
     "solar_calibration_mode": {
       "options": {
         "off": "关闭",

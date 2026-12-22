@@ -119,7 +119,7 @@ Dla ecoMain i Home Assistant w tej samej sieci LAN, która zezwala na mDNS:
 
 1. Rozpocznij przez **Dodaj integrację → enecess → ecoMain → Automatyczne wykrywanie (lokalnie)** albo **Dodaj** na karcie wykrytego ecoMain.
 2. Wybierz ecoMain według numeru seryjnego i IP / nazwy hosta, a potem potwierdź dane.
-3. W **Konfiguracja urządzenia** wybierz dostępne urządzenia ecoSub lub **ecoSolarMonitor**, które chcesz dodać. Ustaw **Interwał odpytywania Modbus → Sekundy** (domyślnie **5**) i wybierz **Dalej**. Interwał można ustawić także wtedy, gdy żadne urządzenie podrzędne nie jest online.
+3. W **Konfiguracja urządzenia** wybierz dostępne urządzenia ecoSub lub **ecoSolarMonitor**, które chcesz dodać. W polu **Interwał odpytywania Modbus** wybierz **1, 5, 10, 30 lub 60 sekund** (domyślnie **5 sekund**), a następnie wybierz **Dalej**. Interwał można ustawić także wtedy, gdy żadne urządzenie podrzędne nie jest online.
 4. W **Rodzaje pomiarów** wybierz osobno rodzaje pomiarów dla **ecoSolarMonitor** (jeśli wybrany) i **ecoMain / ecoSub**, a następnie **Zapisz**.
 5. W razie potrzeby skonfiguruj **Dodatkowe encje**, np. aby zmienić znak mocy czynnej, obliczyć jej wartość bezwzględną lub wyznaczyć sumę albo średnią. Na końcu wybierz **Zakończ**.
 
@@ -161,7 +161,7 @@ Jeśli wykrywanie automatyczne zawiedzie, odczytaj **IP / nazwę hosta** ecoMain
 
 1. Wybierz **ecoMain → Konfiguracja ręczna (lokalnie)**.
 2. Wpisz **Numer seryjny urządzenia głównego** i **Adres (IP lub nazwa hosta)**, a potem potwierdź dane.
-3. W **Konfiguracja urządzenia** wybierz dostępne urządzenia ecoSub lub **ecoSolarMonitor**, które chcesz dodać. Ustaw **Interwał odpytywania Modbus → Sekundy** (domyślnie **5**) i wybierz **Dalej**. Interwał można ustawić także wtedy, gdy żadne urządzenie podrzędne nie jest online.
+3. W **Konfiguracja urządzenia** wybierz dostępne urządzenia ecoSub lub **ecoSolarMonitor**, które chcesz dodać. W polu **Interwał odpytywania Modbus** wybierz **1, 5, 10, 30 lub 60 sekund** (domyślnie **5 sekund**), a następnie wybierz **Dalej**. Interwał można ustawić także wtedy, gdy żadne urządzenie podrzędne nie jest online.
 4. W **Rodzaje pomiarów** wybierz rodzaje pomiarów dla **ecoSolarMonitor** (jeśli wybrany) i **ecoMain / ecoSub**, potem **Zapisz**.
 5. Skonfiguruj potrzebne **Dodatkowe encje** i wybierz **Zakończ**.
 
@@ -281,7 +281,7 @@ Aktualizacja następuje co około **60 sekund**. Po udanym poleceniu stan docelo
 Otwórz **Ustawienia → Urządzenia i usługi → enecess → Konfiguruj**.
 
 - ecoMain: zmień wybrane ecoSub/ecoSolarMonitor, pomiary, dodatkowe encje i lokalne ustawienia instalacji.
-- We wpisie lokalnym ecoMain wybierz **Konfiguracja urządzenia → Interwał odpytywania Modbus → Sekundy** i ustaw **1, 5, 10, 30 lub 60**. Pole pokazuje zapisany interwał i domyślnie przyjmuje **5 sekund** dla wpisów bez zapisanej wartości. W polu **Następna akcja** wybierz **Zakończ**, aby zastosować zmianę.
+- We wpisie lokalnym ecoMain w sekcji **Konfiguracja urządzenia → Interwał odpytywania Modbus** wybierz **1, 5, 10, 30 lub 60 sekund**. Pole pokazuje zapisany interwał lub **5 sekund**, jeśli nie zapisano wartości. W polu **Następna akcja** wybierz **Zakończ**, aby zastosować zmianę.
 - ecoPlug: zmień wybrane gniazdka.
 - Zmiana typu urządzenia, metody połączenia lub głównego ecoMain wymaga usunięcia wpisu i ponownego dodania.
 
@@ -574,7 +574,7 @@ Pomiary fazowe są tylko lokalne. Chmura oferuje sumę ecoMain i kanały: średn
 
 ### P13: Jak często aktualizowane są dane?
 
-Domyślnie lokalny ecoMain jest odpytywany co **5 sekund**. Interwał możesz zmienić w sekcji **Konfiguruj → Konfiguracja urządzenia → Interwał odpytywania Modbus → Sekundy**. Dane chmurowe aktualizują się co około **60 sekund**. Moc i energia chmurowa są już przetwarzane minutowo, więc zmiany pojawiają się wolniej.
+Domyślnie lokalny ecoMain jest odpytywany co **5 sekund**. W sekcji **Konfiguruj → Konfiguracja urządzenia → Interwał odpytywania Modbus** możesz wybrać **1, 5, 10, 30 lub 60 sekund**. Dane chmurowe aktualizują się co około **60 sekund**. Moc i energia chmurowa są już przetwarzane minutowo, więc zmiany pojawiają się wolniej.
 
 ### P14: Jak są zapisywane dane logowania do chmury?
 

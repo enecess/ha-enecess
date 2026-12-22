@@ -34,8 +34,7 @@
         "description": "Numer seryjny: {ecomain_serial}\nAdres: {ecomain_host}\n\nWybierz dostępne online ecoSub i ecoSolarMonitor do dodania z tym ecoMain. Jeśli ich nie ma, przejdź dalej bez wybierania.",
         "data": {
           "ecomain_selected_slaves": "Wybierz urządzenia podrzędne do dodania",
-          "modbus_polling": "Interwał odpytywania Modbus",
-          "local_update_interval": "Sekundy",
+          "local_update_interval": "Interwał odpytywania Modbus",
           "flow_action": "Działanie"
         }
       },
@@ -246,8 +245,7 @@
         "description": "- Typ urządzenia: {device_type}\n- Metoda dodawania: Konfiguracja ręczna (lokalnie)\n- Numer seryjny ecoMain: {ecomain_serial}\n- Skonfigurowane dodatkowe encje: {extra_entities}",
         "data": {
           "ecomain_selected_slaves": "Wybierz urządzenia podrzędne do dodania",
-          "modbus_polling": "Interwał odpytywania Modbus",
-          "local_update_interval": "Sekundy",
+          "local_update_interval": "Interwał odpytywania Modbus",
           "extra_action": "Następna akcja",
           "flow_action": "Działanie"
         }
@@ -257,8 +255,7 @@
         "description": "- Typ urządzenia: {device_type}\n- Metoda dodawania: Automatyczne wykrywanie (lokalnie)\n- Numer seryjny ecoMain: {ecomain_serial}\n- Skonfigurowane dodatkowe encje: {extra_entities}",
         "data": {
           "ecomain_selected_slaves": "Wybierz urządzenia podrzędne do dodania",
-          "modbus_polling": "Interwał odpytywania Modbus",
-          "local_update_interval": "Sekundy",
+          "local_update_interval": "Interwał odpytywania Modbus",
           "extra_action": "Następna akcja",
           "flow_action": "Działanie"
         }
@@ -268,8 +265,7 @@
         "description": "- Typ urządzenia: {device_type}\n- Metoda dodawania: Lokalnie\n- Numer seryjny ecoMain: {ecomain_serial}\n- Skonfigurowane dodatkowe encje: {extra_entities}",
         "data": {
           "ecomain_selected_slaves": "Wybierz urządzenia podrzędne do dodania",
-          "modbus_polling": "Interwał odpytywania Modbus",
-          "local_update_interval": "Sekundy",
+          "local_update_interval": "Interwał odpytywania Modbus",
           "extra_action": "Następna akcja",
           "flow_action": "Działanie"
         }
@@ -578,6 +574,15 @@
     "solar_history_unavailable": "Sprawdź, czy Recorder działa i czy żaden z dwóch czujników mocy nie został wykluczony."
   },
   "selector": {
+    "local_update_interval": {
+      "options": {
+        "1": "1 sekunda",
+        "5": "5 sekund",
+        "10": "10 sekund",
+        "30": "30 sekund",
+        "60": "60 sekund"
+      }
+    },
     "solar_calibration_mode": {
       "options": {
         "off": "Wyłączone",

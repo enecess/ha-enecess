@@ -34,8 +34,7 @@
         "description": "Seriennummer: {ecomain_serial}\nAdresse: {ecomain_host}\n\nWählen Sie online verfügbare ecoSub und ecoSolarMonitor aus, die mit diesem ecoMain hinzugefügt werden sollen. Ohne Untergeräte können Sie direkt fortfahren.",
         "data": {
           "ecomain_selected_slaves": "Hinzuzufügende Slaves auswählen",
-          "modbus_polling": "Modbus-Abfrageintervall",
-          "local_update_interval": "Sekunden",
+          "local_update_interval": "Modbus-Abfrageintervall",
           "flow_action": "Aktion"
         }
       },
@@ -246,8 +245,7 @@
         "description": "- Gerätetyp: {device_type}\n- Hinzufügungsmethode: Manuelle Einrichtung (Lokal)\n- ecoMain-Seriennummer: {ecomain_serial}\n- Konfigurierte zusätzliche Entitäten: {extra_entities}",
         "data": {
           "ecomain_selected_slaves": "Hinzuzufügende Slaves auswählen",
-          "modbus_polling": "Modbus-Abfrageintervall",
-          "local_update_interval": "Sekunden",
+          "local_update_interval": "Modbus-Abfrageintervall",
           "extra_action": "Nächste Aktion",
           "flow_action": "Aktion"
         }
@@ -257,8 +255,7 @@
         "description": "- Gerätetyp: {device_type}\n- Hinzufügungsmethode: Automatische Erkennung (Lokal)\n- ecoMain-Seriennummer: {ecomain_serial}\n- Konfigurierte zusätzliche Entitäten: {extra_entities}",
         "data": {
           "ecomain_selected_slaves": "Hinzuzufügende Slaves auswählen",
-          "modbus_polling": "Modbus-Abfrageintervall",
-          "local_update_interval": "Sekunden",
+          "local_update_interval": "Modbus-Abfrageintervall",
           "extra_action": "Nächste Aktion",
           "flow_action": "Aktion"
         }
@@ -268,8 +265,7 @@
         "description": "- Gerätetyp: {device_type}\n- Hinzufügungsmethode: Lokal\n- ecoMain-Seriennummer: {ecomain_serial}\n- Konfigurierte zusätzliche Entitäten: {extra_entities}",
         "data": {
           "ecomain_selected_slaves": "Hinzuzufügende Slaves auswählen",
-          "modbus_polling": "Modbus-Abfrageintervall",
-          "local_update_interval": "Sekunden",
+          "local_update_interval": "Modbus-Abfrageintervall",
           "extra_action": "Nächste Aktion",
           "flow_action": "Aktion"
         }
@@ -578,6 +574,15 @@
     "solar_history_unavailable": "Prüfen Sie, ob Recorder läuft und keiner der beiden Leistungssensoren ausgeschlossen ist."
   },
   "selector": {
+    "local_update_interval": {
+      "options": {
+        "1": "1 Sekunde",
+        "5": "5 Sekunden",
+        "10": "10 Sekunden",
+        "30": "30 Sekunden",
+        "60": "60 Sekunden"
+      }
+    },
     "solar_calibration_mode": {
       "options": {
         "off": "Aus",

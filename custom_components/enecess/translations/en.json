@@ -34,8 +34,7 @@
         "description": "Serial number: {ecomain_serial}\nAddress: {ecomain_host}\n\nSelect any online ecoSub devices and ecoSolarMonitor to add with this ecoMain. Continue without selecting any if there are none.",
         "data": {
           "ecomain_selected_slaves": "Select Slaves to Add",
-          "modbus_polling": "Modbus Polling Interval",
-          "local_update_interval": "Seconds",
+          "local_update_interval": "Modbus Polling Interval",
           "flow_action": "Action"
         }
       },
@@ -246,8 +245,7 @@
         "description": "- Device Type: {device_type}\n- Add Method: Manual Setup (Local)\n- ecoMain Serial Number: {ecomain_serial}\n- Configured Extra Entities: {extra_entities}",
         "data": {
           "ecomain_selected_slaves": "Select Slaves to Add",
-          "modbus_polling": "Modbus Polling Interval",
-          "local_update_interval": "Seconds",
+          "local_update_interval": "Modbus Polling Interval",
           "extra_action": "Next Action",
           "flow_action": "Action"
         }
@@ -257,8 +255,7 @@
         "description": "- Device Type: {device_type}\n- Add Method: Automatic Discovery (Local)\n- ecoMain Serial Number: {ecomain_serial}\n- Configured Extra Entities: {extra_entities}",
         "data": {
           "ecomain_selected_slaves": "Select Slaves to Add",
-          "modbus_polling": "Modbus Polling Interval",
-          "local_update_interval": "Seconds",
+          "local_update_interval": "Modbus Polling Interval",
           "extra_action": "Next Action",
           "flow_action": "Action"
         }
@@ -268,8 +265,7 @@
         "description": "- Device Type: {device_type}\n- Add Method: Local\n- ecoMain Serial Number: {ecomain_serial}\n- Configured Extra Entities: {extra_entities}",
         "data": {
           "ecomain_selected_slaves": "Select Slaves to Add",
-          "modbus_polling": "Modbus Polling Interval",
-          "local_update_interval": "Seconds",
+          "local_update_interval": "Modbus Polling Interval",
           "extra_action": "Next Action",
           "flow_action": "Action"
         }
@@ -578,6 +574,15 @@
     "solar_history_unavailable": "Check that Recorder is running and neither power sensor is excluded."
   },
   "selector": {
+    "local_update_interval": {
+      "options": {
+        "1": "1 second",
+        "5": "5 seconds",
+        "10": "10 seconds",
+        "30": "30 seconds",
+        "60": "60 seconds"
+      }
+    },
     "solar_calibration_mode": {
       "options": {
         "off": "Off",
