@@ -198,12 +198,11 @@
       },
       "measurement_types_local": {
         "title": "Rodzaje pomiarów",
-        "description": "Wersja oprogramowania: {firmware_version}\n\nWybierz pomiary, które chcesz wyświetlać. Wymagany jest co najmniej jeden typ.",
+        "description": "Wersja oprogramowania: {firmware_version}{firmware_hint}\n\nWybierz pomiary, które chcesz wyświetlać. Wymagany jest co najmniej jeden typ.",
         "data": {
           "measurement_types": "ecoMain / ecoSub",
           "flow_action": "Działanie",
-          "solar_measurement_types": "ecoSolarMonitor",
-          "firmware_upgrade_hint": "Zaktualizuj oprogramowanie do wersji 139 lub nowszej, aby korzystać z dodatkowych typów pomiarów."
+          "solar_measurement_types": "ecoSolarMonitor"
         }
       }
     },
@@ -377,12 +376,11 @@
       },
       "measurement_types_local": {
         "title": "Rodzaje pomiarów",
-        "description": "Wersja oprogramowania: {firmware_version}\n\nWybierz pomiary, które chcesz wyświetlać. Wymagany jest co najmniej jeden typ.",
+        "description": "Wersja oprogramowania: {firmware_version}{firmware_hint}\n\nWybierz pomiary, które chcesz wyświetlać. Wymagany jest co najmniej jeden typ.",
         "data": {
           "measurement_types": "ecoMain / ecoSub",
           "flow_action": "Działanie",
-          "solar_measurement_types": "ecoSolarMonitor",
-          "firmware_upgrade_hint": "Zaktualizuj oprogramowanie do wersji 139 lub nowszej, aby korzystać z dodatkowych typów pomiarów."
+          "solar_measurement_types": "ecoSolarMonitor"
         }
       },
       "channel_device": {
@@ -552,6 +550,7 @@
     }
   },
   "common": {
+    "firmware_upgrade_hint": "Zaktualizuj oprogramowanie do wersji 139 lub nowszej, aby korzystać z dodatkowych typów pomiarów.",
     "solar_off": "Wyłączone",
     "solar_direct": "Obliczenia bezpośrednie",
     "solar_day": "{days} dzień",

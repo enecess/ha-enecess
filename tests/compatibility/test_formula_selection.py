@@ -78,61 +78,93 @@ class FormulaSelectionTests(RealHARuntimeFixture):
     async def test_detected_firmware_flows_through_measurements_to_formula_choices(
         self,
     ):
-        for firmware in (136, 138, 139):
+        self.register_integration()
+        self.hass.config.language = "en"
+        view = FlowManagerResourceView(None)
+        for kind, firmware, show_hint, voltage in (
+            ("local", 136, True, False),
+            ("local", 138, True, False),
+            ("local", 139, False, True),
+            ("local", 140, False, True),
+            ("local", None, False, False),
+            ("main", 136, False, False),
+        ):
+            cloud = kind == "main"
+            step = "measurement_types" if cloud else "measurement_types_local"
+            entry = self.make_entry(kind)
+            self.hass.config_entries.async_update_entry(
+                entry, data={**entry.data, "ecomain_firmware_version": firmware}
+            )
+            setup = ConfigFlow()
+            options = ConfigFlow.async_get_options_flow(entry)
+            options.handler = entry.entry_id
+            for flow in (setup, options):
+                flow.hass = self.hass
+                flow.context = {"language": "zh-Hans"}
 
-            async def read(address, count, version=firmware):
-                return SimpleNamespace(
-                    registers=[version] if address == 3009 else [0] * count
-                )
+            if cloud or firmware is None:
+                setup._entry_data = dict(entry.data)
+                initial = await setup.async_step_measurement_types()
+            else:
 
-            self.mocks["read_holding_registers"].side_effect = read
-            flow = ConfigFlow()
-            flow.hass = self.hass
-            flow.context = {}
-            flow._mode = "manual"
-            flow._ecomain_local_config = {
-                "ecomain_host": "192.0.2.1",
-                "ecomain_serial": "FICTIONAL-CAPABILITIES-001",
-            }
-            result = await flow.async_step_ecomain_local_setup()
-            self.assertEqual(result["step_id"], "ecomain_local_setup")
-            result = await flow.async_step_ecomain_local_setup(result["data_schema"]({}))
-            self.assertEqual(result["step_id"], "measurement_types_local")
-            self.assertEqual(
-                result["description_placeholders"], {"firmware_version": str(firmware)}
-            )
-            fields = {
-                str(key): value for key, value in result["data_schema"].schema.items()
-            }
-            serialized = FlowManagerResourceView(None)._prepare_result_json(result)[
-                "data_schema"
-            ]
-            self.assertEqual(
-                "firmware_upgrade_hint" in {field["name"] for field in serialized},
-                firmware < 139,
-            )
-            choices = fields["measurement_types"].config["options"]
-            self.assertEqual("voltage" in choices, firmware >= 139)
-            selected = ["voltage"] if firmware >= 139 else ["power", "energy_forward"]
-            result = await getattr(flow, "async_step_" + result["step_id"])(
-                result["data_schema"]({"measurement_types": selected})
-            )
-            result = await flow.async_step_extra_entities(
-                result["data_schema"]({"extra_action": "add_formula"})
-            )
-            fields = {
-                str(key): value for key, value in result["data_schema"].schema.items()
-            }
-            expected = ["voltage"] if firmware >= 139 else ["power", "energy"]
-            self.assertEqual(
-                fields["extra_formula_result_type"].config["options"],
-                [*expected, "number"],
-            )
-            result = await flow.async_step_extra_formula(
-                result["data_schema"]({"extra_entity_name": "Detected capabilities"})
-            )
-            self.assertEqual(result["step_id"], "extra_formula_sources")
-            self.assertFalse(result.get("errors"))
+                async def read(address, count, version=firmware):
+                    return SimpleNamespace(
+                        registers=[version] if address == 3009 else [0] * count
+                    )
+
+                self.mocks["read_holding_registers"].side_effect = read
+                setup._mode = "manual"
+                setup._ecomain_local_config = {
+                    "ecomain_host": "192.0.2.1",
+                    "ecomain_serial": "FICTIONAL-CAPABILITIES-001",
+                }
+                form = await setup.async_step_ecomain_local_setup()
+                self.assertEqual(form["step_id"], "ecomain_local_setup")
+                initial = await setup.async_step_ecomain_local_setup(form["data_schema"]({}))
+
+            for flow, page in (
+                (setup, initial),
+                (options, await options.async_step_measurement_types()),
+            ):
+                with self.subTest(kind=kind, firmware=firmware, flow=type(flow).__name__):
+                    handler = getattr(flow, "async_step_" + step)
+                    retry = await handler(page["data_schema"]({"measurement_types": []}))
+                    self.assertEqual(retry["errors"]["base"], "no_measurements_selected")
+                    for result in (page, retry):
+                        self.assertEqual(result["step_id"], step)
+                        serialized = view._prepare_result_json(result)
+                        fields = {item["name"]: item for item in serialized["data_schema"]}
+                        self.assertNotIn("firmware_upgrade_hint", fields)
+                        placeholders = serialized.get("description_placeholders") or {}
+                        self.assertEqual(
+                            placeholders.get("firmware_hint", "").strip(),
+                            "更多测量类型需升级至固件 139 或以上。" if show_hint else "",
+                        )
+                        self.assertEqual(
+                            placeholders.get("firmware_version"),
+                            None if cloud else "—" if firmware is None else str(firmware),
+                        )
+                        if cloud:
+                            self.assertFalse(placeholders)
+                        choices = fields["measurement_types"]["selector"]["select"]["options"]
+                        self.assertEqual("voltage" in choices, voltage)
+
+                    if voltage:
+                        selected = ["voltage"]
+                    else:
+                        selected = ["power", "energy" if cloud else "energy_forward"]
+                    menu = await handler(retry["data_schema"]({"measurement_types": selected}))
+                    result = await getattr(flow, "async_step_" + menu["step_id"])(
+                        menu["data_schema"]({"extra_action": "add_formula"})
+                    )
+                    field = result["data_schema"].schema["extra_formula_result_type"]
+                    expected = ["voltage"] if voltage else ["power", "energy"]
+                    self.assertEqual(field.config["options"], [*expected, "number"])
+                    result = await flow.async_step_extra_formula(
+                        result["data_schema"]({"extra_entity_name": "Detected capabilities"})
+                    )
+                    self.assertEqual(result["step_id"], "extra_formula_sources")
+                    self.assertFalse(result.get("errors"))
 
     async def test_extra_actions_and_aggregate_choices_follow_enabled_measurements(
         self,

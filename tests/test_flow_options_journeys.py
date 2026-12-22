@@ -434,7 +434,9 @@ class OptionsJourneyTests(unittest.IsolatedAsyncioTestCase):
         result = await flow.async_step_init()
         result = await self.submit(flow, result, extra_action="measurement_types")
         self.assertEqual("measurement_types_local", result["step_id"])
-        self.assertEqual({"firmware_version": "139"}, result["description_placeholders"])
+        self.assertEqual(
+            {"firmware_version": "139", "firmware_hint": ""}, result["description_placeholders"]
+        )
         result = await self.submit(flow, result, measurement_types=["power", "voltage"])
         result = await self.submit(flow, result, extra_action="add_formula")
         result = await self.submit(flow, result, extra_entity_name="Sub voltage", extra_formula_result_type="voltage")

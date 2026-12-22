@@ -198,12 +198,11 @@
       },
       "measurement_types_local": {
         "title": "Measurement Types",
-        "description": "Firmware version: {firmware_version}\n\nSelect the measurements you want to view. Choose at least one type.",
+        "description": "Firmware version: {firmware_version}{firmware_hint}\n\nSelect the measurements you want to view. Choose at least one type.",
         "data": {
           "measurement_types": "ecoMain / ecoSub",
           "flow_action": "Action",
-          "solar_measurement_types": "ecoSolarMonitor",
-          "firmware_upgrade_hint": "Upgrade to firmware 139 or later for more measurement types."
+          "solar_measurement_types": "ecoSolarMonitor"
         }
       }
     },
@@ -377,12 +376,11 @@
       },
       "measurement_types_local": {
         "title": "Measurement Types",
-        "description": "Firmware version: {firmware_version}\n\nSelect the measurements you want to view. Choose at least one type.",
+        "description": "Firmware version: {firmware_version}{firmware_hint}\n\nSelect the measurements you want to view. Choose at least one type.",
         "data": {
           "measurement_types": "ecoMain / ecoSub",
           "flow_action": "Action",
-          "solar_measurement_types": "ecoSolarMonitor",
-          "firmware_upgrade_hint": "Upgrade to firmware 139 or later for more measurement types."
+          "solar_measurement_types": "ecoSolarMonitor"
         }
       },
       "channel_device": {
@@ -552,6 +550,7 @@
     }
   },
   "common": {
+    "firmware_upgrade_hint": "Upgrade to firmware 139 or later for more measurement types.",
     "solar_off": "Off",
     "solar_direct": "Direct calculation",
     "solar_day": "{days} day",

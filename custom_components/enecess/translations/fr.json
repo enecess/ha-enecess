@@ -198,12 +198,11 @@
       },
       "measurement_types_local": {
         "title": "Types de mesures",
-        "description": "Version du micrologiciel : {firmware_version}\n\nSélectionnez les mesures que vous souhaitez consulter. Choisissez au moins un type.",
+        "description": "Version du micrologiciel : {firmware_version}{firmware_hint}\n\nSélectionnez les mesures que vous souhaitez consulter. Choisissez au moins un type.",
         "data": {
           "measurement_types": "ecoMain / ecoSub",
           "flow_action": "Action",
-          "solar_measurement_types": "ecoSolarMonitor",
-          "firmware_upgrade_hint": "Passez au micrologiciel 139 ou ultérieur pour accéder à davantage de types de mesures."
+          "solar_measurement_types": "ecoSolarMonitor"
         }
       }
     },
@@ -377,12 +376,11 @@
       },
       "measurement_types_local": {
         "title": "Types de mesures",
-        "description": "Version du micrologiciel : {firmware_version}\n\nSélectionnez les mesures que vous souhaitez consulter. Choisissez au moins un type.",
+        "description": "Version du micrologiciel : {firmware_version}{firmware_hint}\n\nSélectionnez les mesures que vous souhaitez consulter. Choisissez au moins un type.",
         "data": {
           "measurement_types": "ecoMain / ecoSub",
           "flow_action": "Action",
-          "solar_measurement_types": "ecoSolarMonitor",
-          "firmware_upgrade_hint": "Passez au micrologiciel 139 ou ultérieur pour accéder à davantage de types de mesures."
+          "solar_measurement_types": "ecoSolarMonitor"
         }
       },
       "channel_device": {
@@ -552,6 +550,7 @@
     }
   },
   "common": {
+    "firmware_upgrade_hint": "Passez au micrologiciel 139 ou ultérieur pour accéder à davantage de types de mesures.",
     "solar_off": "Désactivé",
     "solar_direct": "Calcul direct",
     "solar_day": "{days} jour",

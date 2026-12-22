@@ -5,9 +5,10 @@ from typing import Any
 from homeassistant.data_entry_flow import FlowResult
 from homeassistant.helpers import selector
 from homeassistant.helpers.selector import SelectSelectorMode
+from homeassistant.helpers.translation import async_get_translations
 import voluptuous as vol
 
-from ...const import CONST_ADD_MODE, CONST_ADD_MODE_CLOUD
+from ...const import CONST_ADD_MODE, CONST_ADD_MODE_CLOUD, DOMAIN
 from ...ecomain.const import (
     CONF_ECOMAIN_EXTENDED_FIRMWARE_VERSION,
     CONF_ECOMAIN_SOLAR_DEVICE_INDEX,
@@ -86,17 +87,6 @@ def _measurement_schema(
             )
         }
     )
-    firmware = entry_data.get(CONST_ECOMAIN_FIRMWARE_VERSION)
-    if (
-        entry_data.get(CONST_ADD_MODE) != CONST_ADD_MODE_CLOUD
-        and firmware is not None
-        and firmware < CONF_ECOMAIN_EXTENDED_FIRMWARE_VERSION
-    ):
-        fields[vol.Optional("firmware_upgrade_hint")] = selector.SelectSelector(
-            selector.SelectSelectorConfig(
-                options=[], multiple=True, mode=SelectSelectorMode.LIST
-            )
-        )
     return vol.Schema(fields)
 
 
@@ -125,19 +115,6 @@ def removes_calibration_sources(entry_data, options, proposed) -> bool:
         return False
     updated = eligible_calibration(entry_data, proposed, include_unsupported=True)
     return updated.mode == "off"
-
-
-def _measurement_form_details(entry_data: dict[str, Any]) -> dict[str, Any]:
-    """Show firmware details on the shared local measurement form."""
-    if entry_data.get(CONST_ADD_MODE) == CONST_ADD_MODE_CLOUD:
-        return {"step_id": "measurement_types"}
-    firmware = entry_data.get(CONST_ECOMAIN_FIRMWARE_VERSION)
-    return {
-        "step_id": "measurement_types_local",
-        "description_placeholders": {
-            "firmware_version": str(firmware) if firmware is not None else "—"
-        },
-    }
 
 
 class MeasurementFlowMixin:
@@ -170,14 +147,37 @@ class MeasurementFlowMixin:
                 return await self._async_measurements_done(
                     list(selected), list(solar) if solar is not None else None
                 )
+        schema = _measurement_schema(
+            entry_data,
+            selected,
+            preserve_selected=self._is_options_flow,
+            entry_options=options,
+        )
+        if entry_data.get(CONST_ADD_MODE) == CONST_ADD_MODE_CLOUD:
+            return self.async_show_form(
+                step_id="measurement_types", data_schema=schema, errors=errors
+            )
+
+        firmware = entry_data.get(CONST_ECOMAIN_FIRMWARE_VERSION)
+        hint = ""
+        if firmware is not None and firmware < CONF_ECOMAIN_EXTENDED_FIRMWARE_VERSION:
+            translations = await async_get_translations(
+                self.hass,
+                self.context.get("language") or self.hass.config.language,
+                "common",
+                {DOMAIN},
+            )
+            hint = (
+                "\n\n"
+                + translations[f"component.{DOMAIN}.common.firmware_upgrade_hint"]
+            )
         return self.async_show_form(
-            **_measurement_form_details(entry_data),
-            data_schema=_measurement_schema(
-                entry_data,
-                selected,
-                preserve_selected=self._is_options_flow,
-                entry_options=options,
-            ),
+            step_id="measurement_types_local",
+            description_placeholders={
+                "firmware_version": str(firmware) if firmware is not None else "—",
+                "firmware_hint": hint,
+            },
+            data_schema=schema,
             errors=errors,
         )
 

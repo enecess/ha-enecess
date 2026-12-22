@@ -198,12 +198,11 @@
       },
       "measurement_types_local": {
         "title": "测量类型",
-        "description": "固件版本：{firmware_version}\n\n选择需要查看的测量类型，至少选择一项。",
+        "description": "固件版本：{firmware_version}{firmware_hint}\n\n选择需要查看的测量类型，至少选择一项。",
         "data": {
           "measurement_types": "ecoMain / ecoSub",
           "flow_action": "操作",
-          "solar_measurement_types": "ecoSolarMonitor",
-          "firmware_upgrade_hint": "更多测量类型需升级至固件 139 或以上。"
+          "solar_measurement_types": "ecoSolarMonitor"
         }
       }
     },
@@ -377,12 +376,11 @@
       },
       "measurement_types_local": {
         "title": "测量类型",
-        "description": "固件版本：{firmware_version}\n\n选择需要查看的测量类型，至少选择一项。",
+        "description": "固件版本：{firmware_version}{firmware_hint}\n\n选择需要查看的测量类型，至少选择一项。",
         "data": {
           "measurement_types": "ecoMain / ecoSub",
           "flow_action": "操作",
-          "solar_measurement_types": "ecoSolarMonitor",
-          "firmware_upgrade_hint": "更多测量类型需升级至固件 139 或以上。"
+          "solar_measurement_types": "ecoSolarMonitor"
         }
       },
       "channel_device": {
@@ -552,6 +550,7 @@
     }
   },
   "common": {
+    "firmware_upgrade_hint": "更多测量类型需升级至固件 139 或以上。",
     "solar_off": "关闭",
     "solar_direct": "直接计算",
     "solar_day": "{days} 天",

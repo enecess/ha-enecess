@@ -22,9 +22,11 @@ class MeasurementFirmwareFlowTests(unittest.IsolatedAsyncioTestCase):
                 ("manual", 141, False),
                 ("manual", None, False),
                 ("cloud", None, False),
+                ("cloud", 136, False),
             ):
                 with self.subTest(options=options, mode=mode, version=version):
-                    step = "measurement_types" if mode == "cloud" else "measurement_types_local"
+                    cloud = mode == "cloud"
+                    step = "measurement_types" if cloud else "measurement_types_local"
                     data = {
                         "device_type": "ecomain",
                         "mode": mode,
@@ -40,32 +42,32 @@ class MeasurementFirmwareFlowTests(unittest.IsolatedAsyncioTestCase):
                         flow = self.ConfigFlow()
                         flow._entry_data = data
                         home = await flow.async_step_extra_entities()
-                    result = await flow.async_step_measurement_types()
-                    self.assertEqual(result["step_id"], step)
-                    self.assertEqual(
-                        show_hint,
-                        "firmware_upgrade_hint" in map(str, result["data_schema"].schema),
-                    )
-                    fields = result.get("description_placeholders") or {}
-                    self.assertEqual(
-                        fields,
-                        {}
-                        if mode == "cloud"
-                        else {
-                            "firmware_version": str(version)
-                            if version is not None
-                            else "—"
-                        },
-                    )
-                    self.assertEqual(result["data_schema"]({})["flow_action"], "save")
+                    flow.context = {"language": "zh-Hans"}
+                    initial = await flow.async_step_measurement_types()
+                    self.assertEqual(initial["data_schema"]({})["flow_action"], "save")
                     handler = getattr(flow, "async_step_" + step)
                     result = await handler(
-                        submit_values(result, {"measurement_types": []})
+                        submit_values(initial, {"measurement_types": []})
                     )
-                    self.assertEqual(result["step_id"], step)
                     self.assertEqual(
                         result["errors"]["base"], "no_measurements_selected"
                     )
+                    for page in (initial, result):
+                        self.assertEqual(page["step_id"], step)
+                        self.assertNotIn(
+                            "firmware_upgrade_hint", page["data_schema"].schema
+                        )
+                        placeholders = page.get("description_placeholders") or {}
+                        if cloud:
+                            self.assertEqual(placeholders, {})
+                            continue
+                        self.assertEqual(
+                            placeholders["firmware_version"], "—" if version is None else str(version)
+                        )
+                        self.assertEqual(
+                            placeholders["firmware_hint"],
+                            "\n\n更多测量类型需升级至固件 139 或以上。" if show_hint else "",
+                        )
                     result = await handler(
                         submit_values(result, {"measurement_types": ["power"]})
                     )
@@ -76,7 +78,18 @@ class MeasurementFirmwareFlowTests(unittest.IsolatedAsyncioTestCase):
                     )
                     self.assertEqual(result["step_id"], home["step_id"])
 
-    def test_chinese_guidance_labels_the_conditional_field(self):
+    async def test_upgrade_hint_defaults_to_host_language(self):
+        flow = self.ConfigFlow()
+        flow.context = {}
+        flow.hass.config.language = "de"
+        flow._entry_data = {"mode": "manual", "ecomain_firmware_version": 138}
+        result = await flow.async_step_measurement_types()
+        self.assertEqual(
+            result["description_placeholders"].get("firmware_hint"),
+            "\n\nAktualisiere auf Firmware 139 oder neuer, um weitere Messgrößen zu nutzen.",
+        )
+
+    def test_upgrade_hint_is_local_description_copy(self):
         path = (
             Path(__file__).resolve().parents[1]
             / "custom_components/enecess/translations/zh-Hans.json"
@@ -84,12 +97,14 @@ class MeasurementFirmwareFlowTests(unittest.IsolatedAsyncioTestCase):
         data = json.loads(path.read_text(encoding="utf-8"))
         for section in ("config", "options"):
             steps = data[section]["step"]
-            self.assertNotIn("固件", steps["measurement_types"]["description"])
-            self.assertIn(
-                "{firmware_version}", steps["measurement_types_local"]["description"]
-            )
-            self.assertNotIn("139", steps["measurement_types_local"]["description"])
-            self.assertIn(
-                "更多测量类型需升级至固件 139 或以上。",
-                steps["measurement_types_local"]["data"]["firmware_upgrade_hint"],
-            )
+            local = steps["measurement_types_local"]
+            cloud = steps["measurement_types"]
+            self.assertIn("{firmware_version}{firmware_hint}", local["description"])
+            self.assertNotIn("139", local["description"])
+            self.assertNotIn("firmware_upgrade_hint", local["data"])
+            self.assertNotIn("固件", cloud["description"])
+            self.assertNotIn("{firmware_hint}", cloud["description"])
+        self.assertEqual(
+            data["common"]["firmware_upgrade_hint"],
+            "更多测量类型需升级至固件 139 或以上。",
+        )

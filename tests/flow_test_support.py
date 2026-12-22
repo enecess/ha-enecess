@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta, timezone
 import importlib
+import json
 from pathlib import Path
 import sys
 import types
@@ -76,6 +77,12 @@ def load_flow(test):
     module('homeassistant.helpers.service_info', ROOT)
 
     class Flow:
+        def __new__(cls, *args, **kwargs):
+            flow = super().__new__(cls)
+            flow.context = {"language": "en"}
+            flow.hass = types.SimpleNamespace(config=types.SimpleNamespace(language="en"))
+            return flow
+
         def __init_subclass__(cls, **kwargs):
             pass
 
@@ -119,7 +126,17 @@ def load_flow(test):
     module('homeassistant.helpers.device_registry', DeviceInfo=dict)
     module('homeassistant.helpers.entity_registry')
     module('homeassistant.helpers.aiohttp_client', async_get_clientsession=lambda h: None)
-    module("homeassistant.helpers.translation", async_get_translations=AsyncMock())
+
+    async def translated(hass, language, category, integrations):
+        (domain,) = integrations
+        path = ROOT / "custom_components" / domain / "translations" / f"{language}.json"
+        labels = json.loads(path.read_text(encoding="utf-8"))[category]
+        return {f"component.{domain}.{category}.{key}": value for key, value in labels.items()}
+
+    module(
+        "homeassistant.helpers.translation",
+        async_get_translations=AsyncMock(side_effect=translated),
+    )
     local = timezone(timedelta(hours=8))
     module("homeassistant.util", dt=types.SimpleNamespace(
         as_local=lambda stamp: stamp.astimezone(local),

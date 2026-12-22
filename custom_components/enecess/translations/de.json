@@ -198,12 +198,11 @@
       },
       "measurement_types_local": {
         "title": "Messgrößen",
-        "description": "Firmwareversion: {firmware_version}\n\nWähle die Messgrößen, die du anzeigen möchtest. Wähle mindestens eine aus.",
+        "description": "Firmwareversion: {firmware_version}{firmware_hint}\n\nWähle die Messgrößen, die du anzeigen möchtest. Wähle mindestens eine aus.",
         "data": {
           "measurement_types": "ecoMain / ecoSub",
           "flow_action": "Aktion",
-          "solar_measurement_types": "ecoSolarMonitor",
-          "firmware_upgrade_hint": "Aktualisiere auf Firmware 139 oder neuer, um weitere Messgrößen zu nutzen."
+          "solar_measurement_types": "ecoSolarMonitor"
         }
       }
     },
@@ -377,12 +376,11 @@
       },
       "measurement_types_local": {
         "title": "Messgrößen",
-        "description": "Firmwareversion: {firmware_version}\n\nWähle die Messgrößen, die du anzeigen möchtest. Wähle mindestens eine aus.",
+        "description": "Firmwareversion: {firmware_version}{firmware_hint}\n\nWähle die Messgrößen, die du anzeigen möchtest. Wähle mindestens eine aus.",
         "data": {
           "measurement_types": "ecoMain / ecoSub",
           "flow_action": "Aktion",
-          "solar_measurement_types": "ecoSolarMonitor",
-          "firmware_upgrade_hint": "Aktualisiere auf Firmware 139 oder neuer, um weitere Messgrößen zu nutzen."
+          "solar_measurement_types": "ecoSolarMonitor"
         }
       },
       "channel_device": {
@@ -552,6 +550,7 @@
     }
   },
   "common": {
+    "firmware_upgrade_hint": "Aktualisiere auf Firmware 139 oder neuer, um weitere Messgrößen zu nutzen.",
     "solar_off": "Aus",
     "solar_direct": "Direkte Berechnung",
     "solar_day": "{days} Tag",
