@@ -8,6 +8,8 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
+import voluptuous as vol
+
 from flow_test_support import load_flow, submit_values
 from test_translation_completeness import ROOT, flatten
 
@@ -119,12 +121,16 @@ class SolarCalibrationFlowTests(unittest.IsolatedAsyncioTestCase):
                 self.retention.return_value = self.Retention(days, True)
                 flow = self.options()
                 page = await self.editor(flow)
-                choices = page["data_schema"].schema["period"].config["options"]
+                fields = page["data_schema"].schema
+                marker = next(key for key in fields if str(key) == "period")
+                choices = fields[marker].config["options"]
+                self.assertEqual([item["value"] for item in choices],
+                                 [*(str(n) for n in fixed), "system"])
                 self.assertEqual([item["label"] for item in choices],
                                  [*(f"{n} 天" for n in fixed), f"{days} 天（系统最高）"])
-                if days < 3:
-                    self.assertIn("偏短", page["description_placeholders"]["history"])
-                default = "14" if days == 30 else "system"
+                self.assertEqual(page["description_placeholders"]["history"], "")
+                self.assertIsInstance(marker, vol.Required)
+                default = "14" if days > 14 else "system"
                 self.assertEqual(submit_values(page, {})["period"], default)
                 menu = await self.submit(flow, page, mode="auto")
                 result = await self.submit(flow, menu)
@@ -136,13 +142,19 @@ class SolarCalibrationFlowTests(unittest.IsolatedAsyncioTestCase):
                 for days in (30, cap, 30):
                     self.retention.return_value = self.Retention(days, True)
                     page = await self.editor(flow)
+                    marker = next(key for key in page["data_schema"].schema if str(key) == "period")
+                    hint = page["description_placeholders"]["history"]
                     if days == 30:
                         self.assertEqual(submit_values(page, {})["period"], "14")
+                        self.assertEqual(hint, "")
                     else:
+                        self.assertIsInstance(marker, vol.Optional)
+                        self.assertIs(marker.default, vol.UNDEFINED)
                         self.assertNotIn("period", submit_values(page, {}))
-                        hint = page["description_placeholders"]["history"]
-                        self.assertIn("固定 14 天", hint)
-                        self.assertIn(f"使用 {cap} 天", hint)
+                        self.assertIn("14 天", hint)
+                        self.assertEqual("最多" in hint, cap == 7)
+                        if cap == 7:
+                            self.assertIn("7 天", hint)
                     menu = await self.submit(flow, page)
                     result = await self.submit(flow, menu)
                     self.assertEqual(result["data"]["solar_calibration"]["period"], "14")
@@ -242,6 +254,10 @@ class SolarCalibrationFlowTests(unittest.IsolatedAsyncioTestCase):
     async def test_inactive_modes_preserve_limits_unless_explicitly_cleared(self):
         stamp = "2026-12-18T06:30:00.123456+00:00"
         saved = {"mode": "auto", "period": "7", "since": stamp}
+        flow = self.options(solar_calibration=saved.copy())
+        await self.submit(flow, await self.editor(flow), period="system", since=LOCAL)
+        self.assertEqual(flow._options["solar_calibration"], {**saved, "period": "system"})
+
         for mode in ("off", "direct"):
             with self.subTest(mode=mode):
                 flow = self.options(solar_calibration=saved.copy())
@@ -262,7 +278,7 @@ class SolarCalibrationFlowTests(unittest.IsolatedAsyncioTestCase):
         flow = self.options()
         for values, expected in (
             ({"since": LOCAL}, SINCE),
-            ({"since": "2026-12-15 07:00:00"}, "2026-12-14T23:00:00+00:00"),
+            ({"since": "2026-12-15 07:00:27"}, "2026-12-14T23:00:27+00:00"),
             ({}, None),
             ({"since": LOCAL}, SINCE),
             ({"since": LOCAL, "clear_since": True}, None),

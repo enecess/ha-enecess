@@ -489,19 +489,17 @@
       },
       "solar_calibration": {
         "title": "ecoSolarMonitor 可优化功率",
-        "description": "**当前状态**　{status}\n\n{history}",
+        "description": "**当前状态**　{status}\n\n{history}\n\n保存后，在设备设置中选择「完成」生效。",
         "data": {
           "mode": "计算方式",
           "period": "历史数据周期",
-          "since": "校准起始时间（可选）",
+          "since": "起始时间",
           "clear_since": "保存时清空起始时间",
           "flow_action": "操作"
         },
         "data_description": {
-          "mode": "直接计算使用设备理论功率，自动校准使用历史数据估算正常发电基线。保存草稿后，选择「完成」即可生效。",
-          "period": "仅用于自动校准。系统最高项跟随 Recorder 的保留设置，其他天数固定。断流、排除记录或清理历史都可能减少可用数据。",
-          "since": "留空时使用所选周期内的全部可用历史数据。",
-          "clear_since": "开启后，本次保存将忽略上方日期和时间。"
+          "mode": "自动校准根据历史数据修正理论功率。",
+          "since": "留空时使用所选周期内的全部可用数据。"
         }
       }
     },
@@ -557,8 +555,8 @@
     "solar_days": "{days} 天",
     "solar_system": "{duration}（系统最高）",
     "solar_no_purge": "{duration}（系统保留设置，自动清理已关闭）",
-    "solar_fixed": "已设为固定 {saved}，受系统保留设置限制，当前使用 {effective}。周期留空可保留原选择。",
-    "solar_short": "历史周期偏短，仍需覆盖多个功率档位才能校准。",
+    "solar_fixed": "已设置 {saved}，当前最多可用 {effective}。",
+    "solar_fixed_equal": "已设置固定周期 {saved}，留空可保留此设置。",
     "solar_no_recorder": "Recorder 不可用，自动校准需要 Recorder 提供历史数据。仍可选择关闭或直接计算。",
     "solar_ready": "已校准",
     "solar_learning": "学习中",

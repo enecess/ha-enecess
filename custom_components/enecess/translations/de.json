@@ -489,19 +489,17 @@
       },
       "solar_calibration": {
         "title": "Optimierbare Leistung des ecoSolarMonitor",
-        "description": "**Aktueller Status** · {status}\n\n{history}",
+        "description": "**Aktueller Status** · {status}\n\n{history}\n\nSpeichern Sie die Änderungen und wählen Sie unter „Gerät konfigurieren“ die Option „Fertigstellen“, um sie zu übernehmen.",
         "data": {
           "mode": "Berechnungsmethode",
           "period": "Verlaufszeitraum",
-          "since": "Beginn der Kalibrierung (optional)",
+          "since": "Startzeit",
           "clear_since": "Startzeit beim Speichern löschen",
           "flow_action": "Aktion"
         },
         "data_description": {
-          "mode": "Die direkte Berechnung verwendet die geschätzte Leistung. Die automatische Kalibrierung ermittelt die Referenzleistung aus früheren Messwerten. Speichern Sie den Entwurf und wählen Sie „Fertigstellen“, um ihn zu übernehmen.",
-          "period": "Nur für die automatische Kalibrierung. Das Systemmaximum folgt der Aufbewahrungsdauer von Recorder. Andere Zeiträume bleiben fest. Lücken, Ausschlüsse oder eine Bereinigung können den Verlauf verkürzen.",
-          "since": "Lassen Sie das Feld leer, um alle verfügbaren Daten im gewählten Zeitraum zu verwenden.",
-          "clear_since": "Bei aktivierter Option werden Datum und Uhrzeit oben beim Speichern ignoriert."
+          "mode": "Die automatische Kalibrierung korrigiert die geschätzte Leistung anhand früherer Messwerte.",
+          "since": "Leer lassen, um alle verfügbaren Daten im gewählten Zeitraum zu verwenden."
         }
       }
     },
@@ -557,8 +555,8 @@
     "solar_days": "{days} Tage",
     "solar_system": "{duration} (Systemmaximum)",
     "solar_no_purge": "{duration} (Aufbewahrungsdauer des Systems, automatische Bereinigung aus)",
-    "solar_fixed": "Gespeicherter fester Zeitraum – {saved}. Aktuell nutzbar – {effective}. Lassen Sie das Feld leer, um die feste Auswahl beizubehalten.",
-    "solar_short": "Der Verlauf ist kurz. Die Kalibrierung benötigt Messwerte bei verschiedenen Leistungen.",
+    "solar_fixed": "Festgelegt sind {saved}. Die aktuelle Obergrenze beträgt {effective}.",
+    "solar_fixed_equal": "Der feste Zeitraum ({saved}) bleibt bei leerem Feld erhalten.",
     "solar_no_recorder": "Recorder ist nicht verfügbar. Die automatische Kalibrierung benötigt Recorder. Sie können die Funktion ausschalten oder die direkte Berechnung wählen.",
     "solar_ready": "Kalibriert",
     "solar_learning": "Lernphase",

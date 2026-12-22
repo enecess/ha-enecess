@@ -489,19 +489,17 @@
       },
       "solar_calibration": {
         "title": "Moc możliwa do optymalizacji w ecoSolarMonitor",
-        "description": "**Bieżący stan** · {status}\n\n{history}",
+        "description": "**Bieżący stan** · {status}\n\n{history}\n\nZapisz zmiany, a następnie wybierz „Zakończ” w sekcji „Konfiguracja urządzenia”, aby je zastosować.",
         "data": {
           "mode": "Metoda obliczeń",
           "period": "Okres historii",
-          "since": "Początek kalibracji (opcjonalnie)",
-          "clear_since": "Wyczyść datę i godzinę rozpoczęcia przy zapisie",
+          "since": "Początek",
+          "clear_since": "Wyczyść czas rozpoczęcia przy zapisie",
           "flow_action": "Działanie"
         },
         "data_description": {
-          "mode": "Obliczenia bezpośrednie wykorzystują moc szacowaną. Automatyczna kalibracja wyznacza moc odniesienia na podstawie wcześniejszych pomiarów. Zapisz wersję roboczą i wybierz „Zakończ”, aby zastosować zmiany.",
-          "period": "Tylko przy automatycznej kalibracji. Limit systemowy zależy od ustawień przechowywania danych w Recorder. Pozostałe okresy są stałe. Przerwy, wykluczenia i czyszczenie danych mogą skrócić dostępną historię.",
-          "since": "Pozostaw to pole puste, aby użyć całej dostępnej historii z wybranego okresu.",
-          "clear_since": "Włącz, aby podczas zapisu pominąć podane wyżej datę i godzinę."
+          "mode": "Automatyczna kalibracja koryguje szacowaną moc na podstawie danych historycznych.",
+          "since": "Pozostaw pole puste, aby użyć wszystkich dostępnych danych z wybranego okresu."
         }
       }
     },
@@ -557,8 +555,8 @@
     "solar_days": "{days} dni",
     "solar_system": "{duration} (limit systemowy)",
     "solar_no_purge": "{duration} (systemowy okres przechowywania, automatyczne czyszczenie wyłączone)",
-    "solar_fixed": "Zapisany stały okres to {saved}. Obecny limit systemowy wynosi {effective}. Pozostaw puste pole, aby zachować stały okres.",
-    "solar_short": "Historia jest krótka. Kalibracja nadal wymaga pomiarów na różnych poziomach mocy.",
+    "solar_fixed": "Ustawiony okres to {saved}. Obecny limit wynosi {effective}.",
+    "solar_fixed_equal": "Pozostaw pole puste, aby zachować stały okres ({saved}).",
     "solar_no_recorder": "Recorder jest niedostępny. Automatyczna kalibracja wymaga działania Recorder. Możesz wyłączyć tę funkcję lub wybrać obliczenia bezpośrednie.",
     "solar_ready": "Skalibrowano",
     "solar_learning": "Trwa uczenie",

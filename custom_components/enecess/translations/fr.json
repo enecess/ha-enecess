@@ -489,19 +489,17 @@
       },
       "solar_calibration": {
         "title": "Puissance optimisable de l’ecoSolarMonitor",
-        "description": "**État actuel** · {status}\n\n{history}",
+        "description": "**État actuel** · {status}\n\n{history}\n\nEnregistrez, puis choisissez « Terminer » dans « Configurer l'appareil » pour appliquer les modifications.",
         "data": {
           "mode": "Méthode de calcul",
           "period": "Période d’historique",
-          "since": "Début de l’étalonnage (facultatif)",
-          "clear_since": "Effacer la date et l’heure de début à l’enregistrement",
+          "since": "Début",
+          "clear_since": "Effacer le début à l’enregistrement",
           "flow_action": "Action"
         },
         "data_description": {
-          "mode": "Le calcul direct utilise la puissance estimée. L’étalonnage automatique détermine la puissance de référence à partir des mesures passées. Enregistrez le brouillon, puis choisissez « Terminer » pour l’appliquer.",
-          "period": "Uniquement pour l’étalonnage automatique. Le maximum du système suit la durée de conservation de Recorder. Les autres durées restent fixes. Les interruptions, les exclusions et les purges peuvent réduire l’historique disponible.",
-          "since": "Laissez ce champ vide pour utiliser tout l’historique disponible sur la période choisie.",
-          "clear_since": "Activez cette option pour ignorer la date et l’heure ci-dessus lors de l’enregistrement."
+          "mode": "L’étalonnage automatique utilise les données historiques pour corriger la puissance estimée.",
+          "since": "Laissez ce champ vide pour utiliser toutes les données disponibles sur la période choisie."
         }
       }
     },
@@ -557,8 +555,8 @@
     "solar_days": "{days} jours",
     "solar_system": "{duration} (maximum du système)",
     "solar_no_purge": "{duration} (durée de conservation du système, purge automatique désactivée)",
-    "solar_fixed": "La période fixe enregistrée est de {saved}. Le système permet actuellement d’utiliser {effective}. Laissez ce champ vide pour conserver la période fixe.",
-    "solar_short": "L’historique est court. L’étalonnage nécessite des mesures à plusieurs niveaux de puissance.",
+    "solar_fixed": "La période fixe est de {saved}. La limite actuelle est de {effective}.",
+    "solar_fixed_equal": "Laissez le champ vide pour conserver la période fixe de {saved}.",
     "solar_no_recorder": "Recorder est indisponible. L’étalonnage automatique nécessite Recorder. Vous pouvez désactiver la fonction ou choisir le calcul direct.",
     "solar_ready": "Étalonnage terminé",
     "solar_learning": "Apprentissage en cours",

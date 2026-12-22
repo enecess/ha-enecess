@@ -39,27 +39,54 @@ class TranslationCompletenessTests(unittest.TestCase):
                 self.assertEqual(
                     set(step["data"]), {"mode", "period", "since", "clear_since", "flow_action"}
                 )
-                self.assertEqual(
-                    set(step["data_description"]), {"mode", "period", "since", "clear_since"}
-                )
-                self.assertEqual(
-                    set(selectors["solar_calibration_mode"]["options"]), {"off", "direct", "auto"}
-                )
+                self.assertEqual(set(step["data_description"]), {"mode", "since"})
+                modes = selectors["solar_calibration_mode"]["options"]
+                self.assertEqual(set(modes), {"off", "direct", "auto"})
                 self.assertEqual(placeholders(step["description"]), {"status", "history"})
+                self.assertIn(options["step"]["ecomain_local_options"]["title"], step["description"])
+                self.assertIn(selectors["extra_action"]["options"]["finish"], step["description"])
+                common = resources["common"]
+                self.assertNotIn("solar_short", common)
+                self.assertEqual(placeholders(common["solar_fixed_equal"]), {"saved"})
+                self.assertEqual(placeholders(common["solar_fixed"]), {"saved", "effective"})
                 self.assertTrue(
                     {"solar_sources_required", "solar_in_use", "solar_recorder_required"}
                     <= options["error"].keys()
                 )
                 if language == "zh-Hans":
                     self.assertEqual(step["title"], "ecoSolarMonitor 可优化功率")
-                    self.assertEqual(step["data"]["since"], "校准起始时间（可选）")
-                    self.assertEqual(step["data"]["clear_since"], "保存时清空起始时间")
-                    self.assertEqual(
-                        step["data_description"]["since"], "留空时使用所选周期内的全部可用历史数据。"
+                    self.assertIn("保存后，在设备设置中选择「完成」生效。", step["description"])
+                    self.assertEqual(step["data"], {
+                        "mode": "计算方式",
+                        "period": "历史数据周期",
+                        "since": "起始时间",
+                        "clear_since": "保存时清空起始时间",
+                        "flow_action": "操作",
+                    })
+                    self.assertEqual(modes, {"off": "关闭", "direct": "直接计算", "auto": "自动校准"})
+                    self.assertEqual(step["data_description"], {
+                        "mode": "自动校准根据历史数据修正理论功率。",
+                        "since": "留空时使用所选周期内的全部可用数据。",
+                    })
+                elif language == "en":
+                    self.assertIn(
+                        "Save, then select Finish in Setup Device to apply your changes.",
+                        step["description"],
                     )
+                    self.assertEqual(step["data"], {
+                        "mode": "Calculation Method",
+                        "period": "History Period",
+                        "since": "Start Time",
+                        "clear_since": "Clear Start Time on Save",
+                        "flow_action": "Action",
+                    })
                     self.assertEqual(
-                        step["data_description"]["clear_since"], "开启后，本次保存将忽略上方日期和时间。"
+                        modes, {"off": "Off", "direct": "Direct Calculation", "auto": "Automatic Calibration"}
                     )
+                    self.assertEqual(step["data_description"], {
+                        "mode": "Automatic calibration uses historical data to correct estimated power.",
+                        "since": "Leave blank to use all available data within the selected period.",
+                    })
 
     def test_all_languages_match_source_keys_and_placeholders(self):
         source = flatten(json.loads((ROOT / "strings.json").read_text(encoding="utf-8")))

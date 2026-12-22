@@ -489,19 +489,17 @@
       },
       "solar_calibration": {
         "title": "ecoSolarMonitor Optimizable Power",
-        "description": "**Current status** · {status}\n\n{history}",
+        "description": "**Current status** · {status}\n\n{history}\n\nSave, then select Finish in Setup Device to apply your changes.",
         "data": {
-          "mode": "Calculation method",
-          "period": "History period",
-          "since": "Calibration start time (optional)",
-          "clear_since": "Clear the start time on save",
+          "mode": "Calculation Method",
+          "period": "History Period",
+          "since": "Start Time",
+          "clear_since": "Clear Start Time on Save",
           "flow_action": "Action"
         },
         "data_description": {
-          "mode": "Direct calculation uses estimated power. Automatic calibration learns a baseline from past readings. Save the draft, then choose Finish to apply it.",
-          "period": "Automatic calibration only. The system limit follows Recorder settings. Other periods stay fixed. Gaps, exclusions and purges may reduce the available history.",
-          "since": "Leave blank to use all available history in the selected period.",
-          "clear_since": "Turn on to ignore the date and time above when you save."
+          "mode": "Automatic calibration uses historical data to correct estimated power.",
+          "since": "Leave blank to use all available data within the selected period."
         }
       }
     },
@@ -557,8 +555,8 @@
     "solar_days": "{days} days",
     "solar_system": "{duration} (system maximum)",
     "solar_no_purge": "{duration} (system retention setting, automatic purge off)",
-    "solar_fixed": "Your fixed period is {saved}. Recorder currently allows {effective}. Leave the period blank to keep your fixed choice.",
-    "solar_short": "The history period is short. Calibration still needs readings at several power levels.",
+    "solar_fixed": "Your fixed period is {saved}. The current limit is {effective}.",
+    "solar_fixed_equal": "Leave the period blank to keep your fixed setting of {saved}.",
     "solar_no_recorder": "Recorder is unavailable. Automatic calibration needs Recorder. You can turn the feature off or use direct calculation.",
     "solar_ready": "Calibrated",
     "solar_learning": "Learning",
@@ -585,8 +583,8 @@
     "solar_calibration_mode": {
       "options": {
         "off": "Off",
-        "direct": "Direct calculation",
-        "auto": "Automatic calibration"
+        "direct": "Direct Calculation",
+        "auto": "Automatic Calibration"
       }
     },
     "mode": {

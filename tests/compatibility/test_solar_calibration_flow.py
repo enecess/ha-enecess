@@ -12,19 +12,20 @@ import test_runtime as runtime_fixture
 
 
 class SolarCalibrationFlowTests(runtime_fixture.RealHARuntimeFixture):
-    async def test_native_clear_discards_suggested_datetime(self):
+    def calibration_entry(self, **options):
         self.register_integration()
         self.hass.config.language = "en"
         entry = self.make_entry("local")
-        original = {"mode": "auto", "period": "7", "since": "2026-12-18T06:30:00+00:00"}
         entries = self.hass.config_entries
         entries.async_update_entry(
             entry,
             data={**entry.data, "ecomain_firmware_version": 140},
-            options={"ecomain_selected_slaves": [4], "solar_calibration": original.copy()},
+            options={"ecomain_selected_slaves": [4], **options},
         )
         self.enterContext(patch.object(dt_util, "DEFAULT_TIME_ZONE", ZoneInfo("Asia/Shanghai")))
-        self.enterContext(patch.object(history, "recorder_retention", return_value=history.Retention(10, True)))
+        self.retention = self.enterContext(
+            patch.object(history, "recorder_retention", return_value=history.Retention(10, True))
+        )
         self.enterContext(
             patch("homeassistant.config_entries._async_get_flow_handler", AsyncMock(return_value=ConfigFlow))
         )
@@ -34,7 +35,58 @@ class SolarCalibrationFlowTests(runtime_fixture.RealHARuntimeFixture):
                 AsyncMock(return_value=None),
             )
         )
-        manager = entries.options
+        return entry
+
+    async def test_native_period_defaults(self):
+        entry = self.calibration_entry()
+        manager = self.hass.config_entries.options
+        menu = await manager.async_init(entry.entry_id)
+        flow_id = menu["flow_id"]
+        view = FlowManagerResourceView(None)
+        for days in (1, 2, 3, 5, 7, 10, 14, 30):
+            with self.subTest(days=days):
+                self.retention.return_value = history.Retention(days, True)
+                page = await manager.async_configure(flow_id, {"extra_action": "solar_calibration"})
+                period = view._prepare_result_json(page)["data_schema"][1]
+                await manager.async_configure(flow_id, {"flow_action": "cancel"})
+                choices = period["selector"]["select"]
+                self.assertEqual(choices["mode"], "dropdown")
+                self.assertEqual([item["value"] for item in choices["options"]],
+                                 [str(n) for n in (3, 7, 14) if n < days] + ["system"])
+                self.assertTrue(period.get("required"))
+                self.assertEqual(period["default"], "14" if days > 14 else "system")
+                self.assertEqual(page["description_placeholders"]["history"], "")
+        await manager.async_configure(flow_id, {"extra_action": "cancel"})
+
+    async def test_native_fixed_period_survives_retention_limit(self):
+        entry = self.calibration_entry(solar_calibration={"mode": "auto", "period": "14"})
+        manager = self.hass.config_entries.options
+        view = FlowManagerResourceView(None)
+        for cap in (14, 7):
+            for days in (30, cap, 30):
+                with self.subTest(cap=cap, days=days):
+                    self.retention.return_value = history.Retention(days, True)
+                    menu = await manager.async_init(entry.entry_id, context={"language": "zh-Hans"})
+                    flow_id = menu["flow_id"]
+                    page = await manager.async_configure(flow_id, {"extra_action": "solar_calibration"})
+                    period = view._prepare_result_json(page)["data_schema"][1]
+                    if days == cap:
+                        self.assertFalse(period.get("required", False))
+                        self.assertNotIn("default", period)
+                        hint = page["description_placeholders"]["history"]
+                        self.assertIn("14 天", hint)
+                        self.assertEqual("最多" in hint, cap == 7)
+                    else:
+                        self.assertTrue(period.get("required"))
+                        self.assertEqual(period["default"], "14")
+                    await manager.async_configure(flow_id, {"flow_action": "save"})
+                    await manager.async_configure(flow_id, {"extra_action": "finish"})
+                    self.assertEqual(entry.options["solar_calibration"]["period"], "14")
+
+    async def test_native_clear_discards_suggested_datetime(self):
+        original = {"mode": "auto", "period": "7", "since": "2026-12-18T06:30:00+00:00"}
+        entry = self.calibration_entry(solar_calibration=original.copy())
+        manager = self.hass.config_entries.options
         menu = await manager.async_init(entry.entry_id, context={"language": "zh-Hans"})
         flow_id = menu["flow_id"]
         self.assertIn("solar_calibration", menu["data_schema"].schema["extra_action"].config["options"])
@@ -44,6 +96,9 @@ class SolarCalibrationFlowTests(runtime_fixture.RealHARuntimeFixture):
         fields = view._prepare_result_json(page)["data_schema"]
         self.assertEqual([item["name"] for item in fields],
                          ["mode", "period", "since", "clear_since", "flow_action"])
+        self.assertEqual(fields[0]["selector"]["select"]["options"], ["off", "direct", "auto"])
+        self.assertTrue(fields[1].get("required"))
+        self.assertEqual(fields[1]["default"], "7")
         self.assertEqual([item["label"] for item in fields[1]["selector"]["select"]["options"]],
                          ["3 天", "7 天", "10 天（系统最高）"])
         self.assertIn("datetime", fields[2]["selector"])
@@ -77,7 +132,7 @@ class SolarCalibrationFlowTests(runtime_fixture.RealHARuntimeFixture):
         fields = view._prepare_result_json(page)["data_schema"]
         self.assertNotIn("suggested_value", fields[2].get("description", {}))
         self.assertEqual(fields[1]["selector"]["select"]["options"][0]["label"], "3 Tage")
-        await manager.async_configure(flow_id, {"since": "2026-12-20 07:30:00"})
+        await manager.async_configure(flow_id, {"since": "2026-12-20 07:30:27"})
         await manager.async_configure(flow_id, {"extra_action": "finish"})
-        self.assertEqual(entry.options["solar_calibration"]["since"], "2026-12-19T23:30:00+00:00")
+        self.assertEqual(entry.options["solar_calibration"]["since"], "2026-12-19T23:30:27+00:00")
         self.mocks["read_holding_registers"].assert_not_called()

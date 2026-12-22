@@ -489,19 +489,17 @@
       },
       "solar_calibration": {
         "title": "Potenza ottimizzabile di ecoSolarMonitor",
-        "description": "**Stato attuale** · {status}\n\n{history}",
+        "description": "**Stato attuale** · {status}\n\n{history}\n\nSalva, poi scegli «Fine» in «Configura dispositivo» per applicare le modifiche.",
         "data": {
           "mode": "Metodo di calcolo",
           "period": "Periodo dello storico",
-          "since": "Inizio della calibrazione (facoltativo)",
-          "clear_since": "Cancella data e ora di inizio al salvataggio",
+          "since": "Inizio",
+          "clear_since": "Cancella l’inizio al salvataggio",
           "flow_action": "Azione"
         },
         "data_description": {
-          "mode": "Il calcolo diretto usa la potenza stimata. La calibrazione automatica ricava la potenza di riferimento dalle misurazioni precedenti. Salva la bozza e scegli «Fine» per applicarla.",
-          "period": "Solo per la calibrazione automatica. Il massimo di sistema segue il periodo di conservazione di Recorder. Gli altri periodi restano fissi. Interruzioni, esclusioni e cancellazioni possono ridurre i dati disponibili.",
-          "since": "Lascia vuoto per usare tutti i dati disponibili nel periodo selezionato.",
-          "clear_since": "Attiva questa opzione per ignorare la data e l’ora indicate sopra al momento del salvataggio."
+          "mode": "La calibrazione automatica usa i dati storici per correggere la potenza stimata.",
+          "since": "Lascia vuoto per usare tutti i dati disponibili nel periodo selezionato."
         }
       }
     },
@@ -557,8 +555,8 @@
     "solar_days": "{days} giorni",
     "solar_system": "{duration} (massimo di sistema)",
     "solar_no_purge": "{duration} (conservazione di sistema, pulizia automatica disattivata)",
-    "solar_fixed": "Il periodo fisso salvato è di {saved}. Al momento il sistema consente di usare {effective}. Lascia vuoto per mantenere il periodo fisso.",
-    "solar_short": "Lo storico è breve. La calibrazione richiede comunque letture a più livelli di potenza.",
+    "solar_fixed": "Il periodo fisso è di {saved}. Il limite attuale è di {effective}.",
+    "solar_fixed_equal": "Lascia vuoto il campo per mantenere il periodo fisso di {saved}.",
     "solar_no_recorder": "Recorder non è disponibile. La calibrazione automatica richiede Recorder. Puoi disattivare la funzione o scegliere il calcolo diretto.",
     "solar_ready": "Calibrazione completata",
     "solar_learning": "Apprendimento in corso",

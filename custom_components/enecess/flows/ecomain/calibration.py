@@ -152,26 +152,27 @@ class SolarCalibrationFlowMixin:
                 )
             )
         }
-        hints = []
+        history_hint = ""
         if policy is None:
-            hints.append(labels["no_recorder"])
+            history_hint = labels["no_recorder"]
         else:
             choices = history.period_choices(policy.days)
             system = labels["system" if policy.auto_purge else "no_purge"]
             period = saved.period or policy.default_period
-            if policy.days < 3:
-                hints.append(labels["short"])
-            if period not in dict(choices):
+            if period in dict(choices):
+                period_field = vol.Required("period", default=period)
+            else:
                 # A blank selection retains the saved fixed window. Choosing the
                 # system limit explicitly switches to following Recorder.
-                hints.append(
-                    labels["fixed"].format(
-                        saved=_duration(labels, int(period)),
-                        effective=_duration(labels, policy.effective_days(period)),
-                    )
+                period_field = vol.Optional("period")
+                fixed_days = int(period)
+                history_hint = labels[
+                    "fixed_equal" if fixed_days == policy.days else "fixed"
+                ].format(
+                    saved=_duration(labels, fixed_days),
+                    effective=_duration(labels, policy.days),
                 )
-                period = vol.UNDEFINED
-            fields[vol.Optional("period", default=period)] = selector.SelectSelector(
+            fields[period_field] = selector.SelectSelector(
                 selector.SelectSelectorConfig(
                     options=[
                         {
@@ -198,7 +199,7 @@ class SolarCalibrationFlowMixin:
             data_schema=vol.Schema(fields),
             description_placeholders={
                 "status": _active_status(self._entry, labels),
-                "history": " ".join(hints),
+                "history": history_hint,
             },
             errors=errors,
         )
