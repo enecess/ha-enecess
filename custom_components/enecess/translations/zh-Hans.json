@@ -489,7 +489,7 @@
       },
       "solar_calibration": {
         "title": "ecoSolarMonitor 可优化功率",
-        "description": "**当前状态**　{status}\n\n{history}\n\n保存后，在设备设置中选择「完成」生效。",
+        "description": "**当前状态** · {status}\n\n{history}\n\n保存后，在设备设置中选择「完成」生效。",
         "data": {
           "mode": "计算方式",
           "period": "历史数据周期",
@@ -506,7 +506,7 @@
     "error": {
       "solar_sources_required": "请先在「测量类型」中选择「理论功率」和「实际功率」，再启用可优化功率。",
       "solar_in_use": "请先关闭「ecoSolarMonitor 可优化功率」，再取消选择 ecoSolarMonitor、理论功率或实际功率。",
-      "solar_recorder_required": "请先启用 Recorder，再开启自动校准。",
+      "solar_recorder_required": "请启用 Recorder 后再使用自动校准。",
       "extra_name_required": "请输入实体名称。",
       "aggregate_sources_required": "请至少选择两个源实体。",
       "no_source_entities": "没有可用的兼容源实体。",
@@ -549,7 +549,7 @@
   },
   "common": {
     "firmware_upgrade_hint": "更多测量类型需升级至固件 139 或以上。",
-    "solar_off": "关闭",
+    "solar_off": "已关闭",
     "solar_direct": "直接计算",
     "solar_day": "{days} 天",
     "solar_days": "{days} 天",
@@ -557,18 +557,19 @@
     "solar_no_purge": "{duration}（系统保留设置，自动清理已关闭）",
     "solar_fixed": "已设置 {saved}，当前最多可用 {effective}。",
     "solar_fixed_equal": "已设置固定周期 {saved}，留空可保留此设置。",
-    "solar_no_recorder": "Recorder 不可用，自动校准需要 Recorder 提供历史数据。仍可选择关闭或直接计算。",
+    "solar_no_recorder": "请启用 Recorder 后再使用自动校准。",
     "solar_ready": "已校准",
-    "solar_learning": "学习中",
-    "solar_frozen": "沿用上次校准",
+    "solar_learning": "学习中，正在积累历史数据。",
+    "solar_frozen": "暂时沿用上次校准结果。",
     "solar_unavailable": "校准暂不可用",
-    "solar_coverage": "近 {duration}中有 {valid} 个有效日",
-    "solar_updated": "上次校准时间 {time}",
-    "solar_coefficients": "比例系数 {slope} · 固定偏差 {offset} W",
-    "solar_insufficient_history": "有效日数或功率覆盖不足，正在等待更多数据。",
-    "solar_downward_shift": "新基线明显下移，正在等待正常发电恢复。若安装参数已变更，请将校准起始时间设为变更时刻。",
-    "solar_expired": "上次校准已过期，正在等待足够的正常发电数据重新校准。",
-    "solar_history_unavailable": "请检查 Recorder 是否正常运行，以及是否排除了任一功率传感器。"
+    "solar_coverage": "**有效历史** · {duration}中有 {valid} 个有效日",
+    "solar_updated": "**上次校准** · {time}",
+    "solar_slope": "**比例系数** · {slope}",
+    "solar_offset": "**固定偏差** · {offset} W",
+    "solar_insufficient_history": "历史数据还不够。",
+    "solar_downward_shift": "正在等待正常发电恢复。",
+    "solar_expired": "上次校准已过期，正在重新学习。",
+    "solar_history_unavailable": "暂时无法读取功率历史。"
   },
   "selector": {
     "local_update_interval": {

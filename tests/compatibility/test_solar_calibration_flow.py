@@ -1,5 +1,7 @@
 """Verify native options flow, selector serialization and translated choices."""
 
+from datetime import UTC, datetime
+from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 from zoneinfo import ZoneInfo
 
@@ -8,6 +10,7 @@ from homeassistant.util import dt as dt_util
 
 from custom_components.enecess.config_flow import ConfigFlow
 from custom_components.enecess.ecomain.solar import history
+from custom_components.enecess.ecomain.solar.calibration import Calibration
 import test_runtime as runtime_fixture
 
 
@@ -80,8 +83,51 @@ class SolarCalibrationFlowTests(runtime_fixture.RealHARuntimeFixture):
                         self.assertTrue(period.get("required"))
                         self.assertEqual(period["default"], "14")
                     await manager.async_configure(flow_id, {"flow_action": "save"})
-                    await manager.async_configure(flow_id, {"extra_action": "finish"})
+                    result = await manager.async_configure(flow_id, {"extra_action": "finish"})
+                    self.assertEqual(result["type"], "create_entry")
                     self.assertEqual(entry.options["solar_calibration"]["period"], "14")
+
+    async def test_recorder_hint_is_distinct_from_read_failure(self):
+        entry = self.calibration_entry(solar_calibration={"mode": "auto", "period": "system"})
+        active = SimpleNamespace(
+            status="frozen", reason="history_unavailable", valid_days=8, effective_days=10,
+            updated_at=datetime(2026, 12, 18, 6, 30, tzinfo=UTC),
+            line=Calibration(0.91234567, -100.123456),
+        )
+        entry.runtime_data = SimpleNamespace(solar=active)
+        manager = self.hass.config_entries.options
+        menu = await manager.async_init(entry.entry_id, context={"language": "zh-Hans"})
+        flow_id = menu["flow_id"]
+
+        async def read_status(policy):
+            self.retention.return_value = policy
+            page = await manager.async_configure(flow_id, {"extra_action": "solar_calibration"})
+            await manager.async_configure(flow_id, {"flow_action": "cancel"})
+            self.assertEqual(page["description_placeholders"]["history"], "")
+            return page["description_placeholders"]["status"]
+
+        missing = await read_status(None)
+        self.assertEqual(missing.count("Recorder"), 1)
+        self.assertIn("请启用 Recorder 后再使用自动校准。", missing)
+        self.assertNotIn("无法读取", missing)
+        failed = await read_status(history.Retention(10, True))
+        self.assertEqual(failed.count("暂时无法读取功率历史。"), 1)
+        self.assertNotIn("Recorder", failed)
+        details = ("2026-12-18 14:30:00", "0.912346", "-100.123 W")
+        for status in (missing, failed):
+            self.assertIn("暂时沿用上次校准结果。", status)
+            for detail in details:
+                self.assertIn(detail, status)
+
+        active.status, active.reason, active.line = "learning", "downward_shift", None
+        for policy in (history.Retention(10, True), None):
+            with self.subTest(policy=policy):
+                status = await read_status(policy)
+                self.assertIn("恢复", status)
+                self.assertEqual("Recorder" in status, policy is None)
+                for detail in ("沿用", *details):
+                    self.assertNotIn(detail, status)
+        await manager.async_configure(flow_id, {"extra_action": "cancel"})
 
     async def test_native_clear_discards_suggested_datetime(self):
         original = {"mode": "auto", "period": "7", "since": "2026-12-18T06:30:00+00:00"}

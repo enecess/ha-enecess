@@ -42,32 +42,46 @@ def _duration(labels: dict[str, str], days: int) -> str:
     return labels["day" if days == 1 else "days"].format(days=days)
 
 
-def _active_status(entry: EnecessConfigEntry, labels: dict[str, str]) -> str:
+def _active_status(
+    entry: EnecessConfigEntry,
+    labels: dict[str, str],
+    *,
+    recorder_available: bool,
+    recorder_error: bool = False,
+) -> str:
     """Describe the running configuration independently of the pending draft."""
     runtime = getattr(entry, "runtime_data", None)
     solar = getattr(runtime, "solar", None)
+    show_recorder_hint = not recorder_available and not recorder_error
     if solar is None:
         mode = calibration_options(entry.options).mode
-        return labels["unavailable" if mode == "auto" else mode]
+        if mode != "auto":
+            return labels[mode]
+        return labels["no_recorder" if show_recorder_hint else "unavailable"]
 
     parts = [labels[solar.status]]
+    reason = solar.reason
+    if reason and (recorder_available or reason != "history_unavailable"):
+        # A frozen result needs both its status and the reason it is still in use.
+        # Without a result the reason alone describes the current state.
+        if solar.line is not None:
+            parts.append(labels[reason])
+        elif reason != "insufficient_history":
+            parts[0] = labels[reason]
+    if show_recorder_hint:
+        parts.append(labels["no_recorder"])
     if solar.effective_days is not None:
         parts.append(
             labels["coverage"].format(
                 duration=_duration(labels, solar.effective_days), valid=solar.valid_days
             )
         )
-    if solar.reason:
-        parts.append(labels[solar.reason])
-    if solar.updated_at is not None:
-        parts.append(labels["updated"].format(time=_local_time(solar.updated_at)))
     if solar.line is not None:
-        parts.append(
-            labels["coefficients"].format(
-                slope=f"{solar.line.slope:.6g}", offset=f"{solar.line.offset_w:.6g}"
-            )
-        )
-    return " · ".join(parts)
+        if solar.updated_at is not None:
+            parts.append(labels["updated"].format(time=_local_time(solar.updated_at)))
+        parts.append(labels["slope"].format(slope=f"{solar.line.slope:.6g}"))
+        parts.append(labels["offset"].format(offset=f"{solar.line.offset_w:.6g}"))
+    return "\n\n".join(parts)
 
 
 class SolarCalibrationFlowMixin:
@@ -153,9 +167,7 @@ class SolarCalibrationFlowMixin:
             )
         }
         history_hint = ""
-        if policy is None:
-            history_hint = labels["no_recorder"]
-        else:
+        if policy is not None:
             choices = history.period_choices(policy.days)
             system = labels["system" if policy.auto_purge else "no_purge"]
             period = saved.period or policy.default_period
@@ -198,7 +210,12 @@ class SolarCalibrationFlowMixin:
             step_id=CONST_SOLAR_CALIBRATION,
             data_schema=vol.Schema(fields),
             description_placeholders={
-                "status": _active_status(self._entry, labels),
+                "status": _active_status(
+                    self._entry,
+                    labels,
+                    recorder_available=policy is not None,
+                    recorder_error=errors.get("base") == "solar_recorder_required",
+                ),
                 "history": history_hint,
             },
             errors=errors,
