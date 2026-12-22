@@ -94,8 +94,8 @@ def navigable_step(handler):
                 ):
                     action = values.pop(CONST_EXTRA_ACTION)
                 if action in ("back", "cancel"):
-                    if step == "solar_calibration":
-                        # Reopen from the saved draft, never a pending clear request.
+                    if step in ("extra_remove", "solar_calibration"):
+                        # Never replay a removal choice or a request to clear the start time.
                         self._navigation_inputs.pop(step, None)
                     else:
                         self._navigation_inputs[step] = {

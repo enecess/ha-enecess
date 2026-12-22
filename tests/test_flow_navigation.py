@@ -225,6 +225,27 @@ class FlowNavigationTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual({"base": "no_extra_entities"}, result["errors"])
                 self.assertNotIn("extra_entity_remove", result["data_schema"]({}))
 
+    async def test_setup_requires_a_new_removal_choice_after_back_or_cancel(self):
+        for action in ("back", "cancel"):
+            with self.subTest(action=action):
+                flow = self.flow()
+                flow._extra_entities = [
+                    {"key": "a", "name": "Roof", "operation": "invert", "sources": ["main_l1_power_rt"]},
+                    {"key": "b", "name": "Roof", "operation": "invert", "sources": ["main_l2_power_rt"]},
+                ]
+                await self.menu(flow)
+                result = await self.choose(flow, "remove")
+                result = await flow.async_step_extra_remove(
+                    self.navigation_input(result, action, extra_entity_remove="b")
+                )
+                self.assertEqual("extra_entities", result["step_id"])
+                result = await self.choose(flow, "remove")
+                values = result["data_schema"]({})
+                self.assertNotIn("extra_entity_remove", values)
+                result = await flow.async_step_extra_remove(values)
+                self.assertEqual({"extra_entity_remove": "invalid_input"}, result["errors"])
+                self.assertEqual(["a", "b"], [item["key"] for item in flow._extra_entities])
+
     async def test_empty_extra_forms_allow_back_and_cancel_without_saving(self):
         for options in (False, True):
             for action, step in (("add_transform", "extra_transform"), ("add_aggregate", "extra_aggregate_kind"),

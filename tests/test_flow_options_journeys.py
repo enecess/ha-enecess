@@ -358,17 +358,17 @@ class OptionsJourneyTests(unittest.IsolatedAsyncioTestCase):
             {"key": "b", "name": "Roof", "operation": "invert", "sources": ["main_l2_power_rt"]},
         ]
         result = await flow.async_step_init()
+        result = await self.submit(flow, result, extra_action="remove")
         for action in ("back", "cancel"):
-            result = await self.submit(flow, result, extra_action="remove")
             result = await self.submit(flow, result, extra_entity_remove="b", flow_action=action)
             self.assertEqual("init", result["step_id"])
             self.assertEqual(["a", "b"], [item["key"] for item in flow._extra_entities])
+            result = await self.submit(flow, result, extra_action="remove")
+            self.assertNotIn("extra_entity_remove", result["data_schema"]({}))
+            result = await self.submit(flow, result)
+            self.assertEqual({"extra_entity_remove": "invalid_input"}, result["errors"])
+            self.assertEqual(["a", "b"], [item["key"] for item in flow._extra_entities])
 
-        result = await self.submit(flow, result, extra_action="remove")
-        self.assertNotIn("extra_entity_remove", result["data_schema"]({}))
-        result = await self.submit(flow, result)
-        self.assertEqual({"extra_entity_remove": "invalid_input"}, result["errors"])
-        self.assertEqual(["a", "b"], [item["key"] for item in flow._extra_entities])
         result = await self.submit(flow, result, extra_entity_remove="b")
         self.assertEqual("init", result["step_id"])
         self.assertEqual(["a"], [item["key"] for item in flow._extra_entities])
