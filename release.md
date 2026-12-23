@@ -1,5 +1,30 @@
 # enecess Home Assistant Integration Release Notes
 
+## v1.3.0
+
+Release date:
+
+v1.3.0 adds optimizable power for ecoSolarMonitor on local ecoMain devices running firmware 140 or later.
+
+### Highlights
+
+- **Direct Calculation** shows how far actual power falls short of estimated power, in watts. The reading is zero when actual power meets or exceeds the estimate.
+- **Automatic Calibration** uses power history from Home Assistant Recorder to adjust the estimate. It adds a calibrated power sensor and uses that reading to calculate optimizable power.
+- In **Configure**, choose how much history to use, set an optional start time, and check the calibration status and latest result.
+
+### Changes
+
+- Use dropdown menus to select the local Modbus polling interval, the cloud ecoMain master, or the source for an active power transform.
+- **Measurement Types** now shows the firmware upgrade hint only for local ecoMain devices running firmware below 139.
+- In **Remove Extra Entity**, **Back** and **Cancel** now clear the pending selection.
+
+### Upgrade Notes
+
+- Restart Home Assistant after upgrading. Optimizable power is off by default.
+- In **Configure**, select ecoSolarMonitor and enable **Estimated Power** and **Actual Power** under **Measurement Types**. Open **ecoSolarMonitor Optimizable Power**, choose a calculation method, then select **Save** and **Finish**.
+
+---
+
 ## v1.2.1
 
 Release date: 2026-12-21
