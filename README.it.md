@@ -314,7 +314,7 @@ Questa plancia di Home Assistant mostra **dati simulati**. Con una potenza effet
 
 Per usare **Calibrazione automatica**, attiva Home Assistant Recorder e conserva lo storico di entrambe le misurazioni. Il menu **Periodo dello storico** propone il massimo di sistema e, tra i periodi di **3, 7 o 14 giorni**, quelli inferiori al massimo. Con un limite di 10 giorni puoi scegliere 3, 7 o 10 giorni.
 
-Lascia vuoto **Inizio** per usare tutti i dati disponibili nel periodo scelto. Imposta data e ora per escludere i dati precedenti, ad esempio dopo una modifica all’impianto fotovoltaico. Attiva **Cancella l’inizio al salvataggio** per rimuovere questo limite.
+La calibrazione automatica usa solo le misurazioni precedenti alle 00:00 di oggi nel fuso orario di Home Assistant. Lascia vuoto **Inizio** per usare tutti i dati disponibili nel periodo scelto. Imposta data e ora per escludere i dati precedenti, ad esempio dopo una modifica all’impianto fotovoltaico. Attiva **Cancella l’inizio al salvataggio** per rimuovere questo limite.
 
 > ![ecoSolarMonitor: History Period with 3 days, 7 days and the system maximum of 10 days](docs/images/ecomain-solar-history-period.jpg)
 

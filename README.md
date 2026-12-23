@@ -324,7 +324,7 @@ This Home Assistant dashboard uses **simulated data**. With actual power at 4,20
 
 For **Automatic Calibration**, enable Home Assistant Recorder and keep both power readings in its history. **History Period** lists the system maximum. It also offers **3, 7 or 14 days** if those periods are shorter than the maximum. With a 10-day limit, you can choose 3, 7 or 10 days.
 
-Leave **Start Time** blank to use all available history in that period. To exclude older readings, for example after a change to your PV system, set a start time. Use **Clear Start Time on Save** to remove that limit.
+Automatic calibration uses only readings recorded before 00:00 today in Home Assistant’s time zone. Leave **Start Time** blank to use all available history in that period. To exclude older readings, for example after a change to your PV system, set a start time. Use **Clear Start Time on Save** to remove that limit.
 
 > ![ecoSolarMonitor: History Period with 3 days, 7 days and the system maximum of 10 days](docs/images/ecomain-solar-history-period.jpg)
 
@@ -344,7 +344,7 @@ Reopen **ecoSolarMonitor Optimizable Power** to check **Current status**. It sho
 
 > ![ecoSolarMonitor: Calibrated and optimizable power unavailable during initial learning](docs/images/ecomain-solar-learning-entities.jpg)
 
-### Transform or Remove an Extra Entity
+### Transform Active Power or Remove an Extra Entity
 
 Under **Next Action**, choose **Add Invert/Absolute Active Power Entity**. Enter a name, choose **Invert** or **Absolute Value**, select a source from the dropdown and save.
 

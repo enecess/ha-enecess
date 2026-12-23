@@ -324,7 +324,7 @@ Ten panel Home Assistant pokazuje **dane symulowane**. Przy mocy rzeczywistej 4 
 
 Aby korzystać z opcji **Automatyczna kalibracja**, włącz Home Assistant Recorder i zachowuj historię obu pomiarów. W polu **Okres historii** możesz wybrać limit systemowy. Dostępne są też okresy **3, 7 i 14 dni**, o ile są krótsze od tego limitu. Przy limicie 10 dni możesz wybrać 3, 7 lub 10 dni.
 
-Pozostaw pole **Początek** puste, aby wykorzystać wszystkie dostępne dane z wybranego okresu. Wpisz datę i godzinę, by pominąć starsze dane, np. po zmianach w instalacji fotowoltaicznej. Aby usunąć to ograniczenie, zaznacz **Wyczyść czas rozpoczęcia przy zapisie**.
+Automatyczna kalibracja uwzględnia tylko pomiary zarejestrowane przed początkiem dzisiejszego dnia w strefie czasowej Home Assistant. Pozostaw pole **Początek** puste, aby wykorzystać wszystkie dostępne dane z wybranego okresu. Wpisz datę i godzinę, by pominąć starsze dane, np. po zmianach w instalacji fotowoltaicznej. Aby usunąć to ograniczenie, zaznacz **Wyczyść czas rozpoczęcia przy zapisie**.
 
 > ![ecoSolarMonitor: History Period with 3 days, 7 days and the system maximum of 10 days](docs/images/ecomain-solar-history-period.jpg)
 

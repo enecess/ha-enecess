@@ -324,7 +324,7 @@ Ce tableau de bord Home Assistant affiche des **données simulées**. Avec 4 2
 
 Pour utiliser **Étalonnage automatique**, activez Home Assistant Recorder et conservez l’historique des deux mesures. La liste **Période d’historique** propose le maximum du système et, parmi les durées de **3, 7 ou 14 jours**, celles qui sont inférieures à ce maximum. Avec une limite de 10 jours, vous pouvez choisir 3, 7 ou 10 jours.
 
-Laissez **Début** vide pour utiliser toutes les données disponibles sur cette période. Indiquez une date et une heure pour exclure les mesures antérieures, par exemple après une modification de l’installation photovoltaïque. Cochez **Effacer le début à l’enregistrement** pour lever cette limite.
+L’étalonnage automatique utilise uniquement les mesures enregistrées avant 0 h aujourd’hui dans le fuseau horaire de Home Assistant. Laissez **Début** vide pour utiliser toutes les données disponibles sur cette période. Indiquez une date et une heure pour exclure les mesures antérieures, par exemple après une modification de l’installation photovoltaïque. Cochez **Effacer le début à l’enregistrement** pour lever cette limite.
 
 > ![ecoSolarMonitor: History Period with 3 days, 7 days and the system maximum of 10 days](docs/images/ecomain-solar-history-period.jpg)
 

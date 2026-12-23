@@ -324,7 +324,7 @@ Das Home-Assistant-Dashboard zeigt **simulierte Daten**. Bei 4.200 W tatsächlic
 
 Für die **Automatische Kalibrierung** muss Home Assistant Recorder aktiviert sein und beide Leistungswerte aufzeichnen. Unter **Verlaufszeitraum** kannst du das Systemmaximum wählen. Von den festen Zeiträumen **3, 7 und 14 Tage** werden nur die kürzeren angeboten. Bei einem Maximum von 10 Tagen kannst du 3, 7 oder 10 Tage wählen.
 
-Lass die **Startzeit** leer, um alle verfügbaren Daten im gewählten Zeitraum zu nutzen. Gib nach einem Umbau der PV-Anlage eine Startzeit an, um frühere Werte auszuschließen. Mit **Startzeit beim Speichern löschen** hebst du diese Einschränkung auf.
+Die automatische Kalibrierung berücksichtigt nur Messwerte, die vor Beginn des heutigen Tages in der Zeitzone von Home Assistant aufgezeichnet wurden. Lass die **Startzeit** leer, um alle verfügbaren Daten im gewählten Zeitraum zu nutzen. Gib nach einem Umbau der PV-Anlage eine Startzeit an, um frühere Werte auszuschließen. Mit **Startzeit beim Speichern löschen** hebst du diese Einschränkung auf.
 
 > ![ecoSolarMonitor: History Period with 3 days, 7 days and the system maximum of 10 days](docs/images/ecomain-solar-history-period.jpg)
 
