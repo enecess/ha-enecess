@@ -9,7 +9,7 @@
 ## 当前支持的设备
 
 - **ecoMain**：支持本地 Modbus TCP（自动发现或手动添加）和 enecess 云端连接。
-- **ecoSolarMonitor**：仅支持本地，通过所属 ecoMain 的子设备列表添加。
+- **ecoSolarMonitor** 仅支持本地连接，请从所属 ecoMain 的子设备列表中添加。可在[可优化功率](#solar-power)示例中对比理论功率、校准功率和实际功率。
 - **ecoPlug**：仅支持 enecess 云端。同一账号可选择多个插座，添加后可在**配置**中调整。
 
 ecoMain 本地功能与固件版本：
@@ -24,7 +24,9 @@ ecoMain 本地功能与固件版本：
 
 ## 安装集成
 
-**Home Assistant 2026.11 或更高版本：** 在 **Settings → Marketplace** 中找到 **enecess**，选择 **Install**，并按提示重启（[官方指南](https://www.home-assistant.io/integrations/marketplace/)）。
+**Home Assistant 2026.11 或更高版本：** 在 **Settings → Marketplace → Browse** 中找到 **enecess**，选择 **Install**，并按提示重启（[官方指南](https://www.home-assistant.io/integrations/marketplace/)）。
+
+> ![Home Assistant Marketplace: enecess under Available on the Browse tab](docs/images/ha-marketplace-search.jpg)
 
 **Home Assistant 2026.10 或更早版本：** 本集成已收录到 **HACS 默认仓库列表**，可直接在 HACS 中搜索 **enecess** 安装。
 
@@ -47,11 +49,7 @@ ecoMain 本地功能与固件版本：
 
 ---
 
-> ![HACS: Download the enecess integration](docs/images/hacs-integration-download-2.png)
-
----
-
-> ![Home Assistant: Restart from System settings](docs/images/ha-restart.png)
+> ![Home Assistant: Restart Home Assistant in the System menu](docs/images/ha-restart.jpg)
 
 ---
 
@@ -69,10 +67,10 @@ ecoMain 的配置流程有 **两种入口**：
 1. 进入 **设置 → 设备与服务**。
 2. 在页面上部的 **已发现（Discovered）** 区域，应该能看到 **enecess / ecoMain** 设备卡片。
 3. 点击该卡片上的 **添加（Add）**。
-4. 集成会自动启动配置流程，使用 **自动发现（本地）** 模式，并自动填好发现到的序列号和 IP 地址。
-5. 按照下文“自动发现（本地）”继续选择设备和测量。
+4. 在**确认设备**页面核对自动发现的序列号和 IP 地址，点击**提交**。
+5. 按[本地添加流程的第 3 至 5 步](#local-setup)继续设置。
 
-> ![Home Assistant: Open Devices & services](docs/images/ha-add-integration-1.png)
+> ![Home Assistant: Open Devices & services](docs/images/ha-add-integration-1.jpg)
 
 ---
 
@@ -80,34 +78,30 @@ ecoMain 的配置流程有 **两种入口**：
 
 ---
 
-> ![ecoMain: Confirm Device with local serial number and address](docs/images/ecomain-solar-local-confirm.jpg)
+> ![ecoMain: Confirm the serial number and IP address from the Discovered card](docs/images/ecomain-solar-local-confirm.jpg)
 
 ### 方式二：从“添加集成”入口（手动启动）
 
 1. 进入 **设置 → 设备与服务（Devices & services）**。
 2. 点击 **添加集成（Add Integration）**。
-3. 搜索 **enecess**。
+3. 搜索 **enecess**。如果 Home Assistant 列出了已发现的设备，选择 **Set up another instance of enecess** 即可自行选择设备类型。
 4. 选择设备类型：
    - **ecoMain**：继续选择**自动发现（本地）**、**手动设置（本地）**或**账号登录（云端）**。
    - **ecoPlug**：直接进入云端账号登录。
 
-> ![Home Assistant: Open Devices & services](docs/images/ha-add-integration-1.png)
+> ![Home Assistant: Search for enecess in Add Integration](docs/images/ha-add-integration-2.jpg)
 
 ---
 
-> ![Home Assistant: Search for enecess in Add Integration](docs/images/ha-add-integration-2.png)
+> ![Home Assistant: Set up another instance of enecess](docs/images/ha-add-integration-3.jpg)
 
 ---
 
-> ![Home Assistant: Set up another instance of enecess](docs/images/ha-add-integration-3.png)
+> ![enecess: Add Device with ecoMain selected](docs/images/select-device-type.jpg)
 
 ---
 
-> ![enecess: Add Device with ecoMain selected](docs/images/select-device-type.png)
-
----
-
-> ![ecoMain: Choose the local or cloud Add Method](docs/images/select-add-method.png)
+> ![ecoMain: Choose the local or cloud Add Method](docs/images/select-add-method.jpg)
 
 ---
 
@@ -124,12 +118,14 @@ ecoMain 目前支持三种添加方式：
 
 ---
 
+<a id="local-setup"></a>
+
 ### A）自动发现（本地）
 
 适用于 ecoMain 与 Home Assistant 处于同一局域网，且网络允许 mDNS 发现的情况。
 
 1. 从 **添加集成 → enecess → ecoMain → 自动发现（本地）** 开始，或点击已发现 ecoMain 卡片上的**添加**。
-2. 按序列号和 IP / 主机名选择 ecoMain，并确认设备信息。
+2. 如出现设备列表，按序列号和 IP 地址或主机名选择 ecoMain，再确认设备信息。
 3. 在**设备设置**中选择要添加的在线 ecoSub 或 **ecoSolarMonitor**。在 **Modbus 轮询间隔**中选择 **1、5、10、30 或 60 秒**（默认 **5 秒**），然后选择**下一步**。没有在线子设备时也可设置间隔。
 4. 在**测量类型**中，分别从 **ecoSolarMonitor**（已选择时显示）和 **ecoMain / ecoSub** 选择测量类型，再选择**保存**。
 5. 按需配置**额外实体**，例如对有功功率取反或取绝对值，也可以对多个源实体求和或求平均值。最后选择**完成**。
@@ -140,19 +136,15 @@ ecoMain 目前支持三种添加方式：
 - 请确保 Home Assistant 与 ecoMain 处于同一网段 / VLAN。
 - 部分路由器会隔离多播 / mDNS，需要在路由器中开启相关功能。
 
-> ![ecoMain: Select Automatic Discovery (Local)](docs/images/ecomain-auto-scan.png)
+> ![ecoMain: Automatic Discovery with a discovered device selected](docs/images/ecomain-select-discovered.jpg)
 
 ---
 
-> ![ecoMain: Automatic Discovery with a discovered device selected](docs/images/ecomain-select-discovered.png)
+> ![ecoMain: Confirm the serial number and address after discovery or manual entry](docs/images/ecomain-local-confirm.jpg)
 
 ---
 
-> ![ecoMain: Confirm Device with local serial number and address](docs/images/ecomain-solar-local-confirm.jpg)
-
----
-
-> ![首次设备设置中已选中 ecoSub 1 和 ecoSolarMonitor，轮询间隔为 5 秒](docs/images/ecomain-device-setup.jpg)
+> ![Initial setup with ecoSub 1 and ecoSolarMonitor selected and a five-second polling interval](docs/images/ecomain-device-setup.jpg)
 
 ---
 
@@ -168,7 +160,7 @@ ecoMain 目前支持三种添加方式：
 
 ---
 
-> ![Home Assistant: Name and assign ecoMain and ecoSolarMonitor to areas](docs/images/ecomain-solar-assign.jpg)
+> ![Home Assistant: Name and assign ecoMain, ecoSub and ecoSolarMonitor to areas](docs/images/ecomain-solar-assign.jpg)
 
 ---
 
@@ -180,9 +172,7 @@ ecoMain 目前支持三种添加方式：
 
 1. 选择 **ecoMain → 手动设置（本地）**。
 2. 输入**主机序列号**和**地址（IP 或主机名）**，确认设备信息。
-3. 在**设备设置**中选择要添加的在线 ecoSub 或 **ecoSolarMonitor**。在 **Modbus 轮询间隔**中选择 **1、5、10、30 或 60 秒**（默认 **5 秒**），然后选择**下一步**。没有在线子设备时也可设置间隔。
-4. 在**测量类型**中选择 **ecoSolarMonitor**（已选择时显示）和 **ecoMain / ecoSub** 的测量类型，再选择**保存**。
-5. 按需配置**额外实体**，最后选择**完成**。
+3. 按[本地添加流程的第 3 至 5 步](#local-setup)选择子设备、轮询间隔和测量类型，按需配置额外实体。
 
 排错提示：
 
@@ -190,35 +180,11 @@ ecoMain 目前支持三种添加方式：
 - Modbus TCP 使用端口 **502**，无需在界面中填写。
 - 如果无法连接，请重新确认 IP / 主机名、网线连接及网络权限。
 
-> ![ecoMain: Select Manual Setup (Local)](docs/images/ecomain-manual-input-1.png)
+> ![ecoMain: Select Manual Setup (Local)](docs/images/ecomain-manual-input-1.jpg)
 
 ---
 
-> ![ecoMain: Manual Setup with serial number and address fields](docs/images/ecomain-manual-input-2.png)
-
----
-
-> ![ecoMain: Confirm Device with local serial number and address](docs/images/ecomain-solar-local-confirm.jpg)
-
----
-
-> ![首次设备设置中已选中 ecoSub 1 和 ecoSolarMonitor，轮询间隔为 5 秒](docs/images/ecomain-device-setup.jpg)
-
----
-
-> ![ecoMain: Measurement Types with five ecoSolarMonitor measurement types selected by default](docs/images/ecomain-solar-measurements.jpg)
-
----
-
-> ![ecoMain: Measurement Types with nine optional ecoSolarMonitor measurement types and a separate meter group](docs/images/ecomain-solar-measurements-daily.jpg)
-
----
-
-> ![ecoMain: Extra Entities with Finish selected](docs/images/ecomain-solar-finish.jpg)
-
----
-
-> ![Home Assistant: Name and assign ecoMain and ecoSolarMonitor to areas](docs/images/ecomain-solar-assign.jpg)
+> ![ecoMain: Manual Setup with serial number and address fields](docs/images/ecomain-manual-input-2.jpg)
 
 ---
 
@@ -236,36 +202,36 @@ ecoMain 目前支持三种添加方式：
 步骤：
 
 1. 选择 **ecoMain → 账号登录（云端）**，输入 enecess App 的**用户名**和**密码**。
-2. 从列表中选择 ecoMain，再选择需要的 ecoSub（可选）。
-3. 选择**测量类型**，按需配置**额外实体**，最后选择**完成**。
+2. 在 **ecoMain 主机**下拉列表中选择设备，再在下一页勾选需要添加的 ecoSub。
+3. 选好**测量类型**后选择**保存**。按需配置**额外实体**，最后选择**完成**。
 
 云端数据约每 **60 秒**更新。本地 Modbus 的默认轮询间隔为 **5 秒**。
 
-> ![ecoMain: Select Account Login (Cloud)](docs/images/ecomain-cloud-login-1.png)
+> ![ecoMain: Select Account Login (Cloud)](docs/images/ecomain-cloud-login-1.jpg)
 
 ---
 
-> ![ecoMain: Account Login with username and password fields](docs/images/ecomain-cloud-login-2.png)
+> ![ecoMain: Account Login with username and password fields](docs/images/ecomain-cloud-login-2.jpg)
 
 ---
 
-> ![ecoMain: Select the cloud master device](docs/images/ecomain-cloud-master-select.png)
+> ![ecoMain: Select a device from the ecoMain Master dropdown](docs/images/ecomain-cloud-master-select.jpg)
 
 ---
 
-> ![ecoMain: Confirm Device with cloud ecoSub selection](docs/images/ecomain-cloud-slaves-select.png)
+> ![ecoMain: Confirm Device with cloud ecoSub selection](docs/images/ecomain-cloud-slaves-select.jpg)
 
 ---
 
-> ![ecoMain: Measurement Types with cloud active energy and power selected](docs/images/ecomain-measurement-types-cloud.png)
+> ![ecoMain: Measurement Types with cloud active energy and power selected](docs/images/ecomain-measurement-types-cloud.jpg)
 
 ---
 
-> ![ecoMain: Extra Entities with cloud power and formula actions](docs/images/ecomain-cloud-extra-entities-placeholder.png)
+> ![ecoMain: Cloud Extra Entities menu with Finish selected](docs/images/ecomain-cloud-extra-entities.jpg)
 
 ---
 
-> ![Home Assistant: Name and assign cloud ecoMain and ecoSub to areas](docs/images/ecomain-cloud-accomplish.png)
+> ![Home Assistant: Name and assign cloud ecoMain and ecoSub to areas](docs/images/ecomain-cloud-accomplish.jpg)
 
 ---
 
@@ -279,26 +245,30 @@ ecoPlug **仅支持通过 enecess Cloud 添加**。本集成不提供 ecoPlug �
 2. 设备类型选择 **ecoPlug**。
 3. 输入 enecess App 云端账号的用户名和密码。
 4. 登录成功后，从列表中**多选一个或多个**插座；每个选项都会显示插座名称和序列号。
-5. 完成后，同一云端账号会创建一个 ecoPlug 集成条目，其中包含本次选择的全部插座。
+5. 选择**保存**，点击**提交**。Home Assistant 会为该账号创建一个 ecoPlug 集成条目，包含所有选中的插座。
 6. 后续如需更改选择，进入 **设置 → 设备与服务 → enecess → 配置**，在**选择要保留的插座**中勾选至少一个插座并保存。
 
-> ![enecess: Add Device with ecoPlug selected](docs/images/ecoplug-select-device-type.png)
+> ![enecess: Add Device with ecoPlug selected](docs/images/ecoplug-select-device-type.jpg)
 
 ---
 
-> ![ecoPlug: Account Login with username and password fields](docs/images/ecoplug-cloud-login.png)
+> ![ecoPlug: Account Login with username and password fields](docs/images/ecoplug-cloud-login.jpg)
 
 ---
 
-> ![ecoPlug: Select the cloud plugs to add](docs/images/ecoplug-select.png)
+> ![ecoPlug: Choose plugs to add and submit with Save selected](docs/images/ecoplug-select.jpg)
 
 ---
 
-> ![Home Assistant: Name and assign ecoPlug to an area](docs/images/ecoplug-complete.png)
+> ![Home Assistant: Name and assign ecoPlug to an area](docs/images/ecoplug-complete.jpg)
 
 ---
 
-> ![ecoPlug: Open configuration from the integration entry](docs/images/ecoplug-options.png)
+> ![ecoPlug: Open configuration from the integration entry](docs/images/ecoplug-options.jpg)
+
+---
+
+> ![ecoPlug: Adjust the plugs to keep in this entry](docs/images/ecoplug-selection-options.jpg)
 
 每个已选择的 ecoPlug 只创建以下实体：
 
@@ -308,13 +278,17 @@ ecoPlug **仅支持通过 enecess Cloud 添加**。本集成不提供 ecoPlug �
 
 ecoPlug 数据约每 **60 秒**更新。开关操作成功后会立即显示目标状态，后续以云端更新的状态为准。
 
+> ![ecoPlug: Switch, cumulative energy in kWh and active power in W](docs/images/ecoplug-entities.jpg)
+
 ---
 
 ## 配置与调整
 
 ### 修改已添加的集成条目
 
-打开 **设置 → 设备与服务 → enecess → 配置**。
+进入 **设置 → 设备与服务 → enecess**，点击对应条目旁的**配置**齿轮图标。
+
+> ![Home Assistant: Configure gear next to the local ecoMain entry](docs/images/ecomain-integration-entry.jpg)
 
 - ecoMain 可调整已选择的 ecoSub/ecoSolarMonitor、测量类型、额外实体和本地安装设置。
 - 在本地 ecoMain 条目的**设备设置 → Modbus 轮询间隔**中选择 **1、5、10、30 或 60 秒**。表单预选已保存的间隔，未设置时默认为 **5 秒**。在**下一步操作**中选择**完成**，提交后应用更改。
@@ -327,11 +301,7 @@ ecoPlug 数据约每 **60 秒**更新。开关操作成功后会立即显示目�
 2. 分别选择 **ecoSolarMonitor** 和 **ecoMain / ecoSub** 的测量类型，选择**保存**。
 3. 按需进入**通道配置**或 **ecoSolarMonitor 配置**；返回菜单后选择**完成**。
 
-> ![设备设置中展开的 Modbus 轮询间隔，单位为秒](docs/images/ecomain-polling-interval.jpg)
-
----
-
-> ![下一步操作菜单中的通道配置和 ecoSolarMonitor 配置](docs/images/ecomain-configuration-actions.jpg)
+> ![Modbus polling interval options in seconds](docs/images/ecomain-polling-interval.jpg)
 
 ### 测量类型
 
@@ -340,6 +310,8 @@ ecoPlug 数据约每 **60 秒**更新。开关操作成功后会立即显示目�
 - **ecoSolarMonitor** 和 **ecoMain / ecoSub** 的测量类型分别选择，两组合计至少保留一项；支持只选择 ecoSolarMonitor 的测量类型。
 - 选择**保存**后，最后在菜单选择**完成**。
 - 取消设备或测量前，请先移除依赖它们的额外实体。
+- 取消勾选 ecoSolarMonitor、理论功率或实际功率前，请先将[可优化功率](#solar-power)的计算方式设为**关闭**并保存。
+- 仅当本地 ecoMain 的固件版本低于 139 时，此页面才会显示固件升级提示。
 
 以下列出 ecoMain / ecoSub 的本地测量类型；ecoSolarMonitor 的测量类型见 [ecoSolarMonitor](#solar-entities)。
 
@@ -360,9 +332,67 @@ ecoPlug 数据约每 **60 秒**更新。开关操作成功后会立即显示目�
 
 各测量类型适用的相位、合计和通道见下文实体表。云端仅提供**有功功率**和**有功电能（累计及每分钟增量）**，默认均选中。ecoPlug 固定提供开关、有功功率和累计有功电能实体。
 
+<a id="solar-power"></a>
+
+### ecoSolarMonitor 可优化功率
+
+可优化功率表示实际功率比基准值低多少瓦。此功能默认**关闭**，仅适用于固件 **140 及以上**、已选择 **ecoSolarMonitor** 的本地 ecoMain。
+
+- **直接计算**以理论功率为基准。
+- **自动校准**根据 Home Assistant Recorder 中的理论功率和实际功率历史数据修正理论功率，以校准功率为基准。
+
+计算时，负的实际功率按 0 W 处理。实际功率达到或超过基准值时，可优化功率为 0 W。
+
+下图为 Home Assistant 仪表盘示例，使用**模拟数据**。实际功率为 4,200 W，按理论功率 6,000 W 直接计算，可优化功率为 **1,800 W**。校准后，基准值降至 5,400 W，绿线末端的可优化功率为 **1,200 W**。10:00 左右实际功率短暂下降，绿线上仍能看到明显的峰值。仅凭这张图无法确定下降原因或能挽回多少发电量。
+
+> ![Home Assistant dashboard with simulated data: estimated, calibrated, actual and optimizable power in watts](docs/images/ecomain-solar-power-comparison.jpg)
+
+#### 设置计算方式
+
+1. 添加设备后，打开本地 ecoMain 条目的**配置**。在**测量类型**中勾选 ecoSolarMonitor 的**理论功率**和**实际功率**，然后保存。
+2. 在**下一步操作**中选择 **ecoSolarMonitor 可优化功率**并提交，再选择**计算方式**。
+
+> ![ecoMain: Select ecoSolarMonitor Optimizable Power under Next Action](docs/images/ecomain-configuration-actions.jpg)
+
+---
+
+> ![ecoSolarMonitor: Calculation methods and history settings with Automatic Calibration selected](docs/images/ecomain-solar-calibration.jpg)
+
+使用**自动校准**时，请启用 Home Assistant Recorder，并保留两项功率的历史数据。**历史数据周期**可选系统上限，以及 **3、7、14 天**中短于该上限的周期。图中系统上限为 10 天，因此可选 3、7 或 10 天。
+
+**起始时间**留空时，使用所选周期内的全部可用历史数据。若光伏系统经过调整，可填写调整时间以排除更早的数据。勾选**保存时清空起始时间**可取消这一限制。
+
+> ![ecoSolarMonitor: History Period with 3 days, 7 days and the system maximum of 10 days](docs/images/ecomain-solar-history-period.jpg)
+
+选择**保存**并点击**提交**。回到**设备设置**，选择**完成**并再次点击**提交**，更改才会生效。这些选项仅影响 Home Assistant 中的计算。
+
+> ![ecoSolarMonitor: Start Time, Clear Start Time on Save and the Save action](docs/images/ecomain-solar-calibration-save.jpg)
+
+---
+
+> ![ecoMain: Finish selected in Setup Device to apply the new calculation settings](docs/images/ecomain-settings-finish.jpg)
+
+重新打开 **ecoSolarMonitor 可优化功率**页面，查看已生效设置的**当前状态**。学习期间可查看有效天数，校准后可查看最近一次结果。自动校准模式下，首次校准完成前，`solar_calibrated_power` 和 `solar_optimizable_power` 均显示为**不可用**。源数据缺失时，计算结果也不可用。**0 W** 是有效的计算结果。
+
+> ![ecoSolarMonitor: Current status while learning, with zero valid days in a 10-day period](docs/images/ecomain-solar-calibration-status.jpg)
+
+---
+
+> ![ecoSolarMonitor: Calibrated and optimizable power unavailable during initial learning](docs/images/ecomain-solar-learning-entities.jpg)
+
+### 有功功率转换与移除额外实体
+
+在**下一步操作**中选择**添加有功功率取反/绝对值实体**。填写名称，选择**取反**或**绝对值**，再从下拉列表选择源实体并保存。
+
+> ![ecoMain: Absolute Value with main_l1_power_rt selected in the source dropdown](docs/images/ecomain-transform-source.jpg)
+
+如需删除，选择**移除额外实体**，选中目标实体后选择**下一步**并提交。选择**返回上一步**或**取消**会清空本次选择。最后在菜单中选择**完成**并提交，应用更改。
+
+> ![ecoMain: Choose the extra entity to remove from the dropdown](docs/images/ecomain-remove-entity.jpg)
+
 ### 自定义公式实体
 
-用测量数据创建新传感器，例如两路有功功率的差值或平均值。
+用测量数据创建新传感器，例如两路有功功率的差值或平均值。下方示例会创建独立的公式传感器。使用内置的[可优化功率](#solar-power)功能无需添加公式。
 
 1. 先在**测量类型**中启用需要的测量类型，再选择**添加公式实体**。
 2. 填写名称，选择**结果类型 / 单位**。
@@ -373,11 +403,11 @@ ecoSolarMonitor 的功率读数位于**有功功率 (W)**，累计和昨日/今�
 
 从来源页继续会清空原表达式，编辑时也需重新填写。没有单位的结果可选择**数值（无单位）**。
 
-> ![ecoMain: Extra Entities with Add Formula Entity selected](docs/images/ecomain-formula-add.png)
+> ![ecoMain: Extra Entities with Add Formula Entity selected](docs/images/ecomain-formula-add.jpg)
 
 ---
 
-> ![ecoMain: Add Formula Entity with name and result type/unit](docs/images/ecomain-formula-setup.png)
+> ![ecoMain: Add Formula Entity with name and result type/unit](docs/images/ecomain-formula-setup.jpg)
 
 ---
 
@@ -385,7 +415,7 @@ ecoSolarMonitor 的功率读数位于**有功功率 (W)**，累计和昨日/今�
 
 ---
 
-> ![ecoMain: Expression with source variables and a formula](docs/images/ecomain-formula-expression.png)
+> ![ecoMain: Custom formula max(a-b,0) with estimated power as a and actual power as b](docs/images/ecomain-formula-expression.jpg)
 
 | 公式           | 两路有功功率的计算结果     |
 | ------------ | --------------- |
@@ -407,11 +437,11 @@ ecoSolarMonitor 的功率读数位于**有功功率 (W)**，累计和昨日/今�
 2. 展开**通道 1**至**通道 10**，分别选择**相位**（**L1、L2 或 L3**）。固件 140 及以上还会显示**电流互感器**（**30 A** 或 **100 A**）。
 3. 选择**保存**，返回菜单后选择**完成**。
 
-> ![通道配置的电表选择页](docs/images/ecomain-channel-device.jpg)
+> ![Meter selection for Channel Configuration](docs/images/ecomain-channel-device.jpg)
 
 ---
 
-> ![展开的通道显示相位和电流互感器选项](docs/images/ecomain-channel-configuration.jpg)
+> ![An expanded channel showing its phase and current transformer](docs/images/ecomain-channel-configuration.jpg)
 
 #### ecoSolarMonitor 配置
 
@@ -511,6 +541,8 @@ ecoSolarMonitor 属于当前 ecoMain，提供以下十四种测量类型。前�
 今日电量每天重新累计；昨日电量和昨日性能比显示前一天的数据。
 
 > ![ecoSolarMonitor: All fourteen enabled readings with names and units](docs/images/ecomain-solar-entities-all.jpg)
+
+除上述 14 项测量外，启用[可优化功率](#solar-power)后，两种计算方式都会新增 `solar_optimizable_power`（W）。**自动校准**还会新增 `solar_calibrated_power`（W）。
 
 ### 云端模式完整测量清单
 
