@@ -1,5 +1,6 @@
 """Small HA boundary doubles for offline config-flow behavior tests."""
 
+from contextvars import ContextVar
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta, timezone
 import importlib
@@ -74,6 +75,7 @@ def load_flow(test):
     module('homeassistant', ROOT)
     module('homeassistant.components', ROOT)
     module('homeassistant.helpers', ROOT)
+    module('homeassistant.helpers.http', current_request=ContextVar("current_request", default=None))
     module('homeassistant.helpers.service_info', ROOT)
 
     class Flow:

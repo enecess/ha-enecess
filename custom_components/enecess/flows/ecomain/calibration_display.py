@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import TYPE_CHECKING, Literal
 
+from homeassistant.helpers.http import current_request
 from homeassistant.helpers.translation import async_get_translations
 from homeassistant.util import dt as dt_util
 
@@ -18,8 +19,33 @@ if TYPE_CHECKING:
     from ...runtime import EnecessConfigEntry
 
 
-async def _async_labels(hass: HomeAssistant, language: str) -> dict[str, str]:
+_LANGUAGES = ("en", "zh-Hans", "de", "fr", "it", "pl")
+
+
+async def _async_labels(hass: HomeAssistant, language: str | None) -> dict[str, str]:
     """Use the viewer's language for dynamic text and whole-watt grouping."""
+    # Native options requests do not include the viewer's language in flow context.
+    if not language and (request := current_request.get()) is not None:
+        from homeassistant.components.http.const import KEY_HASS_USER  # noqa: PLC0415
+        from homeassistant.util.language import matches  # noqa: PLC0415
+
+        user = request.get(KEY_HASS_USER)
+        if user is not None and "frontend" in hass.config.components:
+            from homeassistant.components.frontend.storage import (  # noqa: PLC0415
+                async_user_store,
+            )
+
+            store = await async_user_store(hass, user.id)
+            profile = store.data.get("language")
+            if isinstance(profile, dict) and profile.get("language") in _LANGUAGES:
+                language = profile["language"]
+        if not language:
+            browser = request.headers.get("Accept-Language", "").partition(",")[0]
+            preferred = browser.partition(";")[0].strip()
+            if preferred and preferred != "*":
+                language = next(iter(matches(preferred, _LANGUAGES)), None)
+
+    language = language or hass.config.language
     translations = await async_get_translations(hass, language, "common", {DOMAIN})
     prefix = f"component.{DOMAIN}.common.solar_"
     labels = {

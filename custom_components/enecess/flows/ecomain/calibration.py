@@ -125,7 +125,7 @@ class SolarCalibrationFlowMixin:
 
         saved = calibration_options(self._options)
         policy = history.recorder_retention(self.hass)
-        language = self.context.get("language") or self.hass.config.language
+        language = self.context.get("language")
         suggested = _local_time(saved.since) if saved.since else None
         errors = {}
         if user_input is not None:

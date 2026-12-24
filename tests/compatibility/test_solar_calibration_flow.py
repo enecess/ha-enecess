@@ -7,7 +7,10 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 from zoneinfo import ZoneInfo
 
+from homeassistant.components.frontend.storage import async_user_store
+from homeassistant.components.http.const import KEY_HASS_USER
 from homeassistant.helpers.data_entry_flow import FlowManagerResourceView
+from homeassistant.helpers.http import current_request
 from homeassistant.util import dt as dt_util
 
 from custom_components.enecess.config_flow import ConfigFlow
@@ -44,6 +47,67 @@ class SolarCalibrationFlowTests(runtime_fixture.RealHARuntimeFixture):
             )
         )
         return entry
+
+    def frontend_request(self, user_id, browser):
+        request = SimpleNamespace(
+            get={KEY_HASS_USER: SimpleNamespace(id=user_id)}.get,
+            headers={"Accept-Language": browser},
+        )
+        self.addCleanup(current_request.reset, current_request.set(request))
+
+    async def test_frontend_profile_language_applies_to_status_history_and_preview(self):
+        entry = self.calibration_entry(solar_calibration={"mode": "auto", "period": "7"})
+        active = CalibrationResult(
+            line=Calibration(0.9, 0), updated_at=datetime(2026, 6, 4, 6, 30, tzinfo=UTC),
+            valid_days=6, period="7", effective_days=7, since=None, reference_w=6000, error_w=126,
+        )
+        entry.runtime_data = SimpleNamespace(solar=SimpleNamespace(
+            status="ready", reason=None, active_result=active,
+        ))
+        self.hass.config.components.add("frontend")
+        self.frontend_request("fictional-viewer", "en-US,en;q=0.9")
+        profile = await async_user_store(self.hass, "fictional-viewer")
+        await profile.async_set_item("language", {"language": "zh-Hans"})
+        manager = self.hass.config_entries.options
+        menu = await manager.async_init(entry.entry_id)
+        flow_id = menu["flow_id"]
+        page = await manager.async_configure(flow_id, {"extra_action": "solar_calibration"})
+        self.assertIn("自动校准 · 已校准", page["description_placeholders"]["status"])
+        period = FlowManagerResourceView(None)._prepare_result_json(page)["data_schema"][1]
+        self.assertEqual([option["label"] for option in period["selector"]["select"]["options"]],
+                         ["3 天", "7 天", "10 天（系统最高）"])
+        with patch.object(history, "async_read_samples", return_value=trace(0.75, 0)):
+            preview = await manager.async_configure(
+                flow_id, {"mode": "manual", "flow_action": "run_calibration"},
+            )
+        text = preview["description_placeholders"]["comparison"]
+        self.assertIn("本次基准功率 · 3,000 W", text)
+        self.assertIn("本次基准功率明显降低", text)
+        await manager.async_configure(flow_id, {"flow_action": "cancel"})
+        await manager.async_configure(flow_id, {"extra_action": "cancel"})
+
+    async def test_viewer_language_priority_and_fallbacks(self):
+        entry = self.calibration_entry()
+        self.hass.config.components.add("frontend")
+        self.hass.config.language = "it"
+        manager = self.hass.config_entries.options
+        profile = await async_user_store(self.hass, "fictional-viewer")
+        await profile.async_set_item("language", {"language": "zh-Hans"})
+        for user_id, context, browser, expected in (
+            ("fictional-viewer", {"language": "fr"}, "de-DE", "3 jours"),
+            ("another-viewer", {}, "de-DE,de;q=0.9", "3 Tage"),
+            ("another-viewer", {}, "zh-CN", "3 天"),
+            ("another-viewer", {}, "", "3 giorni"),
+        ):
+            with self.subTest(user_id=user_id, browser=browser):
+                self.frontend_request(user_id, browser)
+                menu = await manager.async_init(entry.entry_id, context=context)
+                flow_id = menu["flow_id"]
+                page = await manager.async_configure(flow_id, {"extra_action": "solar_calibration"})
+                options = page["data_schema"].schema["period"].config["options"]
+                self.assertEqual(options[0]["label"], expected)
+                await manager.async_configure(flow_id, {"flow_action": "cancel"})
+                await manager.async_configure(flow_id, {"extra_action": "cancel"})
 
     async def test_one_run_one_read_until_finish(self):
         entry = self.calibration_entry(solar_calibration={
