@@ -22,7 +22,7 @@ v1.3.0 adds optimizable power for ecoSolarMonitor on local ecoMain devices runni
 
 - Restart Home Assistant after upgrading. Optimizable power is off by default.
 - In **Configure**, select ecoSolarMonitor and enable **Estimated Power** and **Actual Power** under **Measurement Types**. Open **ecoSolarMonitor Optimizable Power**, then choose a method.
-- Choose **Save** to keep your settings and any valid automatic result when switching to manual. For a new manual result, choose **Run Calibration**, compare baseline power and typical error, then select **Use This Result**. Apply either choice with **Finish** in **Setup Device**.
+- Choose **Save** to keep your settings and any valid automatic result when switching to manual. For a new manual result, choose **Run Calibration**, review baseline power and typical error, then select **Use This Result**. Apply either choice with **Finish** in **Setup Device**.
 
 ---
 

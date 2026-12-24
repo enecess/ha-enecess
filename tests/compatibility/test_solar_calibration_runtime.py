@@ -16,6 +16,7 @@ from custom_components.enecess.ecomain.solar import history, model, runtime as s
 from custom_components.enecess.ecomain.solar.calibration import Calibration, Sample, fit_power
 from custom_components.enecess.ecomain.solar.history import Retention
 from custom_components.enecess.ecomain.solar.model import CalibrationOptions
+from custom_components.enecess.flows.ecomain import calibration_display as display
 from test_ecomain_solar import SolarClient
 from test_runtime import RealHARuntimeFixture
 
@@ -312,6 +313,32 @@ class SolarCalibrationRuntimeTests(RealHARuntimeFixture):
             },
         )
         await self.unload_entry()
+
+    async def test_expiry_shows_only_the_latest_attempted_coverage(self):
+        self.register_integration()
+        labels = await display._async_labels(self.hass, "en")
+        await self.store.async_save(SAVED)
+        for samples, expected in (
+            ([p for p in trace() if p.start.day != 1], "2 over 7 days"),
+            ([], "0 over 7 days"),
+            (None, None),
+        ):
+            with self.subTest(expected=expected):
+                self.set_time(NOW + timedelta(days=1))
+                self.read.return_value = samples
+                runtime = await self.start()
+                self.assertEqual(runtime.status, "frozen")
+                frozen = display._active_status(self.entry, labels, recorder_available=True)
+                self.assertIn("3 over 7 days", frozen)
+                self.set_time(NOW + timedelta(days=7))
+                self.expiry.call_args.args[1](self.clock.utcnow())
+                status = display._active_status(self.entry, labels, recorder_available=True)
+                await self.unload_entry()
+                self.assertIn("expired", status)
+                if expected is None:
+                    self.assertNotIn("Valid days", status)
+                else:
+                    self.assertIn(expected, status)
 
     async def test_implicit_period_survives_recorder_outage_and_rechecks_retention(self):
         self.manager.async_update_entry(

@@ -393,6 +393,9 @@ class FlowNavigationMixin:
         self._navigation_history = history[: target_index + 1]
         if action == "cancel" or target == "solar_calibration":
             self._discard_forward_drafts()
+        if target == "solar_calibration":
+            # Auto may have refreshed while the preview was open.
+            return await self.async_step_solar_calibration()
         return self._render_navigation_form(
             {**self._navigation_forms[target], "errors": {}}
         )

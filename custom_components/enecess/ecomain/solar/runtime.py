@@ -62,9 +62,16 @@ class SolarCalibrationRuntime:
         self.line: Calibration | None = None
         self.status: _Status = "learning"
         self.reason: _Reason | None = "insufficient_history"
-        self.valid_days = 0
+        self._attempt_valid_days: int | None = None
         self.effective_days: int | None = None
         self.updated_at: datetime | None = None
+
+    @property
+    def valid_days(self) -> int | None:
+        """Show accepted coverage until expiry, then the latest attempted coverage."""
+        if self.active_result is not None:
+            return self.active_result.valid_days
+        return self._attempt_valid_days
 
     async def async_start(self) -> None:
         """Publish a fixed result or resume Auto after platform registration."""
@@ -85,7 +92,6 @@ class SolarCalibrationRuntime:
         changed = result != self.active_result
         self.active_result = result
         self.updated_at = result.updated_at if result else None
-        self.valid_days = result.valid_days if result else 0
         self.effective_days = result.effective_days if result else None
         self.status = "ready" if result else "pending"
         self.reason = None
@@ -162,7 +168,7 @@ class SolarCalibrationRuntime:
         """Keep an expired reference for detecting continued limiting only."""
         self._reference = result.line
         self.updated_at = result.updated_at
-        self.valid_days = result.valid_days
+        self._attempt_valid_days = None
         self.effective_days = result.effective_days
         if self._cancel_expiry is not None:
             self._cancel_expiry()
@@ -185,9 +191,10 @@ class SolarCalibrationRuntime:
         self.active_result = None
         self._publish(None)
 
-    def _hold(self, reason: _Reason) -> None:
+    def _hold(self, reason: _Reason, valid_days: int | None = None) -> None:
         """Keep an unexpired fit without advancing its acceptance time."""
         self.reason = reason
+        self._attempt_valid_days = valid_days
         if self.line is not None:
             self.status = "frozen"
         elif reason == "history_unavailable":
@@ -221,18 +228,16 @@ class SolarCalibrationRuntime:
         if fit is None:
             self._hold("history_unavailable")
             return
-        if self.active_result is None:
-            self.valid_days = fit.valid_days
         result = result_from_fit(
             fit, period=period, days=days, since=since, updated_at=dt_util.utcnow()
         )
         if result is None:
-            self._hold("insufficient_history")
+            self._hold("insufficient_history", fit.valid_days)
             return
         if self._reference is not None and baseline_dropped(
             result.line, self._reference, result.reference_w
         ):
-            self._hold("downward_shift")
+            self._hold("downward_shift", fit.valid_days)
             return
 
         self._accept(result)
@@ -264,7 +269,7 @@ class SolarCalibrationRuntime:
         self._reference = None
         self.active_result = None
         self.updated_at = None
-        self.valid_days = 0
+        self._attempt_valid_days = None
         self.effective_days = None
         self.status, self.reason = "learning", "insufficient_history"
         self._publish(None)

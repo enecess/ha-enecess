@@ -154,7 +154,7 @@ def _active_status(
     if show_hint:
         parts.append(labels["no_recorder"])
     coverage = result or solar
-    if coverage.effective_days is not None:
+    if coverage.effective_days is not None and coverage.valid_days is not None:
         parts.append(
             labels["coverage"].format(
                 duration=_duration(labels, coverage.effective_days),

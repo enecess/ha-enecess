@@ -328,7 +328,7 @@ Do nowej kalibracji potrzebna jest historia obu pomiarów w Home Assistant Recor
 #### Zachowaj wynik lub sprawdź nowy
 
 - Wybierz **Zapisz** i prześlij formularz. Po przejściu na tryb ręczny zachowasz bieżący wynik automatyczny, jeśli jest nadal ważny. W przeciwnym razie system przywróci ostatni wynik ręczny. Historia nie jest do tego potrzebna.
-- Aby zobaczyć podgląd, wybierz **Kalibracja ręczna → Uruchom kalibrację** i prześlij formularz. Porównaj moc bazową dla tych samych trzech wartości mocy szacowanej. **Typowy błąd** to mediana bezwzględnych różnic między mocą bazową a rzeczywistą. Oba wyniki korzystają z tych samych prawidłowych danych. Jeśli moc bazowa znacznie spadła, sprawdź zacienienie i ograniczenia mocy, nawet gdy błąd zmalał.
+- Aby zobaczyć podgląd, wybierz **Kalibracja ręczna → Uruchom kalibrację** i prześlij formularz. Jeśli nie ma wcześniejszego wyniku, w podglądzie zobaczysz tylko nowe wartości. W przeciwnym razie porównaj moc bazową dla tych samych trzech wartości mocy szacowanej. **Typowy błąd** to mediana bezwzględnych różnic między mocą bazową a rzeczywistą. Oba wyniki korzystają z tych samych prawidłowych danych. Jeśli moc bazowa znacznie spadła, sprawdź zacienienie i ograniczenia mocy, nawet gdy błąd zmalał.
 - Zatwierdź **Użyj tego wyniku** lub wybierz **Wstecz**, aby zmienić ustawienia. Nieudana próba zachowuje poprzedni wybór.
 
 > ![Dostępne działania to Zapisz, Uruchom kalibrację, Wstecz i Anuluj](docs/images/ecomain-solar-calibration-save.jpg)

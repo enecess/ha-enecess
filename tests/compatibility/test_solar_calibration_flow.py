@@ -210,6 +210,44 @@ class SolarCalibrationFlowTests(runtime_fixture.RealHARuntimeFixture):
         adopted = entry.options["solar_calibration"]["manual_result"]
         self.assertEqual((adopted["slope"], adopted["reference_w"], adopted["error_w"]), (0.75, 4000, 0))
 
+    async def test_back_shows_the_current_auto_result_that_save_will_keep(self):
+        entry = self.calibration_entry(solar_calibration={"mode": "auto", "period": "7"})
+        active = SimpleNamespace(
+            status="learning", reason="insufficient_history", active_result=None,
+            valid_days=2, effective_days=7,
+        )
+        entry.runtime_data = SimpleNamespace(solar=active)
+        manager = self.hass.config_entries.options
+        menu = await manager.async_init(entry.entry_id, context={"language": "en"})
+        flow_id = menu["flow_id"]
+        await manager.async_configure(flow_id, {"extra_action": "solar_calibration"})
+        error = await manager.async_configure(flow_id, {"flow_action": "run_calibration"})
+        self.assertEqual(error["errors"], {"base": "solar_manual_required"})
+        read = self.enterContext(patch.object(history, "async_read_samples", return_value=trace()))
+        preview = await manager.async_configure(flow_id, {
+            "mode": "manual", "period": "3", "flow_action": "run_calibration",
+        })
+        self.assertEqual(preview["step_id"], "solar_calibration_result")
+
+        active.status, active.reason = "ready", None
+        active.active_result = CalibrationResult(
+            line=Calibration(0.9, 0), updated_at=datetime(2026, 6, 4, 6, 30, tzinfo=UTC),
+            valid_days=6, period="7", effective_days=7, since=None, reference_w=6000, error_w=126,
+        )
+        self.retention.return_value = history.Retention(30, True)
+        page = await manager.async_configure(flow_id, {"flow_action": "back"})
+        self.assertFalse(page["errors"])
+        self.assertIn("5,400 W", page["description_placeholders"]["status"])
+        fields = FlowManagerResourceView(None)._prepare_result_json(page)["data_schema"]
+        self.assertEqual([fields[i]["default"] for i in (0, 1, -1)], ["manual", "3", "save"])
+        self.assertIn("30 days", fields[1]["selector"]["select"]["options"][-1]["label"])
+        await manager.async_configure(flow_id, {"flow_action": "save"})
+        await manager.async_configure(flow_id, {"extra_action": "finish"})
+        self.assertEqual(
+            entry.options["solar_calibration"]["manual_result"], active.active_result.as_dict()
+        )
+        read.assert_awaited_once()
+
     async def test_native_back_and_cancel_preserve_previous_manual_result(self):
         previous = CalibrationResult(
             line=Calibration(0.9, 0), updated_at=datetime(2026, 6, 4, 6, 30, tzinfo=UTC),

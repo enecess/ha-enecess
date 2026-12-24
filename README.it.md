@@ -318,7 +318,7 @@ Per una nuova calibrazione, configura Home Assistant Recorder per registrare ent
 #### Conserva un risultato o visualizza un’anteprima
 
 - Seleziona **Salva** e invia il modulo. Quando passi alla modalità manuale, mantieni il risultato automatico attuale se è ancora valido. Altrimenti recuperi l’ultimo risultato manuale. Non serve lo storico.
-- Per un’anteprima, seleziona **Calibrazione manuale → Esegui calibrazione** e invia il modulo. Confronta la potenza di riferimento per le stesse tre stime. L’**Errore tipico** è la mediana delle differenze assolute tra potenza di riferimento ed effettiva. Entrambi i risultati usano gli stessi dati validi. Se il riferimento cala molto, verifica eventuali ombreggiamenti o limitazioni di potenza anche se l’errore diminuisce.
+- Per un’anteprima, seleziona **Calibrazione manuale → Esegui calibrazione** e invia il modulo. Se non ci sono risultati precedenti, l’anteprima mostra solo i nuovi valori. Altrimenti, confronta la potenza di riferimento per le stesse tre stime. L’**Errore tipico** è la mediana delle differenze assolute tra potenza di riferimento ed effettiva. Entrambi i risultati usano gli stessi dati validi. Se il riferimento cala molto, verifica eventuali ombreggiamenti o limitazioni di potenza anche se l’errore diminuisce.
 - Conferma **Usa questo risultato** oppure scegli **Indietro** per modificare i dati. Se un nuovo tentativo fallisce, la scelta precedente rimane valida.
 
 > ![Azioni Salva, Esegui calibrazione, Indietro e Annulla](docs/images/ecomain-solar-calibration-save.jpg)

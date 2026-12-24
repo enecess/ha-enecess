@@ -328,7 +328,7 @@ Für eine neue Kalibrierung muss Home Assistant Recorder beide Leistungswerte au
 #### Ergebnis behalten oder eine neue Kalibrierung prüfen
 
 - Wähle **Speichern** und sende das Formular ab. Beim Wechsel zur manuellen Kalibrierung bleibt das aktuelle automatische Ergebnis erhalten, sofern es noch gültig ist. Sonst wird das letzte manuelle Ergebnis wiederhergestellt. Dazu ist kein Verlauf nötig.
-- Für eine Vorschau wähle **Manuelle Kalibrierung → Kalibrierung starten** und sende das Formular ab. Vergleiche die Referenzleistung bei denselben drei Schätzwerten. **Typischer Fehler** zeigt den Median der absoluten Abweichungen von der tatsächlichen Leistung. Beide Ergebnisse verwenden dieselben gültigen Messwerte. Sinkt die Referenzleistung stark, prüfe auch bei kleinerem Fehler, ob Verschattung oder eine Leistungsbegrenzung vorlag.
+- Für eine Vorschau wähle **Manuelle Kalibrierung → Kalibrierung starten** und sende das Formular ab. Ohne früheres Ergebnis siehst du nur die neuen Werte. Andernfalls kannst du die Referenzleistung bei denselben drei Schätzwerten vergleichen. **Typischer Fehler** zeigt den Median der absoluten Abweichungen von der tatsächlichen Leistung. Beide Ergebnisse verwenden dieselben gültigen Messwerte. Sinkt die Referenzleistung stark, prüfe auch bei kleinerem Fehler, ob Verschattung oder eine Leistungsbegrenzung vorlag.
 - Bestätige **Dieses Ergebnis verwenden** oder ändere mit **Zurück** die Eingaben. Schlägt ein weiterer Versuch fehl, bleibt deine bisherige Auswahl erhalten.
 
 > ![Speichern, Kalibrierung starten, Zurück und Abbrechen unter Aktion](docs/images/ecomain-solar-calibration-save.jpg)

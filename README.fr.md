@@ -328,7 +328,7 @@ Pour un nouvel étalonnage, activez l’enregistrement des deux puissances dans 
 #### Conserver un résultat ou en examiner un nouveau
 
 - Choisissez **Enregistrer** et validez. Lors du passage en mode manuel, le résultat automatique en cours est conservé s’il est encore valide. Sinon, le dernier résultat manuel est rétabli. Aucune lecture de l’historique n’est nécessaire.
-- Pour un aperçu, choisissez **Étalonnage manuel → Lancer l’étalonnage** et validez. Comparez les puissances de référence pour les trois mêmes valeurs de puissance estimée. L’**Erreur typique** est la médiane des écarts absolus entre puissance de référence et puissance réelle. Les deux résultats utilisent les mêmes données valides. Si la référence baisse fortement, vérifiez les ombrages et les limitations de puissance même si l’erreur diminue.
+- Pour un aperçu, choisissez **Étalonnage manuel → Lancer l’étalonnage** et validez. Sans résultat antérieur, l’aperçu affiche uniquement les nouvelles valeurs. Sinon, comparez les puissances de référence pour les trois mêmes valeurs de puissance estimée. L’**Erreur typique** est la médiane des écarts absolus entre puissance de référence et puissance réelle. Les deux résultats utilisent les mêmes données valides. Si la référence baisse fortement, vérifiez les ombrages et les limitations de puissance même si l’erreur diminue.
 - Validez **Utiliser ce résultat** ou choisissez **Retour** pour modifier les paramètres. Un nouvel essai infructueux préserve votre choix précédent.
 
 > ![Actions Enregistrer, Lancer l’étalonnage, Retour et Annuler](docs/images/ecomain-solar-calibration-save.jpg)

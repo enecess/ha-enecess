@@ -328,7 +328,7 @@ To calculate a new result, have Home Assistant Recorder keep both power readings
 #### Keep a result or preview a new one
 
 - Select **Save** and click **Submit** to keep your settings. When switching to **Manual Calibration**, this keeps the current automatic result if valid or restores the last manual result. No history is needed.
-- To try a new result, select **Manual Calibration → Run Calibration** and click **Submit**. Compare baseline power at the same three estimates. **Typical Error** is the median absolute difference between baseline and actual power. Both results use the same valid samples. If the baseline drops sharply, check for shading or power limits even if the error falls.
+- To try a new result, select **Manual Calibration → Run Calibration** and click **Submit**. Without a previous result, the preview shows only the new values. Otherwise, compare baseline power at the same three estimates. **Typical Error** is the median absolute difference between baseline and actual power. Both results use the same valid samples. If the baseline drops sharply, check for shading or power limits even if the error falls.
 - Submit **Use This Result** to keep the preview or **Back** to revise the inputs. A failed run leaves your previous choice intact.
 
 > ![Save, Run Calibration, Back and Cancel under Action](docs/images/ecomain-solar-calibration-save.jpg)
