@@ -263,7 +263,7 @@ class FlowNavigationMixin:
                 **{**form, "data_schema": vol.Schema(fields)}
             )
         action = "save" if step in SAVE_STEPS else "continue"
-        if step == "ecoplug_select" and not fields:
+        if step in ("ecoplug_select", "ecomain_auto_scan") and not fields:
             action = "retry"
         elif step == "solar_calibration_result":
             action = "use_result"

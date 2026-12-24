@@ -24,14 +24,14 @@
       },
       "ecomain_local_confirm": {
         "title": "Conferma dispositivo",
-        "description": "Verifica i dati del dispositivo qui sotto.\n\n- Numero di serie: {ecomain_serial}\n- Indirizzo: {ecomain_host}",
+        "description": "- Numero di serie: {ecomain_serial}\n- Indirizzo: {ecomain_host}",
         "data": {
           "flow_action": "Azione"
         }
       },
       "ecomain_local_setup": {
         "title": "Configura dispositivo",
-        "description": "Numero di serie: {ecomain_serial}\nIndirizzo: {ecomain_host}\n\nSeleziona gli ecoSub e l’ecoSolarMonitor online da aggiungere con questo ecoMain. Se non sono presenti, continua senza selezionare nulla.",
+        "description": "Numero di serie: {ecomain_serial}\nIndirizzo: {ecomain_host}",
         "data": {
           "ecomain_selected_slaves": "Seleziona i dispositivi secondari da aggiungere",
           "local_update_interval": "Intervallo di polling Modbus",
@@ -64,7 +64,7 @@
       },
       "ecoplug_select": {
         "title": "Seleziona ecoPlug",
-        "description": "Seleziona le prese da aggiungere. Potrai poi accenderle o spegnerle e visualizzarne la potenza attiva e l’energia attiva cumulativa.",
+        "description": "Puoi accendere o spegnere le prese e visualizzarne la potenza attiva e l’energia attiva cumulativa.",
         "data": {
           "ecoplug_selected": "Seleziona le prese da aggiungere",
           "flow_action": "Azione"
@@ -79,7 +79,7 @@
       },
       "ecomain_cloud_confirm": {
         "title": "Conferma dispositivo",
-        "description": "Numero di serie: {ecomain_serial}\n\nConferma questo ecoMain e seleziona i dispositivi ecoSub da aggiungere. Se non ce ne sono, prosegui senza selezionarne.",
+        "description": "Numero di serie: {ecomain_serial}",
         "data": {
           "ecomain_selected_slaves": "Seleziona i dispositivi secondari da aggiungere",
           "flow_action": "Azione"
@@ -189,7 +189,7 @@
       },
       "reauth_confirm": {
         "title": "Autentica nuovamente l'account cloud",
-        "description": "Accedi di nuovo con lo stesso account cloud per ripristinare l'accesso.",
+        "description": "Accedi di nuovo con lo stesso account cloud.",
         "data": {
           "username": "Nome utente",
           "password": "Password",
@@ -210,6 +210,7 @@
       "extra_name_required": "Inserisci un nome per l’entità.",
       "aggregate_sources_required": "Seleziona almeno due entità sorgente.",
       "no_devices_found": "Nessun dispositivo compatibile trovato.",
+      "no_devices_selected": "Seleziona almeno una presa.",
       "invalid_input": "Dati inseriti non validi.",
       "auto_discovery_not_supported": "Il rilevamento automatico non è supportato per questo tipo di dispositivo.",
       "no_matching_discovery": "Il servizio rilevato non corrisponde a un dispositivo supportato.",
@@ -232,6 +233,11 @@
       "account_mismatch": "Usa lo stesso account cloud di questa integrazione."
     },
     "abort": {
+      "no_devices_found": "Nessun dispositivo compatibile trovato.",
+      "auto_discovery_not_supported": "Il rilevamento automatico non è supportato per questo tipo di dispositivo.",
+      "no_matching_discovery": "Il servizio rilevato non corrisponde a un dispositivo supportato.",
+      "unsupported_add_mode": "Questo metodo di aggiunta non è supportato.",
+      "unsupported_device_type": "Questo tipo di dispositivo non è supportato.",
       "already_configured": "Questo dispositivo è già stato configurato.",
       "user_cancelled": "Annullato.",
       "reauth_successful": "Autenticazione completata."
@@ -280,7 +286,7 @@
       },
       "ecoplug_select": {
         "title": "Modifica ecoPlug",
-        "description": "Seleziona le prese da mantenere in questa integrazione. Le prese deselezionate verranno rimosse dall’integrazione.",
+        "description": "Le prese deselezionate verranno rimosse dall’integrazione.",
         "data": {
           "ecoplug_selected": "Seleziona le prese da mantenere",
           "flow_action": "Azione"

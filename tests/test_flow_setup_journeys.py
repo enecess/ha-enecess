@@ -210,6 +210,22 @@ class SetupJourneyTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual('other@example.invalid', r['data']['username'])
         self.assertEqual(['TEST-CLOUD-02'], [d['hardware_number'] for d in r['data']['ecoplug_devices']])
 
+    async def test_empty_plug_selection_is_not_discovery_failure(self):
+        for values in ({}, {"ecoplug_selected": []}):
+            with self.subTest(values=values):
+                f, page = await self.cloud(device="ecoplug")
+                self.assertNotIn("ecoplug_selected", page["data_schema"]({}))
+                error = await self.submit(f, page, **values)
+                self.assertEqual(error["step_id"], "ecoplug_select")
+                self.assertEqual(error["errors"], {"base": "no_devices_selected"})
+                f.async_set_unique_id.assert_not_awaited()
+                result = await self.submit(f, error, ecoplug_selected=["TEST-CLOUD-02"])
+                self.assertEqual(result["type"], "create_entry")
+                self.assertEqual(
+                    result["data"]["ecoplug_devices"],
+                    [{"hardware_number": "TEST-CLOUD-02", "name": ""}],
+                )
+
     async def test_cloud_login_errors_allow_retry_back_and_cancel(self):
         for device in ('ecomain', 'ecoplug'):
             for error in ('auth_failed', 'cannot_connect', 'no_devices_found'):
@@ -360,10 +376,30 @@ class SetupJourneyTests(unittest.IsolatedAsyncioTestCase):
         r = await self.submit(f, r, device_type='ecomain')
         r = await self.submit(f, r, mode='auto')
         self.assertEqual('no_devices_found', r['errors']['base'])
+        self.assertEqual(r["data_schema"]({})["flow_action"], "retry")
         r = await self.submit(f, r)
         self.assertEqual('ecomain_auto_scan', r['step_id'])
+        self.assertEqual(r["data_schema"]({})["flow_action"], "continue")
         r = await self.submit(f, r, ecomain_serial='TEST-SCAN-01')
         self.assertEqual('ecomain_local_confirm', r['step_id'])
+        self.assertEqual(f._async_mdns_scan.await_count, 2)
+
+    async def test_empty_scan_navigation_does_not_rescan(self):
+        for action in ("back", "cancel"):
+            with self.subTest(action=action):
+                f = self.flow()
+                f._async_mdns_scan = AsyncMock(return_value=[])
+                r = await f.async_step_user()
+                r = await self.submit(f, r, device_type="ecomain")
+                r = await self.submit(f, r, mode="auto")
+                self.assertEqual(r["errors"], {"base": "no_devices_found"})
+                r = await self.submit(f, r, flow_action=action)
+                if action == "back":
+                    self.assertEqual(r["step_id"], "ecomain_mode")
+                else:
+                    self.assertEqual(r["type"], "abort")
+                    self.assertEqual(r["reason"], "user_cancelled")
+                f._async_mdns_scan.assert_awaited_once()
 
     async def test_changed_auto_mode_survives_empty_scan_then_retry_and_finish(self):
         f, r = await self.local('manual', [])

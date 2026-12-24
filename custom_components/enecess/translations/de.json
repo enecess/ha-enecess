@@ -24,14 +24,14 @@
       },
       "ecomain_local_confirm": {
         "title": "Gerät bestätigen",
-        "description": "Prüfe die folgenden Geräteangaben.\n\n- Seriennummer: {ecomain_serial}\n- Adresse: {ecomain_host}",
+        "description": "- Seriennummer: {ecomain_serial}\n- Adresse: {ecomain_host}",
         "data": {
           "flow_action": "Aktion"
         }
       },
       "ecomain_local_setup": {
         "title": "Gerät konfigurieren",
-        "description": "Seriennummer: {ecomain_serial}\nAdresse: {ecomain_host}\n\nWählen Sie online verfügbare ecoSub und ecoSolarMonitor aus, die mit diesem ecoMain hinzugefügt werden sollen. Ohne Untergeräte können Sie direkt fortfahren.",
+        "description": "Seriennummer: {ecomain_serial}\nAdresse: {ecomain_host}",
         "data": {
           "ecomain_selected_slaves": "Hinzuzufügende Slaves auswählen",
           "local_update_interval": "Modbus-Abfrageintervall",
@@ -64,7 +64,7 @@
       },
       "ecoplug_select": {
         "title": "ecoPlug auswählen",
-        "description": "Wähle die hinzuzufügenden Steckdosen. Danach kannst du sie ein- und ausschalten sowie Wirkleistung und kumulierte Wirkenergie anzeigen.",
+        "description": "Du kannst Steckdosen ein- und ausschalten sowie ihre Wirkleistung und kumulierte Wirkenergie anzeigen.",
         "data": {
           "ecoplug_selected": "Hinzuzufügende Steckdosen auswählen",
           "flow_action": "Aktion"
@@ -79,7 +79,7 @@
       },
       "ecomain_cloud_confirm": {
         "title": "Gerät bestätigen",
-        "description": "Seriennummer: {ecomain_serial}\n\nBestätige dieses ecoMain und wähle die ecoSub-Geräte, die du hinzufügen möchtest. Ohne ecoSub kannst du direkt fortfahren.",
+        "description": "Seriennummer: {ecomain_serial}",
         "data": {
           "ecomain_selected_slaves": "Hinzuzufügende Slaves auswählen",
           "flow_action": "Aktion"
@@ -189,7 +189,7 @@
       },
       "reauth_confirm": {
         "title": "Cloud-Konto erneut authentifizieren",
-        "description": "Melden Sie sich erneut mit demselben Cloud-Konto an, um den Zugriff wiederherzustellen.",
+        "description": "Melde dich erneut mit demselben Cloud-Konto an.",
         "data": {
           "username": "Benutzername",
           "password": "Passwort",
@@ -210,6 +210,7 @@
       "extra_name_required": "Geben Sie einen Entitätsnamen ein.",
       "aggregate_sources_required": "Wählen Sie mindestens zwei Quellentitäten aus.",
       "no_devices_found": "Keine kompatiblen Geräte gefunden.",
+      "no_devices_selected": "Wähle mindestens eine Steckdose aus.",
       "invalid_input": "Ungültige Eingabe.",
       "auto_discovery_not_supported": "Automatische Erkennung wird für diesen Gerätetyp nicht unterstützt.",
       "no_matching_discovery": "Der entdeckte Dienst ist kein unterstütztes Gerät.",
@@ -232,6 +233,11 @@
       "account_mismatch": "Verwenden Sie dasselbe Cloud-Konto wie für diese Integration."
     },
     "abort": {
+      "no_devices_found": "Keine kompatiblen Geräte gefunden.",
+      "auto_discovery_not_supported": "Automatische Erkennung wird für diesen Gerätetyp nicht unterstützt.",
+      "no_matching_discovery": "Der entdeckte Dienst ist kein unterstütztes Gerät.",
+      "unsupported_add_mode": "Diese Hinzufügungsmethode wird nicht unterstützt.",
+      "unsupported_device_type": "Dieser Gerätetyp wird nicht unterstützt.",
       "already_configured": "Dieses Gerät wurde bereits konfiguriert.",
       "user_cancelled": "Abgebrochen.",
       "reauth_successful": "Erneute Authentifizierung erfolgreich."
@@ -280,7 +286,7 @@
       },
       "ecoplug_select": {
         "title": "ecoPlug anpassen",
-        "description": "Wähle die Steckdosen, die in dieser Integration bleiben sollen. Abgewählte Steckdosen werden aus der Integration entfernt.",
+        "description": "Abgewählte Steckdosen werden aus der Integration entfernt.",
         "data": {
           "ecoplug_selected": "Steckdosen auswählen, die bleiben sollen",
           "flow_action": "Aktion"

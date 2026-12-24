@@ -25,6 +25,63 @@ def placeholders(value):
 
 
 class TranslationCompletenessTests(unittest.TestCase):
+    def test_setup_copy_and_abort_reasons(self):
+        reasons = {
+            "no_devices_found", "auto_discovery_not_supported", "no_matching_discovery",
+            "unsupported_add_mode", "unsupported_device_type",
+        }
+        for path in sorted((ROOT / "translations").glob("*.json")):
+            with self.subTest(language=path.stem):
+                resources = json.loads(path.read_text(encoding="utf-8"))
+                config = resources["config"]
+                steps = config["step"]
+                for step in ("ecomain_local_confirm", "ecomain_local_setup"):
+                    self.assertEqual(
+                        placeholders(steps[step]["description"]), {"ecomain_serial", "ecomain_host"}
+                    )
+                self.assertEqual(
+                    placeholders(steps["ecomain_cloud_confirm"]["description"]), {"ecomain_serial"}
+                )
+                for reason in reasons:
+                    self.assertIn(reason, config["abort"])
+                    self.assertEqual(config["abort"][reason], config["error"][reason])
+                actions = resources["selector"]["flow_action"]["options"]
+                if path.stem == "en":
+                    self.assertEqual(actions["retry"], "Retry")
+                    self.assertEqual(actions["continue"], "Continue")
+                    self.assertEqual(
+                        steps["reauth_confirm"]["description"],
+                        "Sign in again with the same cloud account.",
+                    )
+                    self.assertEqual(
+                        steps["ecomain_local_confirm"]["description"],
+                        "- Serial number: {ecomain_serial}\n- Address: {ecomain_host}",
+                    )
+                    self.assertEqual(
+                        steps["ecomain_local_setup"]["description"],
+                        "Serial number: {ecomain_serial}\nAddress: {ecomain_host}",
+                    )
+                    self.assertEqual(
+                        steps["ecomain_cloud_confirm"]["description"], "Serial number: {ecomain_serial}"
+                    )
+                elif path.stem == "zh-Hans":
+                    self.assertEqual(actions["retry"], "重试")
+                    self.assertEqual(actions["continue"], "下一步")
+                    self.assertEqual(
+                        steps["reauth_confirm"]["description"], "请使用原云端账号重新登录。"
+                    )
+                    self.assertEqual(
+                        steps["ecomain_local_confirm"]["description"],
+                        "- 序列号：{ecomain_serial}\n- 地址：{ecomain_host}",
+                    )
+                    self.assertEqual(
+                        steps["ecomain_local_setup"]["description"],
+                        "序列号：{ecomain_serial}\n地址：{ecomain_host}",
+                    )
+                    self.assertEqual(
+                        steps["ecomain_cloud_confirm"]["description"], "序列号：{ecomain_serial}"
+                    )
+
     def test_solar_run_and_result_in_all_locales(self):
         for language in ("de", "en", "fr", "it", "pl", "zh-Hans"):
             with self.subTest(language=language):

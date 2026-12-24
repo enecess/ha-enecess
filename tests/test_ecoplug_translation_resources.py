@@ -32,18 +32,31 @@ class EcoPlugTranslationResourceTests(unittest.TestCase):
                 options = data["options"]["step"]["ecoplug_select"]
                 add_field = setup["data"]["ecoplug_selected"]
                 keep_field = options["data"]["ecoplug_selected"]
+                self.assertIn("no_devices_selected", data["config"]["error"])
+                setup_error = data["config"]["error"]["no_devices_selected"]
                 options_error = data["options"]["error"]["no_devices_selected"]
                 self.assertNotEqual(add_field, keep_field)
+                self.assertNotEqual(setup_error, options_error)
                 if path.stem in ("strings", "en"):
                     self.assertEqual(add_field, "Select Plugs to Add")
                     self.assertEqual(keep_field, "Select Plugs to Keep")
+                    self.assertEqual(setup_error, "Select at least one plug.")
                     self.assertEqual(options_error, "Select at least one plug to keep.")
-                    self.assertIn("active power and cumulative active energy", setup["description"])
+                    self.assertEqual(
+                        setup["description"],
+                        "You can switch plugs on or off and view their active power and cumulative active energy.",
+                    )
+                    self.assertEqual(
+                        options["description"],
+                        "Deselected plugs will be removed from the integration.",
+                    )
                 elif path.stem == "zh-Hans":
                     self.assertEqual(add_field, "选择要添加的插座")
                     self.assertEqual(keep_field, "选择要保留的插座")
+                    self.assertEqual(setup_error, "请至少选择一个插座。")
                     self.assertEqual(options_error, "请至少选择一个要保留的插座。")
-                    self.assertIn("有功功率和累计有功电能", setup["description"])
+                    self.assertEqual(setup["description"], "可控制插座通断，查看有功功率和累计有功电能。")
+                    self.assertEqual(options["description"], "取消勾选的插座将从集成中移除。")
 
     def test_descriptions_do_not_expose_internal_entity_identifiers(self):
         for path in TRANSLATION_FILES:

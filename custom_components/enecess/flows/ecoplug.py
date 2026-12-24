@@ -80,6 +80,10 @@ class EcoPlugSetupMixin:
             return self._show_ecoplug_select_form(options)
 
         selected = user_input.get(CONST_ECOPLUG_SELECTED) or []
+        if options and not selected:
+            return self._show_ecoplug_select_form(
+                options, errors={"base": "no_devices_selected"}
+            )
         devices = select_plugs(self._ecoplug_devices, selected)
         if not devices:
             return self._show_ecoplug_select_form(
@@ -119,7 +123,7 @@ class EcoPlugSetupMixin:
             step_id="ecoplug_select",
             data_schema=vol.Schema(
                 {
-                    vol.Required(CONST_ECOPLUG_SELECTED): selector.SelectSelector(
+                    vol.Optional(CONST_ECOPLUG_SELECTED): selector.SelectSelector(
                         selector.SelectSelectorConfig(
                             options=[
                                 {"value": serial, "label": label}

@@ -24,14 +24,14 @@
       },
       "ecomain_local_confirm": {
         "title": "Potwierdź urządzenie",
-        "description": "Sprawdź poniższe dane urządzenia.\n\n- Numer seryjny: {ecomain_serial}\n- Adres: {ecomain_host}",
+        "description": "- Numer seryjny: {ecomain_serial}\n- Adres: {ecomain_host}",
         "data": {
           "flow_action": "Działanie"
         }
       },
       "ecomain_local_setup": {
         "title": "Konfiguracja urządzenia",
-        "description": "Numer seryjny: {ecomain_serial}\nAdres: {ecomain_host}\n\nWybierz dostępne online ecoSub i ecoSolarMonitor do dodania z tym ecoMain. Jeśli ich nie ma, przejdź dalej bez wybierania.",
+        "description": "Numer seryjny: {ecomain_serial}\nAdres: {ecomain_host}",
         "data": {
           "ecomain_selected_slaves": "Wybierz urządzenia podrzędne do dodania",
           "local_update_interval": "Interwał odpytywania Modbus",
@@ -64,7 +64,7 @@
       },
       "ecoplug_select": {
         "title": "Wybierz ecoPlug",
-        "description": "Wybierz gniazdka do dodania. Następnie będzie można je włączać i wyłączać oraz sprawdzać ich moc czynną i skumulowaną energię czynną.",
+        "description": "Możesz włączać i wyłączać gniazdka oraz sprawdzać ich moc czynną i skumulowaną energię czynną.",
         "data": {
           "ecoplug_selected": "Wybierz gniazdka do dodania",
           "flow_action": "Działanie"
@@ -79,7 +79,7 @@
       },
       "ecomain_cloud_confirm": {
         "title": "Potwierdź urządzenie",
-        "description": "Numer seryjny: {ecomain_serial}\n\nPotwierdź to urządzenie ecoMain i wybierz urządzenia ecoSub do dodania. Jeśli ich nie ma, przejdź dalej bez wybierania.",
+        "description": "Numer seryjny: {ecomain_serial}",
         "data": {
           "ecomain_selected_slaves": "Wybierz urządzenia podrzędne do dodania",
           "flow_action": "Działanie"
@@ -189,7 +189,7 @@
       },
       "reauth_confirm": {
         "title": "Ponowne uwierzytelnienie konta w chmurze",
-        "description": "Zaloguj się ponownie na to samo konto w chmurze, aby przywrócić dostęp.",
+        "description": "Zaloguj się ponownie na to samo konto w chmurze.",
         "data": {
           "username": "Nazwa użytkownika",
           "password": "Hasło",
@@ -210,6 +210,7 @@
       "extra_name_required": "Wprowadź nazwę encji.",
       "aggregate_sources_required": "Wybierz co najmniej dwie encje źródłowe.",
       "no_devices_found": "Nie znaleziono zgodnych urządzeń.",
+      "no_devices_selected": "Wybierz co najmniej jedno gniazdko.",
       "invalid_input": "Nieprawidłowe dane wejściowe.",
       "auto_discovery_not_supported": "Automatyczne wykrywanie nie jest obsługiwane dla tego typu urządzenia.",
       "no_matching_discovery": "Wykryta usługa nie jest obsługiwanym urządzeniem.",
@@ -232,6 +233,11 @@
       "account_mismatch": "Użyj tego samego konta w chmurze co w tej integracji."
     },
     "abort": {
+      "no_devices_found": "Nie znaleziono zgodnych urządzeń.",
+      "auto_discovery_not_supported": "Automatyczne wykrywanie nie jest obsługiwane dla tego typu urządzenia.",
+      "no_matching_discovery": "Wykryta usługa nie jest obsługiwanym urządzeniem.",
+      "unsupported_add_mode": "Ta metoda dodawania nie jest obsługiwana.",
+      "unsupported_device_type": "Ten typ urządzenia nie jest obsługiwany.",
       "already_configured": "To urządzenie zostało już skonfigurowane.",
       "user_cancelled": "Anulowano.",
       "reauth_successful": "Ponowne uwierzytelnienie zakończone."
@@ -280,7 +286,7 @@
       },
       "ecoplug_select": {
         "title": "Dostosuj ecoPlug",
-        "description": "Wybierz gniazdka, które mają pozostać w tej integracji. Odznaczone gniazdka zostaną z niej usunięte.",
+        "description": "Odznaczone gniazdka zostaną usunięte z integracji.",
         "data": {
           "ecoplug_selected": "Wybierz gniazdka, które mają pozostać",
           "flow_action": "Działanie"

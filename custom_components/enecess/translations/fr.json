@@ -24,14 +24,14 @@
       },
       "ecomain_local_confirm": {
         "title": "Confirmer l'appareil",
-        "description": "Vérifiez les informations de l’appareil ci-dessous.\n\n- Numéro de série : {ecomain_serial}\n- Adresse : {ecomain_host}",
+        "description": "- Numéro de série : {ecomain_serial}\n- Adresse : {ecomain_host}",
         "data": {
           "flow_action": "Action"
         }
       },
       "ecomain_local_setup": {
         "title": "Configurer l'appareil",
-        "description": "Numéro de série : {ecomain_serial}\nAdresse : {ecomain_host}\n\nSélectionnez les ecoSub et ecoSolarMonitor en ligne à ajouter avec cet ecoMain. Continuez directement s’il n’y en a aucun.",
+        "description": "Numéro de série : {ecomain_serial}\nAdresse : {ecomain_host}",
         "data": {
           "ecomain_selected_slaves": "Sélectionner les modules esclaves à ajouter",
           "local_update_interval": "Intervalle d’interrogation Modbus",
@@ -64,7 +64,7 @@
       },
       "ecoplug_select": {
         "title": "Sélectionner un ecoPlug",
-        "description": "Sélectionnez les prises à ajouter. Vous pourrez ensuite les allumer ou les éteindre et consulter leur puissance active et leur énergie active cumulée.",
+        "description": "Vous pouvez allumer ou éteindre les prises et consulter leur puissance active et leur énergie active cumulée.",
         "data": {
           "ecoplug_selected": "Sélectionner les prises à ajouter",
           "flow_action": "Action"
@@ -79,7 +79,7 @@
       },
       "ecomain_cloud_confirm": {
         "title": "Confirmer l'appareil",
-        "description": "Numéro de série : {ecomain_serial}\n\nConfirmez cet ecoMain et sélectionnez les appareils ecoSub à ajouter. S’il n’y en a aucun, continuez sans sélection.",
+        "description": "Numéro de série : {ecomain_serial}",
         "data": {
           "ecomain_selected_slaves": "Sélectionner les modules esclaves à ajouter",
           "flow_action": "Action"
@@ -189,7 +189,7 @@
       },
       "reauth_confirm": {
         "title": "Réauthentifier le compte cloud",
-        "description": "Reconnectez-vous avec le même compte cloud pour rétablir l'accès.",
+        "description": "Reconnectez-vous avec le même compte cloud.",
         "data": {
           "username": "Nom d'utilisateur",
           "password": "Mot de passe",
@@ -210,6 +210,7 @@
       "extra_name_required": "Saisissez un nom pour l’entité.",
       "aggregate_sources_required": "Sélectionnez au moins deux entités sources.",
       "no_devices_found": "Aucun appareil compatible trouvé.",
+      "no_devices_selected": "Sélectionnez au moins une prise.",
       "invalid_input": "Saisie invalide.",
       "auto_discovery_not_supported": "La découverte automatique n'est pas prise en charge pour ce type d'appareil.",
       "no_matching_discovery": "Le service découvert ne correspond à aucun appareil pris en charge.",
@@ -232,6 +233,11 @@
       "account_mismatch": "Utilisez le même compte cloud que celui de cette intégration."
     },
     "abort": {
+      "no_devices_found": "Aucun appareil compatible trouvé.",
+      "auto_discovery_not_supported": "La découverte automatique n'est pas prise en charge pour ce type d'appareil.",
+      "no_matching_discovery": "Le service découvert ne correspond à aucun appareil pris en charge.",
+      "unsupported_add_mode": "Cette méthode d'ajout n'est pas prise en charge.",
+      "unsupported_device_type": "Ce type d'appareil n'est pas pris en charge.",
       "already_configured": "Cet appareil a déjà été configuré.",
       "user_cancelled": "Annulé.",
       "reauth_successful": "Réauthentification réussie."
@@ -280,7 +286,7 @@
       },
       "ecoplug_select": {
         "title": "Modifier ecoPlug",
-        "description": "Sélectionnez les prises à conserver dans cette intégration. Les prises désélectionnées seront retirées de l’intégration.",
+        "description": "Les prises désélectionnées seront retirées de l’intégration.",
         "data": {
           "ecoplug_selected": "Sélectionner les prises à conserver",
           "flow_action": "Action"

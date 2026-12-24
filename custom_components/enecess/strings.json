@@ -24,14 +24,14 @@
       },
       "ecomain_local_confirm": {
         "title": "Confirm Device",
-        "description": "Check the device details below.\n\n- Serial number: {ecomain_serial}\n- Address: {ecomain_host}",
+        "description": "- Serial number: {ecomain_serial}\n- Address: {ecomain_host}",
         "data": {
           "flow_action": "Action"
         }
       },
       "ecomain_local_setup": {
         "title": "Setup Device",
-        "description": "Serial number: {ecomain_serial}\nAddress: {ecomain_host}\n\nSelect any online ecoSub devices and ecoSolarMonitor to add with this ecoMain. Continue without selecting any if there are none.",
+        "description": "Serial number: {ecomain_serial}\nAddress: {ecomain_host}",
         "data": {
           "ecomain_selected_slaves": "Select Slaves to Add",
           "local_update_interval": "Modbus Polling Interval",
@@ -64,7 +64,7 @@
       },
       "ecoplug_select": {
         "title": "Select ecoPlug",
-        "description": "Select the plugs to add. You can then switch them on or off and view their active power and cumulative active energy.",
+        "description": "You can switch plugs on or off and view their active power and cumulative active energy.",
         "data": {
           "ecoplug_selected": "Select Plugs to Add",
           "flow_action": "Action"
@@ -79,7 +79,7 @@
       },
       "ecomain_cloud_confirm": {
         "title": "Confirm Device",
-        "description": "Serial number: {ecomain_serial}\n\nConfirm this ecoMain and select any ecoSub devices to add with it. If there are none, continue without selecting any.",
+        "description": "Serial number: {ecomain_serial}",
         "data": {
           "ecomain_selected_slaves": "Select Slaves to Add",
           "flow_action": "Action"
@@ -189,7 +189,7 @@
       },
       "reauth_confirm": {
         "title": "Reauthenticate Cloud Account",
-        "description": "Sign in again using the same cloud account to restore access.",
+        "description": "Sign in again with the same cloud account.",
         "data": {
           "username": "Username",
           "password": "Password",
@@ -210,6 +210,7 @@
       "extra_name_required": "Enter an entity name.",
       "aggregate_sources_required": "Select at least two source entities.",
       "no_devices_found": "No compatible devices found.",
+      "no_devices_selected": "Select at least one plug.",
       "invalid_input": "Invalid input.",
       "auto_discovery_not_supported": "Automatic discovery is not supported for this device type.",
       "no_matching_discovery": "The discovered service is not a supported device.",
@@ -232,6 +233,11 @@
       "account_mismatch": "Use the same cloud account as this integration."
     },
     "abort": {
+      "no_devices_found": "No compatible devices found.",
+      "auto_discovery_not_supported": "Automatic discovery is not supported for this device type.",
+      "no_matching_discovery": "The discovered service is not a supported device.",
+      "unsupported_add_mode": "This add method is not supported.",
+      "unsupported_device_type": "This device type is not supported.",
       "already_configured": "This device has already been configured.",
       "user_cancelled": "Cancelled.",
       "reauth_successful": "Reauthentication successful."
@@ -280,7 +286,7 @@
       },
       "ecoplug_select": {
         "title": "Adjust ecoPlug",
-        "description": "Select the plugs to keep in this integration. Deselected plugs will be removed from the integration.",
+        "description": "Deselected plugs will be removed from the integration.",
         "data": {
           "ecoplug_selected": "Select Plugs to Keep",
           "flow_action": "Action"

@@ -24,14 +24,14 @@
       },
       "ecomain_local_confirm": {
         "title": "确认设备",
-        "description": "请确认以下设备信息。\n\n- 序列号：{ecomain_serial}\n- 地址：{ecomain_host}",
+        "description": "- 序列号：{ecomain_serial}\n- 地址：{ecomain_host}",
         "data": {
           "flow_action": "操作"
         }
       },
       "ecomain_local_setup": {
         "title": "设备设置",
-        "description": "序列号：{ecomain_serial}\n地址：{ecomain_host}\n\n选择要随此 ecoMain 添加的在线 ecoSub 和 ecoSolarMonitor。没有子设备时可直接继续。",
+        "description": "序列号：{ecomain_serial}\n地址：{ecomain_host}",
         "data": {
           "ecomain_selected_slaves": "选择要添加的从机",
           "local_update_interval": "Modbus 轮询间隔",
@@ -64,7 +64,7 @@
       },
       "ecoplug_select": {
         "title": "选择 ecoPlug",
-        "description": "选择要添加的插座。添加后可控制通断，并查看有功功率和累计有功电能。",
+        "description": "可控制插座通断，查看有功功率和累计有功电能。",
         "data": {
           "ecoplug_selected": "选择要添加的插座",
           "flow_action": "操作"
@@ -79,7 +79,7 @@
       },
       "ecomain_cloud_confirm": {
         "title": "确认设备",
-        "description": "序列号：{ecomain_serial}\n\n确认此 ecoMain，并选择要一并添加的 ecoSub。没有从机可直接继续。",
+        "description": "序列号：{ecomain_serial}",
         "data": {
           "ecomain_selected_slaves": "选择要添加的从机",
           "flow_action": "操作"
@@ -189,7 +189,7 @@
       },
       "reauth_confirm": {
         "title": "重新验证云端账号",
-        "description": "请使用同一云端账号重新登录以恢复访问。",
+        "description": "请使用原云端账号重新登录。",
         "data": {
           "username": "用户名",
           "password": "密码",
@@ -210,6 +210,7 @@
       "extra_name_required": "请输入实体名称。",
       "aggregate_sources_required": "请至少选择两个源实体。",
       "no_devices_found": "未找到兼容的设备。",
+      "no_devices_selected": "请至少选择一个插座。",
       "invalid_input": "输入无效。",
       "auto_discovery_not_supported": "此设备类型不支持自动发现。",
       "no_matching_discovery": "发现的服务不是受支持的设备。",
@@ -232,6 +233,11 @@
       "account_mismatch": "请使用此集成原有的云端账号。"
     },
     "abort": {
+      "no_devices_found": "未找到兼容的设备。",
+      "auto_discovery_not_supported": "此设备类型不支持自动发现。",
+      "no_matching_discovery": "发现的服务不是受支持的设备。",
+      "unsupported_add_mode": "不支持此添加方式。",
+      "unsupported_device_type": "不支持此设备类型。",
       "already_configured": "该设备已配置。",
       "user_cancelled": "已取消。",
       "reauth_successful": "重新验证成功。"
@@ -280,7 +286,7 @@
       },
       "ecoplug_select": {
         "title": "调整 ecoPlug",
-        "description": "选择要保留在此集成中的插座。取消选择的插座将从此集成移除。",
+        "description": "取消勾选的插座将从集成中移除。",
         "data": {
           "ecoplug_selected": "选择要保留的插座",
           "flow_action": "操作"
