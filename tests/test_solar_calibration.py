@@ -40,6 +40,21 @@ class SolarCalibrationTests(unittest.TestCase):
         self.assertEqual(power_values(50, 0, line), (0, 0))
         self.assertEqual(power_values(4000.5, 3500.25, Calibration(1, 0)), (4000.5, 500.25))
 
+    def test_baseline_examples_and_strict_drop(self):
+        Calibration = self.calibration.Calibration
+        baseline_examples = self.calibration.baseline_examples
+        baseline_dropped = self.calibration.baseline_dropped
+        old, new = Calibration(0.90, 0), Calibration(0.94, -180)
+        rows = baseline_examples(new, 6000, old)
+        self.assertEqual(rows, ((1500, 1230, 1350), (3000, 2640, 2700), (6000, 5460, 5400)))
+        self.assertEqual([b - a for _, b, a in rows], [-120, -60, 60])
+        self.assertFalse(baseline_dropped(Calibration(0.81, 0), old, 6000))
+        self.assertTrue(baseline_dropped(Calibration(0.90, -300), old, 6000))
+        self.assertTrue(baseline_dropped(Calibration(0.80, 55), old, 6000))
+        self.assertTrue(baseline_dropped(Calibration(0.90, -270), old, 5999.6))
+        self.assertEqual(baseline_examples(new, 6000.8)[-1], (6001, 5461, None))
+        self.assertEqual(baseline_examples(new, 6000.51)[-1], (6001, 5461, None))
+
     def _clean_trace(self):
         levels = [w for w in range(500, 4001, 500) for _ in range(4)]
         start = datetime(2026, 6, 1, 10, tzinfo=UTC)
@@ -50,6 +65,16 @@ class SolarCalibrationTests(unittest.TestCase):
             for day in range(3)
             for i, w in enumerate(levels)
         ]
+
+    def test_both_errors_use_only_final_points(self):
+        Calibration = self.calibration.Calibration
+        fit_power = self.calibration.fit_power
+        clean = self._clean_trace()
+        dipped = [*clean[:-1], replace(clean[-1], actual_w=2200)]
+        fit = fit_power(dipped, days=3, zone=UTC, comparison=Calibration(0.8, -100))
+        self.assertEqual((fit.error_w, fit.comparison_error_w), (0, 200))
+        self.assertIsNone(fit_power([], days=3, zone=UTC).error_w)
+        self.assertIsNone(fit_power(clean, days=3, zone=UTC).comparison_error_w)
 
     def test_clean_dips_clouds_and_repeated_flat_tops(self):
         fit_power = self.calibration.fit_power

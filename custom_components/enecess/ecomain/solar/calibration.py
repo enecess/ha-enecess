@@ -2,7 +2,7 @@
 
 from collections import defaultdict
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta, tzinfo
 from itertools import combinations
 from math import ceil, isfinite
@@ -10,6 +10,7 @@ from operator import attrgetter
 from statistics import median, quantiles
 
 _MIN_INTERVALS_PER_DAY = 12
+_MIN_BASELINE_RATIO = 0.9
 _BANDS = 8
 _INTERVAL = timedelta(minutes=5)
 
@@ -43,6 +44,8 @@ class Fit:
     valid_days: int
     bins: int
     reference_w: float
+    error_w: float | None = None
+    comparison_error_w: float | None = None
 
 
 def power_values(
@@ -53,6 +56,34 @@ def power_values(
         return 0.0, 0.0
     baseline = max(0.0, calibration.slope * estimated_w + calibration.offset_w)
     return baseline, max(0.0, baseline - max(0.0, actual_w))
+
+
+def baseline_examples(
+    line: Calibration, reference_w: float, comparison: Calibration | None = None
+) -> tuple[tuple[int, int, int | None], ...]:
+    """Return whole-watt estimates and both baselines at those same inputs."""
+    estimates = (round(reference_w * fraction) for fraction in (0.25, 0.5, 1))
+    return tuple(
+        (
+            w,
+            round(power_values(w, 0, line)[0]),
+            round(power_values(w, 0, comparison)[0])
+            if comparison is not None
+            else None,
+        )
+        for w in estimates
+    )
+
+
+def baseline_dropped(
+    line: Calibration, comparison: Calibration, reference_w: float
+) -> bool:
+    """Check for a drop of more than 10% at half or full reference power."""
+    return any(
+        power_values(w, 0, line)[0]
+        < _MIN_BASELINE_RATIO * power_values(w, 0, comparison)[0]
+        for w in (reference_w / 2, reference_w)
+    )
 
 
 def _without_flat_tops(day: list[Sample], reference_w: float) -> list[_Point]:
@@ -104,7 +135,13 @@ def _fit_days(groups: list[list[_Point]], days: int, reference_w: float) -> Fit:
     return Fit(line, len(groups), len(bands), reference_w)
 
 
-def fit_power(samples: Sequence[Sample], *, days: int, zone: tzinfo) -> Fit:
+def fit_power(
+    samples: Sequence[Sample],
+    *,
+    days: int,
+    zone: tzinfo,
+    comparison: Calibration | None = None,
+) -> Fit:
     """Fit a day-balanced baseline and refit once after rejecting outliers."""
     positive = [p.estimated_w for p in samples if p.estimated_w > 0]
     if not positive:
@@ -141,8 +178,20 @@ def fit_power(samples: Sequence[Sample], *, days: int, zone: tzinfo) -> Fit:
         [point for point in group if abs(residual(point) - center) <= limit]
         for group in valid
     )
-    return _fit_days(
-        [group for group in cleaned if len(group) >= _MIN_INTERVALS_PER_DAY],
-        days,
-        reference_w,
+    retained = [group for group in cleaned if len(group) >= _MIN_INTERVALS_PER_DAY]
+    fit = _fit_days(retained, days, reference_w)
+    if fit.line is None:
+        return fit
+
+    def median_error(calibration: Calibration) -> float:
+        return median(
+            abs(power_values(t, a, calibration)[0] - a)
+            for group in retained
+            for t, a in group
+        )
+
+    return replace(
+        fit,
+        error_w=median_error(fit.line),
+        comparison_error_w=median_error(comparison) if comparison is not None else None,
     )
