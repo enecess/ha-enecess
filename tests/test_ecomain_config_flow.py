@@ -206,7 +206,7 @@ class FirmwareTests(unittest.IsolatedAsyncioTestCase):
         from custom_components.enecess.ecomain.access.local.validation import async_validate_local_device
         from custom_components.enecess.ecomain.const import CONF_ECOMAIN_MIN_FIRMWARE_VERSION
 
-        for version, expected in ((135, 'cannot_connect_local'), (136, None), (138, None), (139, None), (140, None)):
+        for version, expected in ((135, 'local_firmware_too_old'), (136, None), (138, None), (139, None), (140, None)):
             with self.subTest(version=version):
                 client = types.SimpleNamespace(
                     read_holding_registers=AsyncMock(side_effect=[types.SimpleNamespace(registers=[version]),
@@ -216,8 +216,7 @@ class FirmwareTests(unittest.IsolatedAsyncioTestCase):
                     client, firmware_register=3009, minimum_firmware=CONF_ECOMAIN_MIN_FIRMWARE_VERSION,
                     slave_register_start=3101, slave_register_count=3, allowed_slaves={'1', '2', '3'}, firmware_timeout=5)
                 self.assertEqual(expected, result.error)
-                if expected is None:
-                    self.assertEqual(version, result.firmware_version)
+                self.assertEqual(version, result.firmware_version)
                 client.async_close.assert_awaited_once()
 
 

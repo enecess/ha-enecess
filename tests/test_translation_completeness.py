@@ -82,6 +82,44 @@ class TranslationCompletenessTests(unittest.TestCase):
                         steps["ecomain_cloud_confirm"]["description"], "序列号：{ecomain_serial}"
                     )
 
+    def test_local_device_feedback(self):
+        for path in sorted((ROOT / "translations").glob("*.json")):
+            resources = json.loads(path.read_text(encoding="utf-8"))
+            for flow in ("config", "options"):
+                with self.subTest(language=path.stem, flow=flow):
+                    errors = resources[flow]["error"]
+                    connection = errors["cannot_connect_local"].strip()
+                    upgrade = errors.get("local_firmware_too_old", "").strip()
+                    self.assertTrue(connection)
+                    self.assertTrue(upgrade)
+                    self.assertNotEqual(connection, upgrade)
+                    self.assertNotIn("136", connection)
+                    self.assertIn("136", upgrade)
+                    if path.stem == "zh-Hans":
+                        self.assertEqual(connection, "无法连接设备，请检查地址和网络连接。")
+                        self.assertEqual(upgrade, "请将 ecoMain 固件升级至 136 或更高版本。")
+
+            steps = resources["options"]["step"]
+            with self.subTest(language=path.stem, step="channel_device"):
+                self.assertNotIn("description", steps["channel_device"])
+                self.assertEqual(
+                    placeholders(steps["channel_configuration"]["description"]), {"device"}
+                )
+
+            if path.stem == "zh-Hans":
+                warning = "保存立即生效，返回或取消不会撤销更改。"
+                self.assertIn(warning, steps["channel_configuration"]["description"])
+                solar = steps["solar_configuration"]
+                self.assertEqual(solar["description"], f"选择连接逆变器的通道。{warning}")
+                self.assertEqual(solar["data_description"], {
+                    "capacity": "请输入整数。",
+                    "temperature_coefficient": "参考组件数据表，最多三位小数。",
+                })
+                errors = resources["options"]["error"]
+                self.assertEqual(errors["settings_read_failed"], "无法读取设备设置，请重试。")
+                self.assertEqual(errors["settings_write_failed"], "保存失败，已成功的更改仍然有效。")
+                self.assertEqual(errors["settings_verify_failed"], "设备设置与所选值不一致，请重试。")
+
     def test_solar_run_and_result_in_all_locales(self):
         for language in ("de", "en", "fr", "it", "pl", "zh-Hans"):
             with self.subTest(language=language):

@@ -40,7 +40,7 @@ async def async_validate_local_device(
             firmware_version = response.registers[0]
             if firmware_version < minimum_firmware:
                 return LocalValidationResult(
-                    error="cannot_connect_local", firmware_version=firmware_version
+                    error="local_firmware_too_old", firmware_version=firmware_version
                 )
         except IO_ERRORS:
             return LocalValidationResult(error="cannot_connect_local")

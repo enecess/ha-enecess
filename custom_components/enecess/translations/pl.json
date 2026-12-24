@@ -216,7 +216,8 @@
       "no_matching_discovery": "Wykryta usługa nie jest obsługiwanym urządzeniem.",
       "auth_failed": "Nieprawidłowa nazwa użytkownika lub hasło.",
       "cannot_connect": "Nie można połączyć się z usługą chmury.",
-      "cannot_connect_local": "Nie można połączyć się z urządzeniem. Sprawdź adres, port TCP 502 i połączenie sieciowe. Firmware starszy niż 136 nie obsługuje Modbus; zaktualizuj ecoMain oficjalnymi narzędziami.",
+      "cannot_connect_local": "Nie można połączyć się z urządzeniem. Sprawdź adres urządzenia i połączenie sieciowe.",
+      "local_firmware_too_old": "Zaktualizuj oprogramowanie ecoMain do wersji 136 lub nowszej.",
       "already_configured": "To urządzenie zostało już skonfigurowane.",
       "unsupported_device_type": "Ten typ urządzenia nie jest obsługiwany.",
       "unsupported_add_mode": "Ta metoda dodawania nie jest obsługiwana.",
@@ -391,7 +392,6 @@
       },
       "channel_device": {
         "title": "Konfiguracja kanałów",
-        "description": "Wybierz licznik, którego ustawienia kanałów chcesz zmienić.",
         "data": {
           "channel_device": "Urządzenie",
           "flow_action": "Działanie"
@@ -399,7 +399,7 @@
       },
       "channel_configuration": {
         "title": "Konfiguracja kanałów",
-        "description": "Skonfiguruj {device}. Zapis działa od razu; wybranie Wstecz lub Anuluj nie cofa zapisanych zmian.",
+        "description": "{device}\n\nZmiany obowiązują od razu po zapisaniu. Wybranie „Wstecz” lub „Anuluj” ich nie cofnie.",
         "data": {
           "flow_action": "Działanie"
         },
@@ -478,7 +478,7 @@
       },
       "solar_configuration": {
         "title": "Konfiguracja ecoSolarMonitor",
-        "description": "- Wybierz kanały podłączone do falowników.\n- Urządzenia spoza listy zachowują swoje ustawienia.\n- Zapis działa od razu; wybranie Wstecz lub Anuluj nie cofa zapisanych zmian.",
+        "description": "Wybierz kanały podłączone do falowników. Zmiany obowiązują od razu po zapisaniu. Wybranie „Wstecz” lub „Anuluj” ich nie cofnie.",
         "data": {
           "capacity": "Łączna moc maksymalna w STC",
           "temperature_coefficient": "Współczynnik temperaturowy Pmax",
@@ -489,8 +489,8 @@
           "flow_action": "Działanie"
         },
         "data_description": {
-          "capacity": "Wprowadź moc znamionową instalacji PV w warunkach STC jako liczbę całkowitą.",
-          "temperature_coefficient": "Użyj wartości z karty katalogowej modułu, z maksymalnie trzema miejscami po przecinku."
+          "capacity": "Wpisz liczbę całkowitą.",
+          "temperature_coefficient": "Użyj wartości z karty katalogowej modułu. Podaj maksymalnie trzy miejsca po przecinku."
         }
       },
       "solar_calibration_result": {
@@ -532,7 +532,8 @@
       "no_devices_selected": "Wybierz co najmniej jedno gniazdko, które ma pozostać w integracji.",
       "auth_failed": "Nieprawidłowa nazwa użytkownika lub hasło.",
       "cannot_connect": "Nie można połączyć się z usługą chmury.",
-      "cannot_connect_local": "Nie można połączyć się z urządzeniem. Sprawdź adres, port TCP 502 i połączenie sieciowe. Firmware starszy niż 136 nie obsługuje Modbus; zaktualizuj ecoMain oficjalnymi narzędziami.",
+      "cannot_connect_local": "Nie można połączyć się z urządzeniem. Sprawdź adres urządzenia i połączenie sieciowe.",
+      "local_firmware_too_old": "Zaktualizuj oprogramowanie ecoMain do wersji 136 lub nowszej.",
       "no_measurements_selected": "Wybierz co najmniej jeden rodzaj pomiaru.",
       "measurement_in_use": "Przed odznaczeniem usuń dodatkowe encje korzystające z tego pomiaru.",
       "formula_invalid": "Nieprawidłowa składnia lub nieobsługiwane wyrażenie.",
@@ -542,16 +543,16 @@
       "no_formula_entities": "Nie skonfigurowano encji formuł.",
       "invalid_input": "Nieprawidłowe dane wejściowe.",
       "slave_in_use": "Przed odznaczeniem urządzenia podrzędnego usuń dodatkowe encje korzystające z jego pomiarów.",
-      "settings_read_failed": "Nie można odczytać wszystkich ustawień. Ponów próbę, wróć lub anuluj; brakujące wartości nie zostaną zapisane.",
-      "settings_write_failed": "Nie można zapisać tego ustawienia lub grupy falownika. Sprawdź połączenie i ponów próbę. Udane zmiany zostaną zachowane.",
-      "settings_verify_failed": "Odczytana wartość nie odpowiada ustawieniu lub grupie falownika. Sprawdź wybór i ponów próbę.",
+      "settings_read_failed": "Nie można odczytać ustawień urządzenia. Spróbuj ponownie.",
+      "settings_write_failed": "Zapis nie powiódł się. Zapisane zmiany nadal obowiązują.",
+      "settings_verify_failed": "Ustawienia urządzenia nie odpowiadają wybranym wartościom. Spróbuj ponownie.",
       "settings_unavailable": "Te ustawienia wymagają dostępnego klienta ecoMain w trybie lokalnym.",
       "settings_channel_firmware_too_old": "Konfiguracja kanałów wymaga potwierdzonego oprogramowania w wersji 139 lub nowszej.",
       "settings_firmware_too_old": "Konfiguracja ecoSolarMonitor wymaga potwierdzonego oprogramowania w wersji 140 lub nowszej.",
-      "settings_phase_write_failed": "Nie można zapisać ustawienia „Faza” w tej grupie. Sprawdź połączenie i ponów próbę; udane zmiany zostaną zachowane.",
-      "settings_phase_verify_failed": "Odczytana wartość ustawienia „Faza” w tej grupie nie odpowiada wyborowi. Ponów próbę.",
-      "settings_transformer_write_failed": "Nie można zapisać ustawienia „Przekładnik prądowy” w tej grupie. Sprawdź połączenie i ponów próbę; udane zmiany zostaną zachowane.",
-      "settings_transformer_verify_failed": "Odczytana wartość ustawienia „Przekładnik prądowy” w tej grupie nie odpowiada wyborowi. Ponów próbę."
+      "settings_phase_write_failed": "Nie można zapisać ustawienia fazy. Zapisane zmiany nadal obowiązują.",
+      "settings_phase_verify_failed": "Faza nie odpowiada wybranej wartości. Spróbuj ponownie.",
+      "settings_transformer_write_failed": "Nie można zapisać ustawienia przekładnika prądowego. Zapisane zmiany nadal obowiązują.",
+      "settings_transformer_verify_failed": "Ustawienie przekładnika prądowego nie odpowiada wybranej wartości. Spróbuj ponownie."
     },
     "abort": {
       "solar_unavailable": "Wybierz ecoSolarMonitor w lokalnym urządzeniu ecoMain z potwierdzoną wersją oprogramowania 140 lub nowszą.",

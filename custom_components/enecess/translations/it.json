@@ -216,7 +216,8 @@
       "no_matching_discovery": "Il servizio rilevato non corrisponde a un dispositivo supportato.",
       "auth_failed": "Nome utente o password non validi.",
       "cannot_connect": "Impossibile connettersi al servizio cloud.",
-      "cannot_connect_local": "Impossibile connettersi al dispositivo. Verifica indirizzo, porta TCP 502 e connessione di rete. Il firmware precedente alla versione 136 non supporta Modbus; aggiorna ecoMain con gli strumenti ufficiali.",
+      "cannot_connect_local": "Impossibile connettersi al dispositivo. Controlla l’indirizzo e la connessione di rete.",
+      "local_firmware_too_old": "Aggiorna il firmware di ecoMain alla versione 136 o successiva.",
       "already_configured": "Questo dispositivo è già stato configurato.",
       "unsupported_device_type": "Questo tipo di dispositivo non è supportato.",
       "unsupported_add_mode": "Questo metodo di aggiunta non è supportato.",
@@ -391,7 +392,6 @@
       },
       "channel_device": {
         "title": "Configurazione canali",
-        "description": "Seleziona il contatore di cui vuoi modificare i canali.",
         "data": {
           "channel_device": "Dispositivo",
           "flow_action": "Azione"
@@ -399,7 +399,7 @@
       },
       "channel_configuration": {
         "title": "Configurazione canali",
-        "description": "Configura {device}. Il salvataggio ha effetto immediato; Indietro e Annulla non annullano le modifiche salvate.",
+        "description": "{device}\n\nLe modifiche salvate hanno effetto immediato. «Indietro» e «Annulla» non le annullano.",
         "data": {
           "flow_action": "Azione"
         },
@@ -478,7 +478,7 @@
       },
       "solar_configuration": {
         "title": "Configurazione ecoSolarMonitor",
-        "description": "- Seleziona i canali collegati agli inverter.\n- I dispositivi non elencati mantengono le proprie impostazioni.\n- Il salvataggio ha effetto immediato; Indietro e Annulla non annullano le modifiche salvate.",
+        "description": "Seleziona i canali collegati agli inverter. Le modifiche salvate hanno effetto immediato. «Indietro» e «Annulla» non le annullano.",
         "data": {
           "capacity": "Potenza massima totale in STC",
           "temperature_coefficient": "Coefficiente di temperatura di Pmax",
@@ -489,8 +489,8 @@
           "flow_action": "Azione"
         },
         "data_description": {
-          "capacity": "Inserisci la potenza nominale del campo fotovoltaico in STC come numero intero.",
-          "temperature_coefficient": "Usa il valore della scheda tecnica del modulo, con un massimo di tre decimali."
+          "capacity": "Inserisci un numero intero.",
+          "temperature_coefficient": "Consulta la scheda tecnica del modulo. Usa al massimo tre decimali."
         }
       },
       "solar_calibration_result": {
@@ -532,7 +532,8 @@
       "no_devices_selected": "Seleziona almeno una presa da mantenere.",
       "auth_failed": "Nome utente o password non validi.",
       "cannot_connect": "Impossibile connettersi al servizio cloud.",
-      "cannot_connect_local": "Impossibile connettersi al dispositivo. Verifica indirizzo, porta TCP 502 e connessione di rete. Il firmware precedente alla versione 136 non supporta Modbus; aggiorna ecoMain con gli strumenti ufficiali.",
+      "cannot_connect_local": "Impossibile connettersi al dispositivo. Controlla l’indirizzo e la connessione di rete.",
+      "local_firmware_too_old": "Aggiorna il firmware di ecoMain alla versione 136 o successiva.",
       "no_measurements_selected": "Seleziona almeno un tipo di misurazione.",
       "measurement_in_use": "Rimuovi le entità aggiuntive che utilizzano questa misurazione prima di deselezionarla.",
       "formula_invalid": "Sintassi non valida o espressione non supportata.",
@@ -542,16 +543,16 @@
       "no_formula_entities": "Nessuna entità formula configurata.",
       "invalid_input": "Dati inseriti non validi.",
       "slave_in_use": "Rimuovi le entità aggiuntive che usano le misure di questo dispositivo secondario prima di deselezionarlo.",
-      "settings_read_failed": "Impossibile leggere tutte le impostazioni. Riprova, torna indietro o annulla; i valori mancanti non verranno scritti.",
-      "settings_write_failed": "Impossibile salvare questa impostazione o il gruppo inverter. Controlla la connessione e riprova. Le modifiche riuscite vengono mantenute.",
-      "settings_verify_failed": "Il valore riletto non corrisponde all’impostazione o al gruppo inverter. Controlla la selezione e riprova.",
+      "settings_read_failed": "Impossibile leggere le impostazioni del dispositivo. Riprova.",
+      "settings_write_failed": "Salvataggio non riuscito. Le modifiche già salvate restano attive.",
+      "settings_verify_failed": "Le impostazioni del dispositivo non corrispondono alla selezione. Riprova.",
       "settings_unavailable": "Queste impostazioni richiedono un client ecoMain disponibile in modalità locale.",
       "settings_channel_firmware_too_old": "La Configurazione canali richiede firmware confermato 139 o successivo.",
       "settings_firmware_too_old": "La configurazione di ecoSolarMonitor richiede firmware confermato 140 o successivo.",
-      "settings_phase_write_failed": "Impossibile salvare la fase in questo gruppo. Controlla la connessione e riprova; le modifiche riuscite vengono mantenute.",
-      "settings_phase_verify_failed": "Il valore riletto per la fase in questo gruppo non corrisponde alla selezione. Riprova.",
-      "settings_transformer_write_failed": "Impossibile salvare il trasformatore di corrente in questo gruppo. Controlla la connessione e riprova; le modifiche riuscite vengono mantenute.",
-      "settings_transformer_verify_failed": "Il valore riletto per il trasformatore di corrente in questo gruppo non corrisponde alla selezione. Riprova."
+      "settings_phase_write_failed": "Impossibile salvare la fase. Le modifiche già salvate restano attive.",
+      "settings_phase_verify_failed": "La fase non corrisponde alla selezione. Riprova.",
+      "settings_transformer_write_failed": "Impossibile salvare l’impostazione del trasformatore di corrente. Le modifiche già salvate restano attive.",
+      "settings_transformer_verify_failed": "L’impostazione del trasformatore di corrente non corrisponde alla selezione. Riprova."
     },
     "abort": {
       "solar_unavailable": "Seleziona ecoSolarMonitor su un ecoMain locale con firmware confermato di versione 140 o successiva.",

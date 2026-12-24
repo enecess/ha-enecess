@@ -216,7 +216,8 @@
       "no_matching_discovery": "Le service découvert ne correspond à aucun appareil pris en charge.",
       "auth_failed": "Nom d'utilisateur ou mot de passe invalide.",
       "cannot_connect": "Impossible de se connecter au service cloud.",
-      "cannot_connect_local": "Impossible de se connecter à l’appareil. Vérifiez l’adresse, le port TCP 502 et la connexion réseau. Un firmware inférieur à 136 ne prend pas en charge Modbus ; mettez ecoMain à jour avec les outils officiels.",
+      "cannot_connect_local": "Impossible de se connecter à l’appareil. Vérifiez son adresse et la connexion réseau.",
+      "local_firmware_too_old": "Mettez à jour le micrologiciel d’ecoMain vers la version 136 ou une version ultérieure.",
       "already_configured": "Cet appareil a déjà été configuré.",
       "unsupported_device_type": "Ce type d'appareil n'est pas pris en charge.",
       "unsupported_add_mode": "Cette méthode d'ajout n'est pas prise en charge.",
@@ -391,7 +392,6 @@
       },
       "channel_device": {
         "title": "Configuration des canaux",
-        "description": "Sélectionnez le compteur dont vous souhaitez modifier les canaux.",
         "data": {
           "channel_device": "Appareil",
           "flow_action": "Action"
@@ -399,7 +399,7 @@
       },
       "channel_configuration": {
         "title": "Configuration des canaux",
-        "description": "Configurez {device}. L’enregistrement prend effet immédiatement ; Retour ou Annuler n’annule pas les modifications enregistrées.",
+        "description": "{device}\n\nLes modifications enregistrées s’appliquent immédiatement. « Retour » et « Annuler » ne les annulent pas.",
         "data": {
           "flow_action": "Action"
         },
@@ -478,7 +478,7 @@
       },
       "solar_configuration": {
         "title": "Configuration ecoSolarMonitor",
-        "description": "- Sélectionnez les canaux raccordés aux onduleurs.\n- Les appareils non répertoriés conservent leurs réglages.\n- L’enregistrement prend effet immédiatement ; Retour ou Annuler n’annule pas les modifications enregistrées.",
+        "description": "Sélectionnez les canaux raccordés aux onduleurs. Les modifications enregistrées s’appliquent immédiatement. « Retour » et « Annuler » ne les annulent pas.",
         "data": {
           "capacity": "Puissance maximale totale aux STC",
           "temperature_coefficient": "Coefficient de température de Pmax",
@@ -489,8 +489,8 @@
           "flow_action": "Action"
         },
         "data_description": {
-          "capacity": "Saisissez la puissance nominale du champ photovoltaïque aux STC sous forme de nombre entier.",
-          "temperature_coefficient": "Utilisez la valeur de la fiche technique du module, avec trois décimales au maximum."
+          "capacity": "Saisissez un nombre entier.",
+          "temperature_coefficient": "Consultez la fiche technique du module. Saisissez jusqu’à trois décimales."
         }
       },
       "solar_calibration_result": {
@@ -532,7 +532,8 @@
       "no_devices_selected": "Sélectionnez au moins une prise à conserver.",
       "auth_failed": "Nom d'utilisateur ou mot de passe invalide.",
       "cannot_connect": "Impossible de se connecter au service cloud.",
-      "cannot_connect_local": "Impossible de se connecter à l’appareil. Vérifiez l’adresse, le port TCP 502 et la connexion réseau. Un firmware inférieur à 136 ne prend pas en charge Modbus ; mettez ecoMain à jour avec les outils officiels.",
+      "cannot_connect_local": "Impossible de se connecter à l’appareil. Vérifiez son adresse et la connexion réseau.",
+      "local_firmware_too_old": "Mettez à jour le micrologiciel d’ecoMain vers la version 136 ou une version ultérieure.",
       "no_measurements_selected": "Sélectionnez au moins un type de mesure.",
       "measurement_in_use": "Supprimez les entités supplémentaires utilisant cette mesure avant de la désélectionner.",
       "formula_invalid": "Syntaxe incorrecte ou expression non prise en charge.",
@@ -542,16 +543,16 @@
       "no_formula_entities": "Aucune entité de formule configurée.",
       "invalid_input": "Saisie invalide.",
       "slave_in_use": "Supprimez les entités supplémentaires utilisant les mesures de cet appareil secondaire avant de le décocher.",
-      "settings_read_failed": "Impossible de lire tous les réglages. Réessayez, revenez en arrière ou annulez ; aucune valeur manquante ne sera écrite.",
-      "settings_write_failed": "Impossible d’enregistrer ce réglage ou groupe d’onduleur. Vérifiez la connexion et réessayez. Les modifications réussies sont conservées.",
-      "settings_verify_failed": "La valeur relue ne correspond pas à ce réglage ou groupe d’onduleur. Vérifiez la sélection et réessayez.",
+      "settings_read_failed": "Impossible de lire les réglages de l’appareil. Réessayez.",
+      "settings_write_failed": "Échec de l’enregistrement. Les modifications déjà enregistrées restent en vigueur.",
+      "settings_verify_failed": "Les réglages de l’appareil ne correspondent pas à votre sélection. Réessayez.",
       "settings_unavailable": "Ces réglages nécessitent un client ecoMain disponible en mode local.",
       "settings_channel_firmware_too_old": "La configuration des canaux nécessite un micrologiciel confirmé de version 139 ou ultérieure.",
       "settings_firmware_too_old": "La configuration d’ecoSolarMonitor nécessite un micrologiciel confirmé de version 140 ou ultérieure.",
-      "settings_phase_write_failed": "Impossible d’enregistrer la phase dans ce groupe. Vérifiez la connexion et réessayez ; les modifications réussies sont conservées.",
-      "settings_phase_verify_failed": "La valeur relue pour la phase dans ce groupe ne correspond pas à votre sélection. Réessayez.",
-      "settings_transformer_write_failed": "Impossible d’enregistrer le transformateur de courant dans ce groupe. Vérifiez la connexion et réessayez ; les modifications réussies sont conservées.",
-      "settings_transformer_verify_failed": "La valeur relue pour le transformateur de courant dans ce groupe ne correspond pas à votre sélection. Réessayez."
+      "settings_phase_write_failed": "Impossible d’enregistrer la phase. Les modifications déjà enregistrées restent en vigueur.",
+      "settings_phase_verify_failed": "La phase ne correspond pas à votre sélection. Réessayez.",
+      "settings_transformer_write_failed": "Impossible d’enregistrer le réglage du transformateur de courant. Les modifications déjà enregistrées restent en vigueur.",
+      "settings_transformer_verify_failed": "Le réglage du transformateur de courant ne correspond pas à votre sélection. Réessayez."
     },
     "abort": {
       "solar_unavailable": "Sélectionnez l’ecoSolarMonitor sur un ecoMain local dont la version du micrologiciel est confirmée comme étant au moins 140.",

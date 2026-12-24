@@ -216,7 +216,8 @@
       "no_matching_discovery": "The discovered service is not a supported device.",
       "auth_failed": "Invalid username or password.",
       "cannot_connect": "Unable to connect to the cloud service.",
-      "cannot_connect_local": "Unable to connect to device. Check the address, TCP port 502 and network connection. Firmware below 136 does not support Modbus; update ecoMain with the official tools.",
+      "cannot_connect_local": "Unable to connect to the device. Check its address and network connection.",
+      "local_firmware_too_old": "Update ecoMain to firmware 136 or later.",
       "already_configured": "This device has already been configured.",
       "unsupported_device_type": "This device type is not supported.",
       "unsupported_add_mode": "This add method is not supported.",
@@ -391,7 +392,6 @@
       },
       "channel_device": {
         "title": "Channel Configuration",
-        "description": "Select the meter whose channel settings you want to change.",
         "data": {
           "channel_device": "Device",
           "flow_action": "Action"
@@ -399,7 +399,7 @@
       },
       "channel_configuration": {
         "title": "Channel Configuration",
-        "description": "Configure {device}. Saving takes effect immediately; Back or Cancel does not undo saved changes.",
+        "description": "{device}\n\nSaved changes take effect immediately. Back and Cancel cannot undo them.",
         "data": {
           "flow_action": "Action"
         },
@@ -478,7 +478,7 @@
       },
       "solar_configuration": {
         "title": "ecoSolarMonitor Configuration",
-        "description": "- Select the channels connected to inverters.\n- Devices not listed keep their settings.\n- Saving takes effect immediately; Back or Cancel does not undo saved changes.",
+        "description": "Select the channels connected to inverters. Saved changes take effect immediately. Back and Cancel cannot undo them.",
         "data": {
           "capacity": "Total Max Power at STC",
           "temperature_coefficient": "Temperature Coefficient of Pmax",
@@ -489,8 +489,8 @@
           "flow_action": "Action"
         },
         "data_description": {
-          "capacity": "Enter the PV array's rated power at STC as a whole number.",
-          "temperature_coefficient": "Use the module datasheet value; up to three decimal places."
+          "capacity": "Enter a whole number.",
+          "temperature_coefficient": "Check the module datasheet. Use up to three decimal places."
         }
       },
       "solar_calibration_result": {
@@ -532,7 +532,8 @@
       "no_devices_selected": "Select at least one plug to keep.",
       "auth_failed": "Invalid username or password.",
       "cannot_connect": "Unable to connect to the cloud service.",
-      "cannot_connect_local": "Unable to connect to device. Check the address, TCP port 502 and network connection. Firmware below 136 does not support Modbus; update ecoMain with the official tools.",
+      "cannot_connect_local": "Unable to connect to the device. Check its address and network connection.",
+      "local_firmware_too_old": "Update ecoMain to firmware 136 or later.",
       "no_measurements_selected": "Select at least one measurement type.",
       "measurement_in_use": "Remove extra entities using this measurement before deselecting it.",
       "formula_invalid": "Invalid syntax or unsupported expression.",
@@ -542,16 +543,16 @@
       "no_formula_entities": "No formula entities have been configured.",
       "invalid_input": "Invalid input.",
       "slave_in_use": "Remove extra entities using this slave’s measurements before deselecting it.",
-      "settings_read_failed": "Unable to read all device settings. Retry, go Back or Cancel; no missing values will be written.",
-      "settings_write_failed": "Unable to save this setting or inverter group. Check the connection and retry. Other successful changes are retained.",
-      "settings_verify_failed": "The device readback does not match this setting or inverter group. Check the selection and retry.",
+      "settings_read_failed": "Unable to read device settings. Try again.",
+      "settings_write_failed": "Save failed. Other saved changes still apply.",
+      "settings_verify_failed": "Device settings do not match your selection. Try again.",
       "settings_unavailable": "These settings require an available ecoMain client in local mode.",
       "settings_channel_firmware_too_old": "Channel Configuration requires confirmed firmware 139 or later.",
       "settings_firmware_too_old": "ecoSolarMonitor configuration requires confirmed firmware 140 or later.",
-      "settings_phase_write_failed": "Unable to save the phase in this group. Check the connection and retry; successful changes are retained.",
-      "settings_phase_verify_failed": "The device readback for the phase in this group does not match your selection. Retry.",
-      "settings_transformer_write_failed": "Unable to save the current transformer in this group. Check the connection and retry; successful changes are retained.",
-      "settings_transformer_verify_failed": "The device readback for the current transformer in this group does not match your selection. Retry."
+      "settings_phase_write_failed": "Unable to save the phase. Other saved changes still apply.",
+      "settings_phase_verify_failed": "The phase does not match your selection. Try again.",
+      "settings_transformer_write_failed": "Unable to save the current transformer setting. Other saved changes still apply.",
+      "settings_transformer_verify_failed": "The current transformer setting does not match your selection. Try again."
     },
     "abort": {
       "solar_unavailable": "Select ecoSolarMonitor on a local ecoMain with confirmed firmware 140 or later.",

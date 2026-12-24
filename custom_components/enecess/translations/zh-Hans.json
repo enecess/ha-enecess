@@ -216,7 +216,8 @@
       "no_matching_discovery": "发现的服务不是受支持的设备。",
       "auth_failed": "用户名或密码无效。",
       "cannot_connect": "无法连接到云服务。",
-      "cannot_connect_local": "无法连接到设备。请检查设备地址、TCP 502 端口和网络连接。固件低于 136 不支持 Modbus，请使用官方工具更新 ecoMain。",
+      "cannot_connect_local": "无法连接设备，请检查地址和网络连接。",
+      "local_firmware_too_old": "请将 ecoMain 固件升级至 136 或更高版本。",
       "already_configured": "该设备已配置。",
       "unsupported_device_type": "不支持此设备类型。",
       "unsupported_add_mode": "不支持此添加方式。",
@@ -391,7 +392,6 @@
       },
       "channel_device": {
         "title": "通道配置",
-        "description": "选择要修改通道设置的电表。",
         "data": {
           "channel_device": "设备",
           "flow_action": "操作"
@@ -399,7 +399,7 @@
       },
       "channel_configuration": {
         "title": "通道配置",
-        "description": "配置 {device}。保存立即生效；返回或取消不会撤销已保存的更改。",
+        "description": "{device}\n\n保存立即生效，返回或取消不会撤销更改。",
         "data": {
           "flow_action": "操作"
         },
@@ -478,7 +478,7 @@
       },
       "solar_configuration": {
         "title": "ecoSolarMonitor 配置",
-        "description": "- 选择连接逆变器的通道。\n- 未列出的设备保持原有设置。\n- 保存立即生效；返回或取消不会撤销已保存的更改。",
+        "description": "选择连接逆变器的通道。保存立即生效，返回或取消不会撤销更改。",
         "data": {
           "capacity": "STC 下总最大功率",
           "temperature_coefficient": "Pmax 温度系数",
@@ -489,8 +489,8 @@
           "flow_action": "操作"
         },
         "data_description": {
-          "capacity": "输入光伏阵列在 STC 下的额定功率，须为整数。",
-          "temperature_coefficient": "使用组件数据表中的数值，最多三位小数。"
+          "capacity": "请输入整数。",
+          "temperature_coefficient": "参考组件数据表，最多三位小数。"
         }
       },
       "solar_calibration_result": {
@@ -532,7 +532,8 @@
       "no_devices_selected": "请至少选择一个要保留的插座。",
       "auth_failed": "用户名或密码无效。",
       "cannot_connect": "无法连接到云服务。",
-      "cannot_connect_local": "无法连接到设备。请检查设备地址、TCP 502 端口和网络连接。固件低于 136 不支持 Modbus，请使用官方工具更新 ecoMain。",
+      "cannot_connect_local": "无法连接设备，请检查地址和网络连接。",
+      "local_firmware_too_old": "请将 ecoMain 固件升级至 136 或更高版本。",
       "no_measurements_selected": "请至少选择一种测量类型。",
       "measurement_in_use": "请先移除使用此测量类型的额外实体，再取消选择。",
       "formula_invalid": "公式语法无效或包含不支持的表达式。",
@@ -542,16 +543,16 @@
       "no_formula_entities": "尚未配置公式实体。",
       "invalid_input": "输入无效。",
       "slave_in_use": "请先移除使用此从机测量数据的额外实体，再取消选择从机。",
-      "settings_read_failed": "无法完整读取设备设置。请重试、返回或取消；不会写入缺失的值。",
-      "settings_write_failed": "无法保存此设置或逆变器分组。请检查连接后重试，其他已成功的更改会保留。",
-      "settings_verify_failed": "此设置或逆变器分组的设备回读值与选择不一致。请核对选择并重试。",
+      "settings_read_failed": "无法读取设备设置，请重试。",
+      "settings_write_failed": "保存失败，已成功的更改仍然有效。",
+      "settings_verify_failed": "设备设置与所选值不一致，请重试。",
       "settings_unavailable": "此设置需要本地模式下可用的 ecoMain 客户端。",
       "settings_channel_firmware_too_old": "通道配置需要已确认的固件版本 139 或更高版本。",
       "settings_firmware_too_old": "ecoSolarMonitor 配置需要已确认的固件版本 140 或更高版本。",
-      "settings_phase_write_failed": "无法保存此分组的相位。请检查连接后重试；已成功的更改会保留。",
-      "settings_phase_verify_failed": "此分组的相位回读值与选择不一致，请重试。",
-      "settings_transformer_write_failed": "无法保存此分组的电流互感器。请检查连接后重试；已成功的更改会保留。",
-      "settings_transformer_verify_failed": "此分组的电流互感器回读值与选择不一致，请重试。"
+      "settings_phase_write_failed": "相位保存失败，已成功的更改仍然有效。",
+      "settings_phase_verify_failed": "相位与所选值不一致，请重试。",
+      "settings_transformer_write_failed": "电流互感器设置保存失败，已成功的更改仍然有效。",
+      "settings_transformer_verify_failed": "电流互感器设置与所选值不一致，请重试。"
     },
     "abort": {
       "solar_unavailable": "请在本地模式下选择 ecoSolarMonitor，并确认 ecoMain 固件版本为 140 或更高。",
