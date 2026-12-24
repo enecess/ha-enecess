@@ -415,9 +415,15 @@ class SolarSettingsFlowTests(runtime_fixture.RealHARuntimeFixture):
             )
         self.assertEqual(editor["errors"], {"capacity": "settings_write_failed"})
         self.assertEqual(self.transport.values[2200], 1)
-        self.assertEqual(self.transport.commands, [
+        commands = self.transport.commands
+        self.assertEqual(commands[:2], [
             ("read", 3009, 1, 255), ("read", 5000, 3, 255),
+        ])
+        # Voluptuous can insert default inverter fields in any order.
+        self.assertCountEqual(commands[2:5], [
             ("read", 2200, 10, 255), ("read", 2210, 10, 255), ("read", 2220, 10, 255),
+        ])
+        self.assertEqual(commands[5:], [
             ("write_multiple", 5000, [2000, 0], 255),
             ("write", 2200, 1, 255), ("read", 2200, 1, 255),
         ])
