@@ -498,7 +498,7 @@
           "flow_action": "Działanie"
         },
         "data_description": {
-          "mode": "Automatyczna kalibracja koryguje szacowaną moc na podstawie danych historycznych.",
+          "mode": "Kalibracja ręczna zachowuje bieżący wynik, dopóki ponownie nie przeprowadzisz kalibracji i nie zaakceptujesz nowego wyniku.",
           "since": "Pozostaw pole puste, aby użyć wszystkich dostępnych danych z wybranego okresu."
         }
       }
@@ -551,6 +551,9 @@
     "firmware_upgrade_hint": "Zaktualizuj oprogramowanie do wersji 139 lub nowszej, aby korzystać z dodatkowych typów pomiarów.",
     "solar_off": "Wyłączone",
     "solar_direct": "Obliczenia bezpośrednie",
+    "solar_auto": "Automatyczna kalibracja",
+    "solar_manual": "Kalibracja ręczna",
+    "solar_pending": "Oczekiwanie na kalibrację ręczną",
     "solar_day": "{days} dzień",
     "solar_days": "{days} dni",
     "solar_system": "{duration} (limit systemowy)",
@@ -564,8 +567,9 @@
     "solar_unavailable": "Kalibracja niedostępna",
     "solar_coverage": "**Dni z prawidłowymi danymi** · {valid} (okres {duration})",
     "solar_updated": "**Ostatnia kalibracja** · {time}",
-    "solar_slope": "**Nachylenie** · {slope}",
-    "solar_offset": "**Stałe przesunięcie** · {offset} W",
+    "solar_examples": "**Przykłady mocy bazowej**",
+    "solar_example": "Przy szacowanej mocy {estimated} W moc bazowa wynosi {baseline} W.",
+    "solar_typical_error": "**Typowy błąd** · {error} W",
     "solar_insufficient_history": "Potrzeba więcej danych historycznych.",
     "solar_downward_shift": "Trwa oczekiwanie na powrót do normalnej produkcji energii.",
     "solar_expired": "Ostatnia kalibracja wygasła. Wznowiono uczenie.",
@@ -585,7 +589,8 @@
       "options": {
         "off": "Wyłączone",
         "direct": "Obliczenia bezpośrednie",
-        "auto": "Automatyczna kalibracja"
+        "auto": "Automatyczna kalibracja",
+        "manual": "Kalibracja ręczna"
       }
     },
     "mode": {

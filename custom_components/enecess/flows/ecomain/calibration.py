@@ -3,11 +3,10 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 from homeassistant.data_entry_flow import FlowResult
 from homeassistant.helpers import selector
-from homeassistant.helpers.translation import async_get_translations
 from homeassistant.util import dt as dt_util
 import voluptuous as vol
 
@@ -16,7 +15,6 @@ from ...const import (
     CONST_ADD_MODE_CLOUD,
     CONST_DEVICE_ECOMAIN,
     CONST_DEVICE_TYPE,
-    DOMAIN,
 )
 from ...ecomain.const import (
     CONF_ECOMAIN_SOLAR_DEVICE_INDEX,
@@ -26,62 +24,73 @@ from ...ecomain.const import (
 )
 from ...ecomain.selection import eligible_calibration, get_entry_slaves
 from ...ecomain.solar import history
-from ...ecomain.solar.model import calibration_options
+from ...ecomain.solar.model import (
+    CalibrationOptions,
+    CalibrationResult,
+    calibration_options,
+)
 from ..navigation import navigable_step
+from .calibration_display import _active_status, _async_labels, _duration, _local_time
 
 if TYPE_CHECKING:
     from ...runtime import EnecessConfigEntry
 
 
-def _local_time(stamp: datetime) -> str:
-    """Use the local wall time expected by the native date/time control."""
-    return dt_util.as_local(stamp).strftime("%Y-%m-%d %H:%M:%S")
-
-
-def _duration(labels: dict[str, str], days: int) -> str:
-    return labels["day" if days == 1 else "days"].format(days=days)
-
-
-def _active_status(
-    entry: EnecessConfigEntry,
-    labels: dict[str, str],
-    *,
-    recorder_available: bool,
-    recorder_error: bool = False,
-) -> str:
-    """Describe the running configuration independently of the pending draft."""
+def _comparison(
+    entry: EnecessConfigEntry, draft: CalibrationOptions
+) -> tuple[CalibrationResult | None, Literal["selected", "current", "previous"]]:
+    """Choose the baseline that saving Manual would keep at this instant."""
     runtime = getattr(entry, "runtime_data", None)
     solar = getattr(runtime, "solar", None)
-    show_recorder_hint = not recorder_available and not recorder_error
-    if solar is None:
-        mode = calibration_options(entry.options).mode
-        if mode != "auto":
-            return labels[mode]
-        return labels["no_recorder" if show_recorder_hint else "unavailable"]
+    active = solar.active_result if solar is not None else None
+    if draft.mode == "manual" and draft.manual_result is not None:
+        if (
+            active == draft.manual_result
+            and calibration_options(entry.options).mode == "manual"
+        ):
+            return active, "current"
+        return draft.manual_result, "selected"
+    if active is not None:
+        return active, "current"
+    return calibration_options(entry.options).manual_result, "previous"
 
-    parts = [labels[solar.status]]
-    reason = solar.reason
-    if reason and (recorder_available or reason != "history_unavailable"):
-        # A frozen result needs both its status and the reason it is still in use.
-        # Without a result the reason alone describes the current state.
-        if solar.line is not None:
-            parts.append(labels[reason])
-        elif reason != "insufficient_history":
-            parts[0] = labels[reason]
-    if show_recorder_hint:
-        parts.append(labels["no_recorder"])
-    if solar.effective_days is not None:
-        parts.append(
-            labels["coverage"].format(
-                duration=_duration(labels, solar.effective_days), valid=solar.valid_days
-            )
+
+def _edited_options(
+    entry: EnecessConfigEntry, saved: CalibrationOptions, user_input
+) -> CalibrationOptions:
+    """Apply validated controls without changing the committed manual record."""
+    mode = user_input["mode"]
+    period, since = saved.scope
+    if mode in ("auto", "manual"):
+        period = user_input.get("period", period)
+        value = user_input.get("since")
+        if not value:
+            since = None
+        elif not user_input["clear_since"]:
+            stamp = datetime.fromisoformat(value) if isinstance(value, str) else value
+            # Keep the exact hardware timestamp behind an unchanged suggestion.
+            if since is None or stamp != dt_util.as_local(since).replace(
+                tzinfo=None, microsecond=0
+            ):
+                since = dt_util.as_utc(stamp)
+
+    if mode == "manual":
+        result, source = _comparison(entry, saved)
+        warning = saved.needs_recalibration and not (
+            source == "current" and calibration_options(entry.options).mode == "auto"
         )
-    if solar.line is not None:
-        if solar.updated_at is not None:
-            parts.append(labels["updated"].format(time=_local_time(solar.updated_at)))
-        parts.append(labels["slope"].format(slope=f"{solar.line.slope:.6g}"))
-        parts.append(labels["offset"].format(offset=f"{solar.line.offset_w:.6g}"))
-    return "\n\n".join(parts)
+    else:
+        # A selection discarded before Finish must never replace the stored result.
+        committed = calibration_options(entry.options)
+        result = committed.manual_result
+        warning = committed.needs_recalibration
+    return CalibrationOptions(
+        mode=mode,
+        period=period,
+        since=None if user_input["clear_since"] else since,
+        manual_result=result,
+        needs_recalibration=warning,
+    )
 
 
 class SolarCalibrationFlowMixin:
@@ -110,8 +119,7 @@ class SolarCalibrationFlowMixin:
         errors = {}
         if user_input is not None:
             mode = user_input["mode"]
-            draft = {"mode": mode}
-            proposed = {**self._options, CONST_SOLAR_CALIBRATION: draft}
+            proposed = {**self._options, CONST_SOLAR_CALIBRATION: {"mode": mode}}
             if (
                 eligible_calibration(self._measurement_entry_data, proposed).mode
                 != mode
@@ -120,24 +128,8 @@ class SolarCalibrationFlowMixin:
             elif mode == "auto" and policy is None and saved.mode != "auto":
                 errors["base"] = "solar_recorder_required"
             else:
-                period, value = saved.period, suggested
-                if mode == "auto":
-                    period = user_input.get("period", period)
-                    value = user_input.get("since")
-                if period:
-                    draft["period"] = period
-                if value and not user_input["clear_since"]:
-                    # Keep the exact hardware time behind an unchanged suggestion.
-                    if saved.since and value == suggested:
-                        since = saved.since
-                    else:
-                        since = dt_util.as_utc(
-                            datetime.fromisoformat(value)
-                            if isinstance(value, str)
-                            else value
-                        )
-                    draft["since"] = since.isoformat()
-                self._options[CONST_SOLAR_CALIBRATION] = draft
+                draft = _edited_options(self._entry, saved, user_input)
+                self._options[CONST_SOLAR_CALIBRATION] = draft.as_dict()
                 return await self._show_options_menu()
 
             # An error must not convert a suggested time to a schema default.
@@ -145,22 +137,13 @@ class SolarCalibrationFlowMixin:
                 "since", None
             )
 
-        translations = await async_get_translations(
-            self.hass,
-            self.context.get("language") or self.hass.config.language,
-            "common",
-            {DOMAIN},
+        labels = await _async_labels(
+            self.hass, self.context.get("language") or self.hass.config.language
         )
-        prefix = f"component.{DOMAIN}.common.solar_"
-        labels = {
-            key.removeprefix(prefix): value
-            for key, value in translations.items()
-            if key.startswith(prefix)
-        }
         fields = {
             vol.Required("mode", default=saved.mode): selector.SelectSelector(
                 selector.SelectSelectorConfig(
-                    options=["off", "direct", "auto"],
+                    options=["off", "direct", "auto", "manual"],
                     translation_key="solar_calibration_mode",
                     mode=selector.SelectSelectorMode.LIST,
                 )

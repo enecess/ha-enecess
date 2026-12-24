@@ -498,7 +498,7 @@
           "flow_action": "Action"
         },
         "data_description": {
-          "mode": "L’étalonnage automatique utilise les données historiques pour corriger la puissance estimée.",
+          "mode": "L’étalonnage manuel conserve le résultat actuel jusqu’à ce que vous effectuiez un nouvel étalonnage et acceptiez le résultat.",
           "since": "Laissez ce champ vide pour utiliser toutes les données disponibles sur la période choisie."
         }
       }
@@ -551,6 +551,9 @@
     "firmware_upgrade_hint": "Passez au micrologiciel 139 ou ultérieur pour accéder à davantage de types de mesures.",
     "solar_off": "Désactivé",
     "solar_direct": "Calcul direct",
+    "solar_auto": "Étalonnage automatique",
+    "solar_manual": "Étalonnage manuel",
+    "solar_pending": "En attente d’un étalonnage manuel",
     "solar_day": "{days} jour",
     "solar_days": "{days} jours",
     "solar_system": "{duration} (maximum du système)",
@@ -564,8 +567,9 @@
     "solar_unavailable": "Étalonnage indisponible",
     "solar_coverage": "**Jours valides** · {valid} sur {duration}",
     "solar_updated": "**Dernier étalonnage** · {time}",
-    "solar_slope": "**Pente** · {slope}",
-    "solar_offset": "**Décalage** · {offset} W",
+    "solar_examples": "**Exemples de puissance de référence**",
+    "solar_example": "Pour une puissance estimée de {estimated} W, la puissance de référence est de {baseline} W.",
+    "solar_typical_error": "**Erreur typique** · {error} W",
     "solar_insufficient_history": "L’historique est encore insuffisant.",
     "solar_downward_shift": "En attente du retour à une production normale.",
     "solar_expired": "Le dernier étalonnage a expiré. L’apprentissage a repris.",
@@ -585,7 +589,8 @@
       "options": {
         "off": "Désactivé",
         "direct": "Calcul direct",
-        "auto": "Étalonnage automatique"
+        "auto": "Étalonnage automatique",
+        "manual": "Étalonnage manuel"
       }
     },
     "mode": {

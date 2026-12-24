@@ -498,7 +498,7 @@
           "flow_action": "操作"
         },
         "data_description": {
-          "mode": "自动校准根据历史数据修正理论功率。",
+          "mode": "手动校准保留当前结果，直到你再次执行校准并采用新结果。",
           "since": "留空时使用所选周期内的全部可用数据。"
         }
       }
@@ -551,6 +551,9 @@
     "firmware_upgrade_hint": "更多测量类型需升级至固件 139 或以上。",
     "solar_off": "已关闭",
     "solar_direct": "直接计算",
+    "solar_auto": "自动校准",
+    "solar_manual": "手动校准",
+    "solar_pending": "待手动校准",
     "solar_day": "{days} 天",
     "solar_days": "{days} 天",
     "solar_system": "{duration}（系统最高）",
@@ -564,8 +567,9 @@
     "solar_unavailable": "校准暂不可用",
     "solar_coverage": "**有效历史** · {duration}中有 {valid} 个有效日",
     "solar_updated": "**上次校准** · {time}",
-    "solar_slope": "**比例系数** · {slope}",
-    "solar_offset": "**固定偏差** · {offset} W",
+    "solar_examples": "**发电基准示例**",
+    "solar_example": "理论功率 {estimated} W 时，基准功率 {baseline} W",
+    "solar_typical_error": "**典型误差** · {error} W",
     "solar_insufficient_history": "历史数据还不够。",
     "solar_downward_shift": "正在等待正常发电恢复。",
     "solar_expired": "上次校准已过期，正在重新学习。",
@@ -585,7 +589,8 @@
       "options": {
         "off": "关闭",
         "direct": "直接计算",
-        "auto": "自动校准"
+        "auto": "自动校准",
+        "manual": "手动校准"
       }
     },
     "mode": {

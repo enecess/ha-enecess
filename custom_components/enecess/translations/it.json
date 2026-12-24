@@ -498,7 +498,7 @@
           "flow_action": "Azione"
         },
         "data_description": {
-          "mode": "La calibrazione automatica usa i dati storici per correggere la potenza stimata.",
+          "mode": "La calibrazione manuale mantiene il risultato attuale finché non esegui una nuova calibrazione e ne accetti il risultato.",
           "since": "Lascia vuoto per usare tutti i dati disponibili nel periodo selezionato."
         }
       }
@@ -551,6 +551,9 @@
     "firmware_upgrade_hint": "Aggiorna al firmware 139 o successivo per utilizzare altri tipi di misurazione.",
     "solar_off": "Disattivato",
     "solar_direct": "Calcolo diretto",
+    "solar_auto": "Calibrazione automatica",
+    "solar_manual": "Calibrazione manuale",
+    "solar_pending": "In attesa della calibrazione manuale",
     "solar_day": "{days} giorno",
     "solar_days": "{days} giorni",
     "solar_system": "{duration} (massimo di sistema)",
@@ -564,8 +567,9 @@
     "solar_unavailable": "Calibrazione non disponibile",
     "solar_coverage": "**Giorni validi** · {valid} su {duration}",
     "solar_updated": "**Ultima calibrazione** · {time}",
-    "solar_slope": "**Pendenza** · {slope}",
-    "solar_offset": "**Scostamento fisso** · {offset} W",
+    "solar_examples": "**Esempi di potenza di riferimento**",
+    "solar_example": "Con una potenza stimata di {estimated} W, la potenza di riferimento è di {baseline} W.",
+    "solar_typical_error": "**Errore tipico** · {error} W",
     "solar_insufficient_history": "Servono altri dati storici.",
     "solar_downward_shift": "In attesa che la produzione torni alla normalità.",
     "solar_expired": "L’ultima calibrazione è scaduta. L’apprendimento è ripreso.",
@@ -585,7 +589,8 @@
       "options": {
         "off": "Disattivato",
         "direct": "Calcolo diretto",
-        "auto": "Calibrazione automatica"
+        "auto": "Calibrazione automatica",
+        "manual": "Calibrazione manuale"
       }
     },
     "mode": {

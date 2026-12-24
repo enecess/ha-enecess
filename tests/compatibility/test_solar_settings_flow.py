@@ -1,6 +1,6 @@
 """Validate commissioning schemas, numeric boundaries and navigation with real HA."""
 
-from datetime import UTC
+from datetime import UTC, timedelta
 from types import MethodType, SimpleNamespace
 from unittest.mock import AsyncMock, patch
 import json
@@ -129,8 +129,8 @@ class SolarSettingsFlowTests(runtime_fixture.RealHARuntimeFixture):
         self.read = self.enterContext(patch.object(history, "async_read_samples", return_value=trace()))
         self.changed_at = NOW.astimezone(UTC).replace(microsecond=123456)
         self.enterContext(patch.object(dt_util, "DEFAULT_TIME_ZONE", UTC))
-        clock = self.enterContext(patch.object(solar, "dt_util"))
-        clock.now.return_value = clock.utcnow.return_value = self.changed_at
+        self.clock = self.enterContext(patch.object(solar, "dt_util"))
+        self.clock.now.return_value = self.clock.utcnow.return_value = self.changed_at
         self.enterContext(patch.object(solar, "async_track_point_in_utc_time"))
         self.assertTrue(await entries.async_setup(self.entry.entry_id))
         await self.hass.async_block_till_done(wait_background_tasks=True)
@@ -143,13 +143,122 @@ class SolarSettingsFlowTests(runtime_fixture.RealHARuntimeFixture):
         manager, menu = await self.open_local_options_with_manager(140)
         flow_id = menu["flow_id"]
         for draft in drafts:
-            await manager.async_configure(flow_id, {"extra_action": "solar_calibration"})
+            page = await manager.async_configure(flow_id, {"extra_action": "solar_calibration"})
+            if "mode" in draft:
+                self.assertIn(draft["mode"], self.serialize(page)[0]["selector"]["select"]["options"])
             await manager.async_configure(flow_id, draft)
         await manager.async_configure(
             flow_id, {"extra_action": "finish", "local_update_interval": interval}
         )
         await self.hass.async_block_till_done(wait_background_tasks=True)
         return self.entry.runtime_data.solar
+
+    async def test_save_pins_active_result_before_finish(self):
+        auto = await self.start_calibrated_entry(since=None)
+        entry = self.entry
+        manager, menu = await self.open_local_options_with_manager(140)
+        flow_id = menu["flow_id"]
+        page = await manager.async_configure(flow_id, {"extra_action": "solar_calibration"})
+        modes = self.serialize(page)[0]["selector"]["select"]["options"]
+        self.assertEqual(modes, ["off", "direct", "auto", "manual"])
+        self.read.return_value = trace(0.9123456789, -91.23456789)
+        await auto.async_refresh()
+        at_save = auto.active_result
+        self.assertNotEqual(at_save.line, LINE)
+        self.read.reset_mock()
+        menu = await manager.async_configure(flow_id, {"mode": "manual"})
+        self.assertEqual(menu["step_id"], "ecomain_local_options")
+        self.assertEqual(entry.options["solar_calibration"]["mode"], "auto")
+        self.assertNotIn("manual_result", entry.options["solar_calibration"])
+        self.read.assert_not_awaited()
+
+        self.clock.now.return_value = self.clock.utcnow.return_value = self.changed_at + timedelta(hours=1)
+        self.read.return_value = trace(1, 0)
+        await auto.async_refresh()
+        self.assertEqual(auto.active_result.line, Calibration(1, 0))
+        self.assertNotEqual(auto.active_result.updated_at, at_save.updated_at)
+        self.read.reset_mock()
+        with patch.object(history, "recorder_retention", return_value=None):
+            page = await manager.async_configure(flow_id, {"extra_action": "solar_calibration"})
+            self.assertEqual(self.serialize(page)[0]["default"], "manual")
+            status = page["description_placeholders"]["status"]
+            self.assertIn("Automatic Calibration", status)
+            self.assertIn("Baseline Power is 4,000 W", status)
+            await manager.async_configure(flow_id, {"flow_action": "save"})
+            self.assertEqual(entry.options["solar_calibration"]["mode"], "auto")
+            await manager.async_configure(flow_id, {"extra_action": "finish"})
+            await self.hass.async_block_till_done(wait_background_tasks=True)
+            manual = entry.runtime_data.solar
+            self.assertEqual(manual.active_result, at_save)
+            self.assertEqual(manual.active_result.updated_at, at_save.updated_at)
+            self.assertEqual(entry.options["solar_calibration"], {
+                "mode": "manual", "period": "7", "manual_result": at_save.as_dict(),
+            })
+            manager, menu = await self.open_local_options_with_manager(140)
+            flow_id = menu["flow_id"]
+            page = await manager.async_configure(flow_id, {"extra_action": "solar_calibration"})
+            status = page["description_placeholders"]["status"]
+            self.assertIn("Manual Calibration", status)
+            self.assertIn("Baseline Power is 3,558 W", status)
+            self.assertNotIn("Recorder", status)
+            await manager.async_configure(flow_id, {"flow_action": "cancel"})
+            await manager.async_configure(flow_id, {"extra_action": "cancel"})
+        self.read.assert_not_awaited()
+
+    async def test_manual_restore_priority(self):
+        auto = await self.start_calibrated_entry(since=None)
+        accepted = auto.active_result
+        self.read.return_value = []
+        await auto.async_refresh()
+        self.assertEqual(auto.status, "frozen")
+        self.read.reset_mock()
+        with patch.object(history, "recorder_retention", return_value=None):
+            manual = await self.finish_calibration({"mode": "manual"})
+            self.assertEqual(manual.active_result, accepted)
+            self.assertEqual(manual.active_result.valid_days, 3)
+            for mode in ("direct", "off"):
+                with self.subTest(mode=mode):
+                    self.assertIsNone(await self.finish_calibration({"mode": mode}))
+                    manual = await self.finish_calibration({"mode": "manual"})
+                    self.assertEqual(manual.active_result, accepted)
+        self.read.assert_not_awaited()
+
+        self.read.return_value = trace(1, 0)
+        auto = await self.finish_calibration({"mode": "auto"})
+        self.assertNotEqual(auto.active_result, accepted)
+        self.clock.now.return_value = self.clock.utcnow.return_value = self.changed_at + timedelta(days=8)
+        self.read.return_value = []
+        await auto.async_refresh()
+        self.assertIsNone(auto.active_result)
+        manual = await self.finish_calibration({"mode": "manual"})
+        self.assertEqual(manual.active_result, accepted)
+
+    async def test_expired_auto_without_a_manual_result_stays_pending(self):
+        auto = await self.start_calibrated_entry(since=None)
+        self.clock.now.return_value = self.clock.utcnow.return_value = self.changed_at + timedelta(days=8)
+        self.read.return_value = []
+        await auto.async_refresh()
+        self.assertIsNone(auto.active_result)
+        self.read.reset_mock()
+        manual = await self.finish_calibration({"mode": "manual"})
+        self.assertEqual((manual.status, manual.active_result), ("pending", None))
+        self.assertEqual(self.entry.options["solar_calibration"], {"mode": "manual", "period": "7"})
+        self.read.assert_not_awaited()
+
+    async def test_manual_history_limits_apply_to_next_fit(self):
+        auto = await self.start_calibrated_entry(since=None)
+        at_save = auto.active_result
+        self.read.reset_mock()
+        manual = await self.finish_calibration({"mode": "manual", "period": "3"})
+        self.read.assert_not_awaited()
+        self.assertEqual(manual.active_result, at_save)
+        self.assertEqual(manual.active_result.period, "7")
+        self.assertEqual(self.entry.options["solar_calibration"]["period"], "3")
+        self.assertIsNone(await self.store.async_load())
+        resumed_auto = await self.finish_calibration({"mode": "auto"})
+        self.assertEqual(resumed_auto.effective_days, 3)
+        self.assertEqual(self.entry.options["solar_calibration"]["manual_result"], at_save.as_dict())
+        self.read.assert_awaited_once()
 
     async def test_verified_change_in_direct_prevents_restoring_old_auto_fit(self):
         await self.start_calibrated_entry(since=None)

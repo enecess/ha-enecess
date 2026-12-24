@@ -153,6 +153,19 @@ class CalibrationOptions:
         """Return the history limits that determine whether Auto can reuse a fit."""
         return self.period, self.since
 
+    def as_dict(self) -> dict[str, object]:
+        """Store only the configured preferences and the retained manual result."""
+        saved: dict[str, object] = {"mode": self.mode}
+        if self.period is not None:
+            saved["period"] = self.period
+        if self.since is not None:
+            saved["since"] = self.since.astimezone(UTC).isoformat()
+        if self.manual_result is not None:
+            saved["manual_result"] = self.manual_result.as_dict()
+        if self.needs_recalibration:
+            saved["needs_recalibration"] = True
+        return saved
+
 
 def calibration_options(options: Mapping[str, object]) -> CalibrationOptions:
     """Read saved limits once, disabling Auto if a malformed limit would widen it."""

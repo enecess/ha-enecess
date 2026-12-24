@@ -498,7 +498,7 @@
           "flow_action": "Aktion"
         },
         "data_description": {
-          "mode": "Die automatische Kalibrierung korrigiert die geschätzte Leistung anhand früherer Messwerte.",
+          "mode": "Bei manueller Kalibrierung bleibt das aktuelle Ergebnis erhalten, bis Sie erneut kalibrieren und ein neues Ergebnis übernehmen.",
           "since": "Leer lassen, um alle verfügbaren Daten im gewählten Zeitraum zu verwenden."
         }
       }
@@ -551,6 +551,9 @@
     "firmware_upgrade_hint": "Aktualisiere auf Firmware 139 oder neuer, um weitere Messgrößen zu nutzen.",
     "solar_off": "Aus",
     "solar_direct": "Direkte Berechnung",
+    "solar_auto": "Automatische Kalibrierung",
+    "solar_manual": "Manuelle Kalibrierung",
+    "solar_pending": "Manuelle Kalibrierung ausstehend",
     "solar_day": "{days} Tag",
     "solar_days": "{days} Tage",
     "solar_system": "{duration} (Systemmaximum)",
@@ -564,8 +567,9 @@
     "solar_unavailable": "Kalibrierung nicht verfügbar",
     "solar_coverage": "**Gültige Tage** · {valid} (Zeitraum {duration})",
     "solar_updated": "**Letzte Kalibrierung** · {time}",
-    "solar_slope": "**Steigung** · {slope}",
-    "solar_offset": "**Versatz** · {offset} W",
+    "solar_examples": "**Beispiele für die Referenzleistung**",
+    "solar_example": "Bei einer geschätzten Leistung von {estimated} W beträgt die Referenzleistung {baseline} W.",
+    "solar_typical_error": "**Typischer Fehler** · {error} W",
     "solar_insufficient_history": "Es fehlen noch Verlaufsdaten.",
     "solar_downward_shift": "Warten auf die Rückkehr zur normalen Stromerzeugung.",
     "solar_expired": "Die letzte Kalibrierung ist abgelaufen. Die Lernphase läuft wieder.",
@@ -585,7 +589,8 @@
       "options": {
         "off": "Aus",
         "direct": "Direkte Berechnung",
-        "auto": "Automatische Kalibrierung"
+        "auto": "Automatische Kalibrierung",
+        "manual": "Manuelle Kalibrierung"
       }
     },
     "mode": {

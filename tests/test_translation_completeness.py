@@ -41,12 +41,20 @@ class TranslationCompletenessTests(unittest.TestCase):
                 )
                 self.assertEqual(set(step["data_description"]), {"mode", "since"})
                 modes = selectors["solar_calibration_mode"]["options"]
-                self.assertEqual(set(modes), {"off", "direct", "auto"})
+                self.assertEqual(list(modes), ["off", "direct", "auto", "manual"])
                 self.assertEqual(placeholders(step["description"]), {"status", "history"})
                 self.assertIn(options["step"]["ecomain_local_options"]["title"], step["description"])
                 self.assertIn(selectors["extra_action"]["options"]["finish"], step["description"])
                 common = resources["common"]
                 self.assertNotIn("solar_short", common)
+                self.assertNotIn("solar_slope", common)
+                self.assertNotIn("solar_offset", common)
+                self.assertEqual(common["solar_manual"], modes["manual"])
+                self.assertEqual(common["solar_auto"], modes["auto"])
+                self.assertIn("solar_pending", common)
+                self.assertIn("solar_examples", common)
+                self.assertEqual(placeholders(common["solar_example"]), {"estimated", "baseline"})
+                self.assertEqual(placeholders(common["solar_typical_error"]), {"error"})
                 self.assertEqual(placeholders(common["solar_fixed_equal"]), {"saved"})
                 self.assertEqual(placeholders(common["solar_fixed"]), {"saved", "effective"})
                 self.assertTrue(
@@ -63,9 +71,10 @@ class TranslationCompletenessTests(unittest.TestCase):
                         "clear_since": "保存时清空起始时间",
                         "flow_action": "操作",
                     })
-                    self.assertEqual(modes, {"off": "关闭", "direct": "直接计算", "auto": "自动校准"})
+                    self.assertEqual(modes, {"off": "关闭", "direct": "直接计算",
+                                             "auto": "自动校准", "manual": "手动校准"})
                     self.assertEqual(step["data_description"], {
-                        "mode": "自动校准根据历史数据修正理论功率。",
+                        "mode": "手动校准保留当前结果，直到你再次执行校准并采用新结果。",
                         "since": "留空时使用所选周期内的全部可用数据。",
                     })
                 elif language == "en":
@@ -81,10 +90,13 @@ class TranslationCompletenessTests(unittest.TestCase):
                         "flow_action": "Action",
                     })
                     self.assertEqual(
-                        modes, {"off": "Off", "direct": "Direct Calculation", "auto": "Automatic Calibration"}
+                        modes, {"off": "Off", "direct": "Direct Calculation",
+                                "auto": "Automatic Calibration", "manual": "Manual Calibration"}
                     )
+                    self.assertIn("Baseline Power", common["solar_example"])
+                    self.assertIn("Typical Error", common["solar_typical_error"])
                     self.assertEqual(step["data_description"], {
-                        "mode": "Automatic calibration uses historical data to correct estimated power.",
+                        "mode": "Manual calibration keeps the current result until you run calibration again and accept a new result.",
                         "since": "Leave blank to use all available data within the selected period.",
                     })
 

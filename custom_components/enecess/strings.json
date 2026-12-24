@@ -498,7 +498,7 @@
           "flow_action": "Action"
         },
         "data_description": {
-          "mode": "Automatic calibration uses historical data to correct estimated power.",
+          "mode": "Manual calibration keeps the current result until you run calibration again and accept a new result.",
           "since": "Leave blank to use all available data within the selected period."
         }
       }
@@ -551,6 +551,9 @@
     "firmware_upgrade_hint": "Upgrade to firmware 139 or later for more measurement types.",
     "solar_off": "Off",
     "solar_direct": "Direct calculation",
+    "solar_auto": "Automatic Calibration",
+    "solar_manual": "Manual Calibration",
+    "solar_pending": "Awaiting manual calibration",
     "solar_day": "{days} day",
     "solar_days": "{days} days",
     "solar_system": "{duration} (system maximum)",
@@ -564,8 +567,9 @@
     "solar_unavailable": "Calibration unavailable",
     "solar_coverage": "**Valid days** · {valid} over {duration}",
     "solar_updated": "**Last calibration** · {time}",
-    "solar_slope": "**Slope** · {slope}",
-    "solar_offset": "**Offset** · {offset} W",
+    "solar_examples": "**Baseline Power Examples**",
+    "solar_example": "When Estimated Power is {estimated} W, Baseline Power is {baseline} W.",
+    "solar_typical_error": "**Typical Error** · {error} W",
     "solar_insufficient_history": "More historical data is needed.",
     "solar_downward_shift": "Waiting for normal power output to resume.",
     "solar_expired": "The last calibration expired. Learning has resumed.",
@@ -585,7 +589,8 @@
       "options": {
         "off": "Off",
         "direct": "Direct Calculation",
-        "auto": "Automatic Calibration"
+        "auto": "Automatic Calibration",
+        "manual": "Manual Calibration"
       }
     },
     "mode": {

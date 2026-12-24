@@ -11,6 +11,7 @@ from homeassistant.util import dt as dt_util
 from custom_components.enecess.config_flow import ConfigFlow
 from custom_components.enecess.ecomain.solar import history
 from custom_components.enecess.ecomain.solar.calibration import Calibration
+from custom_components.enecess.ecomain.solar.model import CalibrationResult
 import test_runtime as runtime_fixture
 
 
@@ -89,10 +90,14 @@ class SolarCalibrationFlowTests(runtime_fixture.RealHARuntimeFixture):
 
     async def test_recorder_hint_is_distinct_from_read_failure(self):
         entry = self.calibration_entry(solar_calibration={"mode": "auto", "period": "system"})
+        result = CalibrationResult(
+            line=Calibration(0.9, 0), updated_at=datetime(2026, 12, 18, 6, 30, tzinfo=UTC),
+            valid_days=8, period="system", effective_days=10, since=None,
+            reference_w=6000, error_w=126,
+        )
         active = SimpleNamespace(
             status="frozen", reason="history_unavailable", valid_days=8, effective_days=10,
-            updated_at=datetime(2026, 12, 18, 6, 30, tzinfo=UTC),
-            line=Calibration(0.91234567, -100.123456),
+            active_result=result,
         )
         entry.runtime_data = SimpleNamespace(solar=active)
         manager = self.hass.config_entries.options
@@ -113,13 +118,17 @@ class SolarCalibrationFlowTests(runtime_fixture.RealHARuntimeFixture):
         failed = await read_status(history.Retention(10, True))
         self.assertEqual(failed.count("暂时无法读取功率历史。"), 1)
         self.assertNotIn("Recorder", failed)
-        details = ("2026-12-18 14:30:00", "0.912346", "-100.123 W")
+        details = ("2026-12-18 14:30:00", "发电基准示例", "典型误差", "126 W")
         for status in (missing, failed):
             self.assertIn("暂时沿用上次校准结果。", status)
+            self.assertIn("理论功率 6,000 W 时，基准功率 5,400 W", status)
+            self.assertNotIn("固定偏差", status)
+            self.assertNotIn("比例系数", status)
             for detail in details:
                 self.assertIn(detail, status)
 
-        active.status, active.reason, active.line = "learning", "downward_shift", None
+        active.status, active.reason = "learning", "downward_shift"
+        active.active_result = None
         for policy in (history.Retention(10, True), None):
             with self.subTest(policy=policy):
                 status = await read_status(policy)
@@ -142,7 +151,8 @@ class SolarCalibrationFlowTests(runtime_fixture.RealHARuntimeFixture):
         fields = view._prepare_result_json(page)["data_schema"]
         self.assertEqual([item["name"] for item in fields],
                          ["mode", "period", "since", "clear_since", "flow_action"])
-        self.assertEqual(fields[0]["selector"]["select"]["options"], ["off", "direct", "auto"])
+        modes = fields[0]["selector"]["select"]["options"]
+        self.assertEqual(modes, ["off", "direct", "auto", "manual"])
         self.assertTrue(fields[1].get("required"))
         self.assertEqual(fields[1]["default"], "7")
         self.assertEqual([item["label"] for item in fields[1]["selector"]["select"]["options"]],
