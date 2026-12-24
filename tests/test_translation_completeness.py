@@ -83,21 +83,22 @@ class TranslationCompletenessTests(unittest.TestCase):
                     )
 
     def test_local_device_feedback(self):
+        official_tools = {
+            "de": "offiziellen Werkzeugen",
+            "en": "official tools",
+            "fr": "outils officiels",
+            "it": "strumenti ufficiali",
+            "pl": "oficjalnymi narzędziami",
+            "zh-Hans": "官方工具",
+        }
         for path in sorted((ROOT / "translations").glob("*.json")):
             resources = json.loads(path.read_text(encoding="utf-8"))
             for flow in ("config", "options"):
                 with self.subTest(language=path.stem, flow=flow):
                     errors = resources[flow]["error"]
-                    connection = errors["cannot_connect_local"].strip()
-                    upgrade = errors.get("local_firmware_too_old", "").strip()
-                    self.assertTrue(connection)
-                    self.assertTrue(upgrade)
-                    self.assertNotEqual(connection, upgrade)
-                    self.assertNotIn("136", connection)
-                    self.assertIn("136", upgrade)
-                    if path.stem == "zh-Hans":
-                        self.assertEqual(connection, "无法连接设备，请检查地址和网络连接。")
-                        self.assertEqual(upgrade, "请将 ecoMain 固件升级至 136 或更高版本。")
+                    for hint in ("TCP", "502", "136", "Modbus", "ecoMain", official_tools[path.stem]):
+                        self.assertIn(hint, errors["cannot_connect_local"])
+                    self.assertNotIn("local_firmware_too_old", errors)
 
             steps = resources["options"]["step"]
             with self.subTest(language=path.stem, step="channel_device"):

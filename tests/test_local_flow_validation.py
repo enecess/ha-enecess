@@ -89,26 +89,12 @@ class LocalFlowValidationTests(unittest.IsolatedAsyncioTestCase):
                         await self.options_flow()._async_refresh_local_slaves()
                 self.assertTrue(client.closed)
 
-    async def test_setup_reports_known_old_firmware(self):
-        flow = self.ConfigFlow()
-        flow._mode = "manual"
-        flow._ecomain_local_config = {
-            "ecomain_host": "192.0.2.10",
-            "ecomain_serial": "FICTIONAL-VALIDATION-001",
-        }
-        client = ValidationClient(firmware=135)
-        with patch.object(self.local_flow, "EnecessModbusClient", return_value=client):
-            result = await flow.async_step_ecomain_local_setup()
-        self.assertEqual(result["step_id"], "ecomain_local_setup")
-        self.assertEqual(result["errors"], {"base": "local_firmware_too_old"})
-        self.assertTrue(client.closed)
-
-    async def test_options_reports_known_old_firmware(self):
+    async def test_options_rejects_old_firmware_with_local_connection_error(self):
         flow = self.options_flow()
         client = ValidationClient(firmware=135)
         with patch.object(self.local_flow, "EnecessModbusClient", return_value=client):
             result = await flow._async_refresh_local_slaves()
-        self.assertEqual(result, {"base": "local_firmware_too_old"})
+        self.assertEqual(result, {"base": "cannot_connect_local"})
         self.assertEqual(flow._firmware_version, 135)
         self.assertTrue(client.closed)
 
