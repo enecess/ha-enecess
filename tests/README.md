@@ -58,9 +58,11 @@ These tests do not replace validation in a complete Home Assistant runtime or fr
 
 Solar calibration tests use synthetic five-minute samples to check the fitted
 baseline and power gap during shading, clipping, normal production and zero output.
-The options tests use HA doubles for retention choices, local times, clearing
-the start and cancelling drafts. In-memory Modbus tests check that only a
-verified installation change sets a new start, including partial saves.
+Comparison tests evaluate both baselines at the same estimates and both typical
+errors on the same samples. Options tests use HA doubles for history limits,
+local times, preview navigation and retaining a selection after a failed run.
+In-memory Modbus tests check that only verified installation changes set a
+new start, including partial saves.
 The [compatibility suite](compatibility/README.md) supplies synthetic Recorder
 rows and exercises installed HA selectors, EntityPlatform and Store.
 

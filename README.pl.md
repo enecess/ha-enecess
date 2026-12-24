@@ -9,7 +9,7 @@ To repozytorium udostępnia niestandardową integrację Home Assistant (HA) dla 
 ## Obsługiwane urządzenia
 
 - **ecoMain**: lokalne Modbus TCP (wykrywanie automatyczne lub konfiguracja ręczna) i chmura enecess.
-- **ecoSolarMonitor** działa tylko lokalnie. Dodaj go z listy urządzeń podrzędnych odpowiedniego ecoMain. Przykład [mocy możliwej do optymalizacji](#solar-power) pokazuje porównanie mocy szacowanej, skalibrowanej i rzeczywistej.
+- **ecoSolarMonitor** działa tylko lokalnie. Dodaj go z listy urządzeń podrzędnych odpowiedniego ecoMain. Przykład [mocy możliwej do optymalizacji](#solar-power) pokazuje porównanie mocy szacowanej, bazowej i rzeczywistej.
 - **ecoPlug**: tylko chmura enecess. Możesz wybrać kilka gniazdek z jednego konta, a później zmienić wybór przez **Konfiguruj**.
 
 Lokalne funkcje ecoMain według wersji oprogramowania:
@@ -303,50 +303,51 @@ Tabele encji wskazują dostępne fazy, sumy i kanały. Chmura oferuje tylko **Mo
 Moc możliwa do optymalizacji wskazuje, o ile watów moc rzeczywista jest niższa od wartości odniesienia. Ustawienie domyślne to **Wyłączone**. Funkcja wymaga lokalnego połączenia z ecoMain z oprogramowaniem w wersji **140 lub nowszej** oraz wybranego urządzenia **ecoSolarMonitor**.
 
 - **Obliczenia bezpośrednie** wykorzystują moc szacowaną jako wartość odniesienia.
-- **Automatyczna kalibracja** koryguje moc szacowaną na podstawie historii obu pomiarów mocy w Home Assistant Recorder. Wartością odniesienia staje się moc skalibrowana.
+- **Automatyczna kalibracja** na podstawie historii szacuje typową produkcję w bieżących warunkach. To moc bazowa. System próbuje zaktualizować wynik przy uruchomieniu i codziennie o 00:10 czasu lokalnego. Wynik automatyczny wygasa po siedmiu dniach.
+- **Kalibracja ręczna** pozwala zachować wynik z okresu normalnej produkcji. Moc bazowa nadal zmienia się wraz z bieżącą mocą szacowaną. Wynik nie wygasa i pozostaje w użyciu po ponownym uruchomieniu lub usunięciu historii.
 
-W obliczeniach ujemną moc rzeczywistą przyjmuje się jako 0 W. Gdy moc rzeczywista osiąga lub przekracza wartość odniesienia, różnica wynosi 0 W.
+Panel pokazuje **dane symulowane**. O 13:00 moc rzeczywista wynosi 4 200 W. Dla mocy szacowanej 6 000 W obliczenia bezpośrednie dają **1 800 W**. Przy mocy bazowej 5 400 W zielona linia kończy się na poziomie **1 200 W**. Szczyt około 10:00 odpowiada chwilowemu spadkowi mocy rzeczywistej.
 
-Ten panel Home Assistant pokazuje **dane symulowane**. O 13:00 moc rzeczywista wynosi 4 200 W, a szacowana 6 000 W, co daje różnicę **1 800 W**. Kalibracja obniża wartość odniesienia do 5 400 W, więc zielona linia kończy się na poziomie **1 200 W**. Około 10:00 moc skalibrowana nadal rośnie, a moc rzeczywista na krótko spada. Różnica między nimi rośnie, co widać jako wyraźny szczyt na zielonej linii.
-
-> ![Home Assistant dashboard with simulated data: estimated, calibrated, actual and optimizable power in watts](docs/images/ecomain-solar-power-comparison.jpg)
+> ![Porównanie symulowanej mocy szacowanej, bazowej, rzeczywistej i możliwej do optymalizacji w watach](docs/images/ecomain-solar-power-comparison.jpg)
 
 #### Konfiguracja obliczeń
 
 1. Po dodaniu lokalnego ecoMain wybierz **Konfiguruj** obok wpisu. W sekcji **Rodzaje pomiarów** zaznacz dla ecoSolarMonitor opcje **Moc Szacowana** i **Moc Rzeczywista**, a następnie zapisz wybór.
 2. W polu **Następna akcja** wybierz **Moc możliwa do optymalizacji w ecoSolarMonitor** i prześlij formularz. Ustaw opcję **Metoda obliczeń**.
 
-> ![ecoMain: Select ecoSolarMonitor Optimizable Power under Next Action](docs/images/ecomain-configuration-actions.jpg)
+> ![W polu Następna akcja wybrano Moc możliwa do optymalizacji w ecoSolarMonitor](docs/images/ecomain-configuration-actions.jpg)
 
 ---
 
-> ![ecoSolarMonitor: Calculation methods and history settings with Automatic Calibration selected](docs/images/ecomain-solar-calibration.jpg)
+> ![Wybrano automatyczną kalibrację, bieżący stan to nadal Wyłączone](docs/images/ecomain-solar-calibration.jpg)
 
-Aby korzystać z opcji **Automatyczna kalibracja**, włącz Home Assistant Recorder i zachowuj historię obu pomiarów. W polu **Okres historii** możesz wybrać limit systemowy. Dostępne są też okresy **3, 7 i 14 dni**, o ile są krótsze od tego limitu. Przy limicie 10 dni możesz wybrać 3, 7 lub 10 dni.
+Do nowej kalibracji potrzebna jest historia obu pomiarów w Home Assistant Recorder. Pole **Okres historii** pozwala wybrać limit systemowy oraz te z okresów **3, 7 i 14 dni**, które są krótsze od limitu. Kalibracja wykorzystuje pary pięciominutowych statystyk sprzed godziny 00:00 bieżącego dnia w strefie czasowej Home Assistant. Ustaw **Początek**, aby pominąć starsze dane. Opcja **Wyczyść czas rozpoczęcia przy zapisie** usuwa to ograniczenie. W trybie ręcznym zmiany dotyczą kolejnej kalibracji.
 
-Automatyczna kalibracja uwzględnia tylko pomiary zarejestrowane przed początkiem dzisiejszego dnia w strefie czasowej Home Assistant. Pozostaw pole **Początek** puste, aby wykorzystać wszystkie dostępne dane z wybranego okresu. Wpisz datę i godzinę, by pominąć starsze dane, np. po zmianach w instalacji fotowoltaicznej. Aby usunąć to ograniczenie, zaznacz **Wyczyść czas rozpoczęcia przy zapisie**.
+> ![Okresy 3 i 7 dni oraz limit systemowy 10 dni](docs/images/ecomain-solar-history-period.jpg)
 
-> ![ecoSolarMonitor: History Period with 3 days, 7 days and the system maximum of 10 days](docs/images/ecomain-solar-history-period.jpg)
+#### Zachowaj wynik lub sprawdź nowy
 
-Wybierz **Zapisz** i prześlij formularz. Po powrocie na ekran **Konfiguracja urządzenia** wybierz **Zakończ** i ponownie prześlij formularz, aby zastosować zmiany. Te ustawienia dotyczą tylko obliczeń w Home Assistant.
+- Wybierz **Zapisz** i prześlij formularz. Po przejściu na tryb ręczny zachowasz bieżący wynik automatyczny, jeśli jest nadal ważny. W przeciwnym razie system przywróci ostatni wynik ręczny. Historia nie jest do tego potrzebna.
+- Aby zobaczyć podgląd, wybierz **Kalibracja ręczna → Uruchom kalibrację** i prześlij formularz. Porównaj moc bazową dla tych samych trzech wartości mocy szacowanej. **Typowy błąd** to mediana bezwzględnych różnic między mocą bazową a rzeczywistą. Oba wyniki korzystają z tych samych prawidłowych danych. Jeśli moc bazowa znacznie spadła, sprawdź zacienienie i ograniczenia mocy, nawet gdy błąd zmalał.
+- Zatwierdź **Użyj tego wyniku** lub wybierz **Wstecz**, aby zmienić ustawienia. Nieudana próba zachowuje poprzedni wybór.
 
-> ![ecoSolarMonitor: Start Time, Clear Start Time on Save and the Save action](docs/images/ecomain-solar-calibration-save.jpg)
+> ![Dostępne działania to Zapisz, Uruchom kalibrację, Wstecz i Anuluj](docs/images/ecomain-solar-calibration-save.jpg)
+
+Na ekranie **Konfiguracja urządzenia** wybierz **Zakończ** i prześlij formularz, aby zastosować wybór. **Anuluj** pozostawia aktywną kalibrację bez zmian.
+
+> ![Wybrano Zakończ na ekranie Konfiguracja urządzenia](docs/images/ecomain-settings-finish.jpg)
+
+#### Sprawdź odczyty
+
+Otwórz ponownie ustawienia, aby zobaczyć **Dni z prawidłowymi danymi**, **Ostatnia kalibracja** i **Przykłady mocy bazowej**. Gdy ecoMain potwierdzi zmianę parametrów instalacji fotowoltaicznej lub kanałów falownika, dotychczasowy wynik ręczny pozostanie aktywny i pojawi się zalecenie ponownej kalibracji.
+
+> ![Automatyczna kalibracja z 8 prawidłowymi dniami na 10, mocą bazową 5 400 W przy szacowanej 6 000 W i typowym błędem 24 W](docs/images/ecomain-solar-calibration-status.jpg)
 
 ---
 
-> ![ecoMain: Finish selected in Setup Device to apply the new calculation settings](docs/images/ecomain-settings-finish.jpg)
+> ![Wszystkie 14 pomiarów oraz moc bazowa 5 400 W i moc możliwa do optymalizacji 1 200 W](docs/images/ecomain-solar-baseline-entities.jpg)
 
-Otwórz ponownie **Moc możliwa do optymalizacji w ecoSolarMonitor**, aby sprawdzić aktywne ustawienia. Gdy w polu **Bieżący stan** widnieje **Skalibrowano**, możesz sprawdzić pola **Dni z prawidłowymi danymi**, **Ostatnia kalibracja**, **Nachylenie** i **Stałe przesunięcie**.
-
-W przykładzie z panelu powyżej różnica między mocą skalibrowaną (**5 400 W**) a mocą rzeczywistą (**4 200 W**) daje **1 200 W** mocy możliwej do optymalizacji.
-
-> ![ecoSolarMonitor: Calibrated with 8 valid days out of 10, a slope of 0.9 and an offset of 0 W](docs/images/ecomain-solar-calibration-status.jpg)
-
----
-
-> ![ecoSolarMonitor: All 14 device readings plus calibrated power at 5,400 W and optimizable power at 1,200 W](docs/images/ecomain-solar-calibrated-entities.jpg)
-
-W trybie automatycznym czujniki `solar_calibrated_power` i `solar_optimizable_power` są **niedostępne** do czasu pierwszej udanej kalibracji. Podczas uczenia w polu **Dni z prawidłowymi danymi** sprawdzisz, z ilu dni można wykorzystać dane. Oba czujniki są też niedostępne, jeśli brakuje jednego z dwóch bieżących odczytów mocy. Gdy moc rzeczywista osiąga lub przekracza wartość odniesienia, **0 W** to prawidłowy wynik dla mocy możliwej do optymalizacji.
+W obu trybach kalibracji czujniki są **niedostępne**, gdy brakuje jednego z bieżących odczytów lub ważnego wyniku. Przy stanie **Oczekiwanie na kalibrację ręczną** uruchom kalibrację i zaakceptuj wynik. Gdy moc rzeczywista osiąga lub przekracza wartość odniesienia, **0 W** jest prawidłowym wynikiem dla mocy możliwej do optymalizacji. Ujemną moc rzeczywistą traktuje się w obliczeniach jako 0 W.
 
 ### Przekształcanie mocy czynnej i usuwanie dodatkowych encji
 
@@ -507,7 +508,7 @@ Dzisiejsza energia zaczyna gromadzić się od nowa każdego dnia. Wczorajsza ene
 
 > ![ecoSolarMonitor: All fourteen enabled readings with names and units](docs/images/ecomain-solar-entities-all.jpg)
 
-Poza tymi 14 pomiarami funkcja [mocy możliwej do optymalizacji](#solar-power) dodaje `solar_optimizable_power` (W) w obu trybach obliczeń. Opcja **Automatyczna kalibracja** dodaje też `solar_calibrated_power` (W).
+Każda z trzech [metod obliczeń](#solar-power) dodaje do 14 pomiarów czujnik `solar_optimizable_power` (W). **Automatyczna kalibracja** i **Kalibracja ręczna** korzystają z tego samego czujnika mocy bazowej `solar_baseline_power` (W).
 
 ### Pełny katalog pomiarów chmurowych
 

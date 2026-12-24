@@ -9,7 +9,7 @@ Dieses Repository stellt eine benutzerdefinierte Home Assistant (HA) Integration
 ## Unterstützte Geräte
 
 - **ecoMain**: lokal über Modbus TCP (automatische Erkennung oder manuelle Einrichtung) und über die enecess-Cloud.
-- **ecoSolarMonitor** ist nur lokal verfügbar. Wähle ihn in der Untergeräteliste des zugehörigen ecoMain aus. Im Beispiel zur [optimierbaren Leistung](#solar-power) siehst du die geschätzte, kalibrierte und tatsächliche Leistung im Vergleich.
+- **ecoSolarMonitor** ist nur lokal verfügbar. Wähle ihn in der Untergeräteliste des zugehörigen ecoMain aus. Im Beispiel zur [optimierbaren Leistung](#solar-power) kannst du die geschätzte und die tatsächliche Leistung mit der Referenzleistung vergleichen.
 - **ecoPlug**: nur über die enecess-Cloud. Du kannst mehrere Steckdosen eines Kontos auswählen und die Auswahl später unter **Konfigurieren** ändern.
 
 Lokale ecoMain-Funktionen nach Firmwareversion:
@@ -303,50 +303,51 @@ Die Entitätstabellen unten zeigen die verfügbaren Phasen, Gesamtwerte und Kan�
 Die optimierbare Leistung zeigt in Watt, wie weit die tatsächliche Leistung unter einem Vergleichswert liegt. Die Voreinstellung ist **Aus**. Du benötigst einen lokalen ecoMain mit Firmware **ab 140** und ausgewähltem **ecoSolarMonitor**.
 
 - **Direkte Berechnung** verwendet die geschätzte Leistung als Vergleichswert.
-- **Automatische Kalibrierung** korrigiert die Schätzung anhand der beiden Leistungsverläufe aus Home Assistant Recorder. Als Vergleichswert dient dann die kalibrierte Leistung.
+- **Automatische Kalibrierung** schätzt aus früheren Messwerten die normale Leistung unter den aktuellen Bedingungen. Die Kalibrierung der Referenzleistung läuft beim Start und täglich um 00:10 Uhr Ortszeit. Ein automatisches Ergebnis läuft nach sieben Tagen ab.
+- **Manuelle Kalibrierung** hält ein Ergebnis aus einer Zeit mit normalem Ertrag fest. Die Referenzleistung folgt weiter der aktuellen Schätzung. Das Ergebnis bleibt auch nach einem Neustart oder dem Löschen des Verlaufs unbegrenzt gültig.
 
-Negative Messwerte der tatsächlichen Leistung gehen mit 0 W in die Berechnung ein. Erreicht oder übersteigt die tatsächliche Leistung den Vergleichswert, beträgt die Differenz 0 W.
+Das Dashboard zeigt **simulierte Daten**. Um 13:00 Uhr beträgt die tatsächliche Leistung 4.200 W. Aus der Schätzung von 6.000 W ergibt sich direkt eine Differenz von **1.800 W**. Bei einer Referenzleistung von 5.400 W endet die grüne Kurve bei **1.200 W**. Die Spitze gegen 10:00 Uhr zeigt einen kurzen Einbruch der tatsächlichen Leistung.
 
-Das Home-Assistant-Dashboard zeigt **simulierte Daten**. Um 13 Uhr beträgt die tatsächliche Leistung 4.200 W und die geschätzte Leistung 6.000 W. Daraus ergibt sich eine Differenz von **1.800 W**. Die Kalibrierung senkt den Vergleichswert auf 5.400 W. Die grüne Kurve endet daher bei **1.200 W**. Gegen 10 Uhr steigt die kalibrierte Leistung weiter an, während die tatsächliche Leistung kurz abfällt. Die größere Differenz ist als Spitze der grünen Kurve zu sehen.
-
-> ![Home Assistant dashboard with simulated data: estimated, calibrated, actual and optimizable power in watts](docs/images/ecomain-solar-power-comparison.jpg)
+> ![Simulierte geschätzte, tatsächliche und optimierbare Leistung im Vergleich zur Referenzleistung in Watt](docs/images/ecomain-solar-power-comparison.jpg)
 
 #### Berechnung einrichten
 
 1. Öffne nach der Einrichtung **Konfigurieren** beim lokalen ecoMain-Eintrag. Wähle unter **Messgrößen** für ecoSolarMonitor **Geschätzte Leistung** und **Tatsächliche Leistung** aus und speichere die Auswahl.
 2. Wähle unter **Nächste Aktion** die Option **Optimierbare Leistung des ecoSolarMonitor** und sende das Formular ab. Wähle dann die **Berechnungsmethode**.
 
-> ![ecoMain: Select ecoSolarMonitor Optimizable Power under Next Action](docs/images/ecomain-configuration-actions.jpg)
+> ![Optimierbare Leistung des ecoSolarMonitor unter Nächste Aktion ausgewählt](docs/images/ecomain-configuration-actions.jpg)
 
 ---
 
-> ![ecoSolarMonitor: Calculation methods and history settings with Automatic Calibration selected](docs/images/ecomain-solar-calibration.jpg)
+> ![Automatische Kalibrierung ausgewählt, aktueller Status noch Aus](docs/images/ecomain-solar-calibration.jpg)
 
-Für die **Automatische Kalibrierung** muss Home Assistant Recorder aktiviert sein und beide Leistungswerte aufzeichnen. Unter **Verlaufszeitraum** kannst du das Systemmaximum wählen. Von den festen Zeiträumen **3, 7 und 14 Tage** werden nur die kürzeren angeboten. Bei einem Maximum von 10 Tagen kannst du 3, 7 oder 10 Tage wählen.
+Für eine neue Kalibrierung muss Home Assistant Recorder beide Leistungswerte aufzeichnen. Unter **Verlaufszeitraum** stehen das Systemmaximum und alle kürzeren Zeiträume aus **3, 7 oder 14 Tagen** zur Wahl. Die Kalibrierung nutzt zusammengehörige Fünf-Minuten-Statistiken vor dem heutigen Tagesbeginn in der Zeitzone von Home Assistant. Mit **Startzeit** schließt du ältere Daten aus. **Startzeit beim Speichern löschen** hebt die Grenze auf. Im manuellen Modus gilt die Änderung erst für den nächsten Durchlauf.
 
-Die automatische Kalibrierung berücksichtigt nur Messwerte, die vor Beginn des heutigen Tages in der Zeitzone von Home Assistant aufgezeichnet wurden. Lass die **Startzeit** leer, um alle verfügbaren Daten im gewählten Zeitraum zu nutzen. Gib nach einem Umbau der PV-Anlage eine Startzeit an, um frühere Werte auszuschließen. Mit **Startzeit beim Speichern löschen** hebst du diese Einschränkung auf.
+> ![Verlaufszeitraum mit 3 Tagen, 7 Tagen und dem Systemmaximum von 10 Tagen](docs/images/ecomain-solar-history-period.jpg)
 
-> ![ecoSolarMonitor: History Period with 3 days, 7 days and the system maximum of 10 days](docs/images/ecomain-solar-history-period.jpg)
+#### Ergebnis behalten oder eine neue Kalibrierung prüfen
 
-Wähle **Speichern** und sende das Formular ab. Wähle anschließend unter **Gerät konfigurieren** die Option **Fertigstellen** und sende das Formular erneut ab. Erst dann gelten die Änderungen. Sie betreffen nur die Berechnung in Home Assistant.
+- Wähle **Speichern** und sende das Formular ab. Beim Wechsel zur manuellen Kalibrierung bleibt das aktuelle automatische Ergebnis erhalten, sofern es noch gültig ist. Sonst wird das letzte manuelle Ergebnis wiederhergestellt. Dazu ist kein Verlauf nötig.
+- Für eine Vorschau wähle **Manuelle Kalibrierung → Kalibrierung starten** und sende das Formular ab. Vergleiche die Referenzleistung bei denselben drei Schätzwerten. **Typischer Fehler** zeigt den Median der absoluten Abweichungen von der tatsächlichen Leistung. Beide Ergebnisse verwenden dieselben gültigen Messwerte. Sinkt die Referenzleistung stark, prüfe auch bei kleinerem Fehler, ob Verschattung oder eine Leistungsbegrenzung vorlag.
+- Bestätige **Dieses Ergebnis verwenden** oder ändere mit **Zurück** die Eingaben. Schlägt ein weiterer Versuch fehl, bleibt deine bisherige Auswahl erhalten.
 
-> ![ecoSolarMonitor: Start Time, Clear Start Time on Save and the Save action](docs/images/ecomain-solar-calibration-save.jpg)
+> ![Speichern, Kalibrierung starten, Zurück und Abbrechen unter Aktion](docs/images/ecomain-solar-calibration-save.jpg)
+
+Wähle unter **Gerät konfigurieren** die Option **Fertigstellen** und sende das Formular ab, um die Auswahl zu übernehmen. **Abbrechen** lässt die aktive Kalibrierung unverändert.
+
+> ![Fertigstellen unter Gerät konfigurieren ausgewählt](docs/images/ecomain-settings-finish.jpg)
+
+#### Messwerte prüfen
+
+Öffne die Einstellungen erneut. Du siehst **Gültige Tage**, **Letzte Kalibrierung** und **Beispiele für die Referenzleistung**. Bestätigt ecoMain geänderte PV-Einstellungen oder Wechselrichterkanäle, bleibt ein vorhandenes manuelles Ergebnis aktiv. Ein Hinweis empfiehlt dann eine erneute Kalibrierung.
+
+> ![Automatische Kalibrierung mit 8 gültigen Tagen von 10, 5.400 W Referenzleistung bei geschätzten 6.000 W und 24 W typischem Fehler](docs/images/ecomain-solar-calibration-status.jpg)
 
 ---
 
-> ![ecoMain: Finish selected in Setup Device to apply the new calculation settings](docs/images/ecomain-settings-finish.jpg)
+> ![Alle 14 Messgrößen sowie 5.400 W Referenzleistung und 1.200 W optimierbare Leistung](docs/images/ecomain-solar-baseline-entities.jpg)
 
-Öffne **Optimierbare Leistung des ecoSolarMonitor** erneut, um die aktiven Einstellungen zu prüfen. Wenn unter **Aktueller Status** der Eintrag **Kalibriert** steht, siehst du die Angaben **Gültige Tage**, **Letzte Kalibrierung**, **Steigung** und **Versatz**.
-
-Im Dashboard-Beispiel oben beträgt die kalibrierte Leistung **5.400 W**. Nach Abzug der tatsächlichen Leistung von **4.200 W** bleiben **1.200 W** optimierbare Leistung.
-
-> ![ecoSolarMonitor: Calibrated with 8 valid days out of 10, a slope of 0.9 and an offset of 0 W](docs/images/ecomain-solar-calibration-status.jpg)
-
----
-
-> ![ecoSolarMonitor: All 14 device readings plus calibrated power at 5,400 W and optimizable power at 1,200 W](docs/images/ecomain-solar-calibrated-entities.jpg)
-
-Im Automatikmodus sind `solar_calibrated_power` und `solar_optimizable_power` bis zur ersten erfolgreichen Kalibrierung **nicht verfügbar**. Während der Lernphase siehst du unter **Gültige Tage**, für wie viele Tage nutzbare Daten vorliegen. Fehlt einer der beiden aktuellen Leistungswerte, sind beide Sensoren ebenfalls nicht verfügbar. Erreicht oder überschreitet die tatsächliche Leistung den Vergleichswert, sind **0 W** ein gültiges Ergebnis für die optimierbare Leistung.
+In beiden Kalibrierungsmodi sind die berechneten Sensoren **nicht verfügbar**, wenn ein aktueller Leistungswert oder ein gültiges Ergebnis fehlt. Bei **Manuelle Kalibrierung ausstehend** starte die Kalibrierung und übernimm das Ergebnis. Erreicht oder übersteigt die tatsächliche Leistung den Vergleichswert, sind **0 W** optimierbare Leistung korrekt. Negative Messwerte zählen dabei als 0 W.
 
 ### Wirkleistung umrechnen oder eine zusätzliche Entität entfernen
 
@@ -507,7 +508,7 @@ Die heutige Energie beginnt jeden Tag neu zu zählen. Gestrige Energie und gestr
 
 > ![ecoSolarMonitor: All fourteen enabled readings with names and units](docs/images/ecomain-solar-entities-all.jpg)
 
-Zusätzlich zu diesen 14 Messgrößen liefert die [optimierbare Leistung](#solar-power) bei beiden Berechnungsmethoden `solar_optimizable_power` (W). Bei der Methode **Automatische Kalibrierung** kommt `solar_calibrated_power` (W) hinzu.
+Alle drei [Berechnungsmethoden](#solar-power) ergänzen die 14 Messgrößen um `solar_optimizable_power` (W). **Automatische Kalibrierung** und **Manuelle Kalibrierung** verwenden denselben Sensor `solar_baseline_power` (W) für die Referenzleistung.
 
 ### Vollständiger Cloud-Messwertkatalog
 

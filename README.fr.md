@@ -9,7 +9,7 @@ Ce dépôt fournit une intégration personnalisée pour **Home Assistant (HA)** 
 ## Appareils pris en charge
 
 - **ecoMain** : connexion locale Modbus TCP (découverte automatique ou configuration manuelle) et cloud enecess.
-- **ecoSolarMonitor** fonctionne uniquement en local. Ajoutez-le depuis la liste des sous-appareils de son ecoMain. L’exemple de [puissance optimisable](#solar-power) compare les puissances estimée, étalonnée et réelle.
+- **ecoSolarMonitor** fonctionne uniquement en local. Ajoutez-le depuis la liste des sous-appareils de son ecoMain. L’exemple de [puissance optimisable](#solar-power) compare les puissances estimée, de référence et réelle.
 - **ecoPlug** : uniquement via le cloud enecess. Sélectionnez plusieurs prises du même compte, puis modifiez la sélection dans **Configurer** si nécessaire.
 
 Fonctions locales d’ecoMain selon le firmware :
@@ -303,50 +303,51 @@ Les tableaux d’entités précisent les phases, totaux et canaux disponibles. L
 La puissance optimisable indique de combien de watts la puissance réelle est inférieure à une valeur de référence. Le réglage par défaut est **Désactivé**. Cette fonction nécessite un ecoMain en local avec le firmware **140 ou ultérieur** et **ecoSolarMonitor** sélectionné.
 
 - **Calcul direct** prend la puissance estimée comme référence.
-- **Étalonnage automatique** corrige l’estimation à partir de l’historique des deux mesures de puissance dans Home Assistant Recorder. La puissance étalonnée sert alors de référence.
+- **Étalonnage automatique** estime la production normale dans les conditions actuelles à partir de l’historique. Cette puissance de référence est réévaluée au démarrage et chaque jour à 00:10, heure locale. Le résultat automatique expire après sept jours.
+- **Étalonnage manuel** conserve un résultat obtenu en période de production normale. La puissance de référence suit toujours l’estimation en temps réel. Le résultat reste valable sans limite de durée, même après un redémarrage ou la suppression de l’historique.
 
-Le calcul ramène toute puissance réelle négative à 0 W. Si la puissance réelle atteint ou dépasse la référence, l’écart est de 0 W.
+Ce tableau de bord affiche des **données simulées**. À 13:00, la puissance réelle est de 4 200 W. L’estimation de 6 000 W donne un écart de **1 800 W** en calcul direct. Avec une référence de 5 400 W, la courbe verte se termine à **1 200 W**. Le pic vers 10:00 correspond à une brève baisse de la production réelle.
 
-Ce tableau de bord Home Assistant affiche des **données simulées**. À 13 h, la puissance réelle est de 4 200 W et la puissance estimée de 6 000 W, soit un écart de **1 800 W**. Après étalonnage, la référence passe à 5 400 W et la courbe verte se termine à **1 200 W**. Vers 10 h, la puissance étalonnée continue d’augmenter tandis que la puissance réelle baisse brièvement. L’écart se creuse et forme un pic sur la courbe verte.
-
-> ![Home Assistant dashboard with simulated data: estimated, calibrated, actual and optimizable power in watts](docs/images/ecomain-solar-power-comparison.jpg)
+> ![Comparaison simulée des puissances estimée, de référence, réelle et optimisable en watts](docs/images/ecomain-solar-power-comparison.jpg)
 
 #### Configurer le calcul
 
 1. Une fois l’ecoMain ajouté en local, cliquez sur **Configurer** à côté de son entrée. Dans **Types de mesures**, cochez **Puissance Estimée** et **Puissance Réelle** pour ecoSolarMonitor, puis enregistrez.
 2. Sous **Action suivante**, choisissez **Puissance optimisable de l’ecoSolarMonitor** et validez. Sélectionnez la **Méthode de calcul**.
 
-> ![ecoMain: Select ecoSolarMonitor Optimizable Power under Next Action](docs/images/ecomain-configuration-actions.jpg)
+> ![Puissance optimisable de l’ecoSolarMonitor sélectionnée sous Action suivante](docs/images/ecomain-configuration-actions.jpg)
 
 ---
 
-> ![ecoSolarMonitor: Calculation methods and history settings with Automatic Calibration selected](docs/images/ecomain-solar-calibration.jpg)
+> ![Étalonnage automatique sélectionné alors que l’état actuel reste Désactivé](docs/images/ecomain-solar-calibration.jpg)
 
-Pour utiliser **Étalonnage automatique**, activez Home Assistant Recorder et conservez l’historique des deux mesures. La liste **Période d’historique** propose le maximum du système et, parmi les durées de **3, 7 ou 14 jours**, celles qui sont inférieures à ce maximum. Avec une limite de 10 jours, vous pouvez choisir 3, 7 ou 10 jours.
+Pour un nouvel étalonnage, activez l’enregistrement des deux puissances dans Home Assistant Recorder. **Période d’historique** propose le maximum du système et les durées de **3, 7 ou 14 jours** inférieures à ce maximum. Seules les statistiques appariées par tranches de cinq minutes antérieures à 00:00 aujourd’hui dans le fuseau horaire de Home Assistant sont utilisées. Renseignez **Début** pour exclure les données plus anciennes ou cochez **Effacer le début à l’enregistrement** pour lever cette limite. En mode manuel, ces réglages concernent le prochain étalonnage.
 
-L’étalonnage automatique utilise uniquement les mesures enregistrées avant 0 h aujourd’hui dans le fuseau horaire de Home Assistant. Laissez **Début** vide pour utiliser toutes les données disponibles sur cette période. Indiquez une date et une heure pour exclure les mesures antérieures, par exemple après une modification de l’installation photovoltaïque. Cochez **Effacer le début à l’enregistrement** pour lever cette limite.
+> ![Périodes de 3 et 7 jours et maximum du système de 10 jours](docs/images/ecomain-solar-history-period.jpg)
 
-> ![ecoSolarMonitor: History Period with 3 days, 7 days and the system maximum of 10 days](docs/images/ecomain-solar-history-period.jpg)
+#### Conserver un résultat ou en examiner un nouveau
 
-Choisissez **Enregistrer** et validez le formulaire. De retour dans **Configurer l'appareil**, choisissez **Terminer** et validez à nouveau pour appliquer les changements. Ces réglages concernent uniquement le calcul dans Home Assistant.
+- Choisissez **Enregistrer** et validez. Lors du passage en mode manuel, le résultat automatique en cours est conservé s’il est encore valide. Sinon, le dernier résultat manuel est rétabli. Aucune lecture de l’historique n’est nécessaire.
+- Pour un aperçu, choisissez **Étalonnage manuel → Lancer l’étalonnage** et validez. Comparez les puissances de référence pour les trois mêmes valeurs de puissance estimée. L’**Erreur typique** est la médiane des écarts absolus entre puissance de référence et puissance réelle. Les deux résultats utilisent les mêmes données valides. Si la référence baisse fortement, vérifiez les ombrages et les limitations de puissance même si l’erreur diminue.
+- Validez **Utiliser ce résultat** ou choisissez **Retour** pour modifier les paramètres. Un nouvel essai infructueux préserve votre choix précédent.
 
-> ![ecoSolarMonitor: Start Time, Clear Start Time on Save and the Save action](docs/images/ecomain-solar-calibration-save.jpg)
+> ![Actions Enregistrer, Lancer l’étalonnage, Retour et Annuler](docs/images/ecomain-solar-calibration-save.jpg)
+
+Dans **Configurer l'appareil**, choisissez **Terminer** et validez pour appliquer votre choix. **Annuler** laisse l’étalonnage actif inchangé.
+
+> ![Terminer sélectionné dans Configurer l’appareil](docs/images/ecomain-settings-finish.jpg)
+
+#### Vérifier les mesures
+
+Rouvrez les réglages pour consulter **Jours valides**, **Dernier étalonnage** et **Exemples de puissance de référence**. Quand ecoMain confirme une modification des paramètres photovoltaïques ou des canaux de l’onduleur, le résultat manuel existant reste actif et un message recommande un nouvel étalonnage.
+
+> ![Étalonnage automatique avec 8 jours valides sur 10, référence de 5 400 W pour une estimation de 6 000 W et erreur typique de 24 W](docs/images/ecomain-solar-calibration-status.jpg)
 
 ---
 
-> ![ecoMain: Finish selected in Setup Device to apply the new calculation settings](docs/images/ecomain-settings-finish.jpg)
+> ![Les 14 mesures, une puissance de référence de 5 400 W et une puissance optimisable de 1 200 W](docs/images/ecomain-solar-baseline-entities.jpg)
 
-Rouvrez **Puissance optimisable de l’ecoSolarMonitor** pour vérifier les réglages en vigueur. Lorsque la rubrique **État actuel** indique **Étalonnage terminé**, vous pouvez consulter les champs **Jours valides**, **Dernier étalonnage**, **Pente** et **Décalage**.
-
-Dans l’exemple du tableau de bord ci-dessus, la différence entre la puissance étalonnée (**5 400 W**) et la puissance réelle (**4 200 W**) donne une puissance optimisable de **1 200 W**.
-
-> ![ecoSolarMonitor: Calibrated with 8 valid days out of 10, a slope of 0.9 and an offset of 0 W](docs/images/ecomain-solar-calibration-status.jpg)
-
----
-
-> ![ecoSolarMonitor: All 14 device readings plus calibrated power at 5,400 W and optimizable power at 1,200 W](docs/images/ecomain-solar-calibrated-entities.jpg)
-
-En mode automatique, `solar_calibrated_power` et `solar_optimizable_power` restent **indisponibles** jusqu’au premier étalonnage réussi. Pendant l’apprentissage, le champ **Jours valides** indique le nombre de jours pour lesquels l’historique est exploitable. Les deux capteurs sont aussi indisponibles si l’une des deux mesures de puissance en temps réel manque. Lorsque la puissance réelle atteint ou dépasse la référence, **0 W** est un résultat valide pour la puissance optimisable.
+En mode étalonnage, les deux capteurs sont **indisponibles** s’il manque une mesure en temps réel ou un résultat valide. Si l’état indique **En attente d’un étalonnage manuel**, lancez l’étalonnage et acceptez le résultat. Une puissance optimisable de **0 W** est normale lorsque la puissance réelle atteint ou dépasse la référence. Le calcul ramène toute puissance réelle négative à 0 W.
 
 ### Transformer une mesure de puissance active ou supprimer une entité supplémentaire
 
@@ -507,7 +508,7 @@ L’énergie du jour recommence à s’accumuler chaque jour. L’énergie et le
 
 > ![ecoSolarMonitor: All fourteen enabled readings with names and units](docs/images/ecomain-solar-entities-all.jpg)
 
-En plus de ces 14 mesures, la [puissance optimisable](#solar-power) ajoute `solar_optimizable_power` (W) avec les deux méthodes de calcul. Le mode **Étalonnage automatique** ajoute aussi `solar_calibrated_power` (W).
+Les trois [méthodes de calcul](#solar-power) ajoutent `solar_optimizable_power` (W) aux 14 mesures. Les modes **Étalonnage automatique** et **Étalonnage manuel** partagent le même capteur de puissance de référence `solar_baseline_power` (W).
 
 ### Catalogue complet des mesures cloud
 

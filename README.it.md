@@ -9,7 +9,7 @@ Questa integrazione personalizzata per Home Assistant supporta i prodotti **enec
 ## Dispositivi supportati
 
 - **ecoMain**: connessione locale Modbus TCP (rilevamento automatico o configurazione manuale) e cloud enecess.
-- **ecoSolarMonitor** funziona solo in locale. Aggiungilo dall’elenco dei dispositivi secondari del relativo ecoMain. L’esempio di [potenza ottimizzabile](#solar-power) confronta la potenza stimata, quella calibrata e quella effettiva.
+- **ecoSolarMonitor** funziona solo in locale. Aggiungilo dall’elenco dei dispositivi secondari del relativo ecoMain. L’esempio di [potenza ottimizzabile](#solar-power) confronta la potenza stimata, quella di riferimento e quella effettiva.
 - **ecoPlug**: solo cloud enecess. Puoi selezionare più prese dello stesso account e modificare la scelta in **Configura**.
 
 Funzioni locali di ecoMain per versione firmware:
@@ -293,50 +293,51 @@ Le tabelle delle entità indicano fasi, totali e canali disponibili. Il cloud of
 La potenza ottimizzabile indica di quanti watt la potenza effettiva è inferiore al valore di riferimento. L’impostazione predefinita è **Disattivato**. La funzione richiede un ecoMain locale con firmware **140 o successivo** e **ecoSolarMonitor** selezionato.
 
 - **Calcolo diretto** usa la potenza stimata come riferimento.
-- **Calibrazione automatica** corregge la stima in base allo storico delle due misurazioni di potenza in Home Assistant Recorder. Il riferimento diventa la potenza calibrata.
+- **Calibrazione automatica** usa lo storico per stimare la produzione normale nelle condizioni attuali. Il sistema aggiorna la calibrazione della potenza di riferimento all’avvio di Home Assistant e ogni giorno alle 00:10, ora locale. Il risultato automatico scade dopo sette giorni.
+- **Calibrazione manuale** conserva un risultato ottenuto in un periodo di produzione normale. La potenza di riferimento continua a seguire la stima in tempo reale. Il risultato non scade e rimane valido anche dopo il riavvio o la cancellazione dello storico.
 
-Il calcolo considera pari a 0 W i valori negativi di potenza effettiva. Se la potenza effettiva raggiunge o supera il riferimento, la differenza è di 0 W.
+Questa plancia mostra **dati simulati**. Alle 13:00 la potenza effettiva è di 4.200 W. Con la stima di 6.000 W il calcolo diretto dà **1.800 W**. Con una potenza di riferimento di 5.400 W la curva verde termina a **1.200 W**. Il picco intorno alle 10:00 indica un breve calo della produzione effettiva.
 
-Questa plancia di Home Assistant mostra **dati simulati**. Alle 13:00 la potenza effettiva è di 4.200 W e quella stimata di 6.000 W, con una differenza di **1.800 W**. La calibrazione abbassa il riferimento a 5.400 W e la curva verde termina a **1.200 W**. Intorno alle 10:00 la potenza calibrata continua a salire mentre quella effettiva cala per breve tempo. Lo scarto aumenta e forma un picco sulla curva verde.
-
-> ![Home Assistant dashboard with simulated data: estimated, calibrated, actual and optimizable power in watts](docs/images/ecomain-solar-power-comparison.jpg)
+> ![Confronto simulato tra potenza stimata, di riferimento, effettiva e ottimizzabile in watt](docs/images/ecomain-solar-power-comparison.jpg)
 
 #### Configurazione del calcolo
 
 1. Dopo aver aggiunto ecoMain in locale, apri **Configura** accanto alla voce. In **Tipi di misurazione** seleziona **Potenza Stimata** e **Potenza Effettiva** per ecoSolarMonitor, poi salva.
 2. In **Azione successiva** scegli **Potenza ottimizzabile di ecoSolarMonitor** e invia il modulo. Scegli il **Metodo di calcolo**.
 
-> ![ecoMain: Select ecoSolarMonitor Optimizable Power under Next Action](docs/images/ecomain-configuration-actions.jpg)
+> ![Potenza ottimizzabile di ecoSolarMonitor selezionata in Azione successiva](docs/images/ecomain-configuration-actions.jpg)
 
 ---
 
-> ![ecoSolarMonitor: Calculation methods and history settings with Automatic Calibration selected](docs/images/ecomain-solar-calibration.jpg)
+> ![Calibrazione automatica selezionata con lo stato attuale ancora su Disattivato](docs/images/ecomain-solar-calibration.jpg)
 
-Per usare **Calibrazione automatica**, attiva Home Assistant Recorder e conserva lo storico di entrambe le misurazioni. Il menu **Periodo dello storico** propone il massimo di sistema e, tra i periodi di **3, 7 o 14 giorni**, quelli inferiori al massimo. Con un limite di 10 giorni puoi scegliere 3, 7 o 10 giorni.
+Per una nuova calibrazione, configura Home Assistant Recorder per registrare entrambe le potenze. **Periodo dello storico** offre il massimo di sistema e, tra i periodi di **3, 7 o 14 giorni**, quelli inferiori al massimo. La calibrazione usa le coppie di statistiche di cinque minuti precedenti alle 00:00 di oggi nel fuso orario di Home Assistant. Imposta **Inizio** per escludere i dati precedenti o attiva **Cancella l’inizio al salvataggio** per rimuovere il limite. In modalità manuale le modifiche valgono per la prossima calibrazione.
 
-La calibrazione automatica usa solo le misurazioni precedenti alle 00:00 di oggi nel fuso orario di Home Assistant. Lascia vuoto **Inizio** per usare tutti i dati disponibili nel periodo scelto. Imposta data e ora per escludere i dati precedenti, ad esempio dopo una modifica all’impianto fotovoltaico. Attiva **Cancella l’inizio al salvataggio** per rimuovere questo limite.
+> ![Periodi di 3 e 7 giorni e massimo di sistema di 10 giorni](docs/images/ecomain-solar-history-period.jpg)
 
-> ![ecoSolarMonitor: History Period with 3 days, 7 days and the system maximum of 10 days](docs/images/ecomain-solar-history-period.jpg)
+#### Conserva un risultato o visualizza un’anteprima
 
-Seleziona **Salva** e invia il modulo. Tornato in **Configura dispositivo**, scegli **Fine** e invia di nuovo il modulo per applicare le modifiche. Queste impostazioni riguardano solo il calcolo in Home Assistant.
+- Seleziona **Salva** e invia il modulo. Quando passi alla modalità manuale, mantieni il risultato automatico attuale se è ancora valido. Altrimenti recuperi l’ultimo risultato manuale. Non serve lo storico.
+- Per un’anteprima, seleziona **Calibrazione manuale → Esegui calibrazione** e invia il modulo. Confronta la potenza di riferimento per le stesse tre stime. L’**Errore tipico** è la mediana delle differenze assolute tra potenza di riferimento ed effettiva. Entrambi i risultati usano gli stessi dati validi. Se il riferimento cala molto, verifica eventuali ombreggiamenti o limitazioni di potenza anche se l’errore diminuisce.
+- Conferma **Usa questo risultato** oppure scegli **Indietro** per modificare i dati. Se un nuovo tentativo fallisce, la scelta precedente rimane valida.
 
-> ![ecoSolarMonitor: Start Time, Clear Start Time on Save and the Save action](docs/images/ecomain-solar-calibration-save.jpg)
+> ![Azioni Salva, Esegui calibrazione, Indietro e Annulla](docs/images/ecomain-solar-calibration-save.jpg)
+
+In **Configura dispositivo**, scegli **Fine** e invia il modulo per applicare la scelta. **Annulla** lascia invariata la calibrazione attiva.
+
+> ![Fine selezionato in Configura dispositivo](docs/images/ecomain-settings-finish.jpg)
+
+#### Controlla le letture
+
+Riapri le impostazioni per vedere **Giorni validi**, **Ultima calibrazione** ed **Esempi di potenza di riferimento**. Quando ecoMain conferma una modifica dei parametri fotovoltaici o dei canali dell’inverter, il risultato manuale esistente resta attivo e un avviso consiglia di ripetere la calibrazione.
+
+> ![Calibrazione automatica con 8 giorni validi su 10, riferimento di 5.400 W per una stima di 6.000 W ed errore tipico di 24 W](docs/images/ecomain-solar-calibration-status.jpg)
 
 ---
 
-> ![ecoMain: Finish selected in Setup Device to apply the new calculation settings](docs/images/ecomain-settings-finish.jpg)
+> ![Tutte le 14 misurazioni, potenza di riferimento di 5.400 W e potenza ottimizzabile di 1.200 W](docs/images/ecomain-solar-baseline-entities.jpg)
 
-Riapri **Potenza ottimizzabile di ecoSolarMonitor** per verificare le impostazioni in uso. Quando **Stato attuale** indica **Calibrazione completata**, puoi consultare i campi **Giorni validi**, **Ultima calibrazione**, **Pendenza** e **Scostamento fisso**.
-
-Nell’esempio della plancia qui sopra, sottraendo la potenza effettiva di **4.200 W** dalla potenza calibrata di **5.400 W** si ottiene una potenza ottimizzabile di **1.200 W**.
-
-> ![ecoSolarMonitor: Calibrated with 8 valid days out of 10, a slope of 0.9 and an offset of 0 W](docs/images/ecomain-solar-calibration-status.jpg)
-
----
-
-> ![ecoSolarMonitor: All 14 device readings plus calibrated power at 5,400 W and optimizable power at 1,200 W](docs/images/ecomain-solar-calibrated-entities.jpg)
-
-In modalità automatica, `solar_calibrated_power` e `solar_optimizable_power` risultano **non disponibili** fino alla prima calibrazione riuscita. Durante l’apprendimento, il campo **Giorni validi** indica per quanti giorni sono disponibili dati utilizzabili. Entrambi i sensori risultano non disponibili anche se manca una delle due misurazioni di potenza in tempo reale. Quando la potenza effettiva raggiunge o supera il valore di riferimento, **0 W** è un risultato valido per la potenza ottimizzabile.
+Nelle modalità di calibrazione, entrambi i sensori sono **non disponibili** se manca una lettura in tempo reale o un risultato valido. Se vedi **In attesa della calibrazione manuale**, esegui la calibrazione e accetta il risultato. Quando la potenza effettiva raggiunge o supera il riferimento, **0 W** è un valore valido per la potenza ottimizzabile. Nel calcolo la potenza effettiva negativa vale 0 W.
 
 ### Trasformazione della potenza attiva e rimozione di entità aggiuntive
 
@@ -497,7 +498,7 @@ L’energia di oggi ricomincia ad accumularsi ogni giorno. Energia e rapporto di
 
 > ![ecoSolarMonitor: All fourteen enabled readings with names and units](docs/images/ecomain-solar-entities-all.jpg)
 
-Oltre alle 14 misurazioni, la [potenza ottimizzabile](#solar-power) aggiunge `solar_optimizable_power` (W) con entrambi i metodi di calcolo. La modalità **Calibrazione automatica** aggiunge anche `solar_calibrated_power` (W).
+Tutti e tre i [metodi di calcolo](#solar-power) aggiungono `solar_optimizable_power` (W) alle 14 misurazioni. **Calibrazione automatica** e **Calibrazione manuale** usano lo stesso sensore di potenza di riferimento `solar_baseline_power` (W).
 
 ### Catalogo completo delle misurazioni cloud
 

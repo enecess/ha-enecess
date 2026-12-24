@@ -9,7 +9,7 @@ This repository provides a Home Assistant (HA) custom integration for **enecess*
 ## Supported Devices
 
 - **ecoMain**: local Modbus TCP (automatic discovery or manual setup) and enecess cloud.
-- **ecoSolarMonitor** connects locally through its ecoMain. Select it from the list of sub-devices. See [optimizable power](#solar-power) for a comparison of estimated, calibrated and actual power.
+- **ecoSolarMonitor** connects locally through its ecoMain. Select it from the list of sub-devices. See [optimizable power](#solar-power) for a comparison of estimated, baseline and actual power.
 - **ecoPlug**: enecess cloud only. Select multiple plugs from one account and change the selection later in **Configure**.
 
 Local ecoMain features by firmware version:
@@ -303,50 +303,51 @@ See the entity tables below for supported phases, totals and channels. Cloud mod
 Optimizable power shows how far actual power falls below a reference value, in watts. The feature is **Off** by default. It requires a local ecoMain running firmware **140 or later** with **ecoSolarMonitor** selected.
 
 - **Direct Calculation** uses estimated power as the reference.
-- **Automatic Calibration** uses the history of both power readings in Home Assistant Recorder to adjust the estimate. The calibrated value becomes the reference.
+- **Automatic Calibration** uses past readings to estimate normal output under current conditions. This is **Baseline Power**. It checks for a new result at startup and daily at 00:10 local time. An automatic result expires after seven days.
+- **Manual Calibration** keeps a result from a period of normal production. Baseline power still follows the live estimate, even after a restart or history cleanup. The result never expires.
 
-The calculation treats negative actual power as 0 W. When actual power meets or exceeds the reference, the gap is 0 W.
+This dashboard uses **simulated data**. At 13:00, actual power is 4,200 W. The 6,000 W estimate gives **1,800 W** with Direct Calculation. With a baseline of 5,400 W, the green line ends at **1,200 W**. Its peak around 10:00 shows a brief dip in actual output.
 
-This Home Assistant dashboard uses **simulated data**. At 13:00, actual power is 4,200 W and the estimate is 6,000 W, giving a gap of **1,800 W**. Calibration lowers the reference to 5,400 W, so the green line ends at **1,200 W**. Around 10:00, calibrated power keeps rising while actual power briefly dips. The widening gap shows up as a peak on the green line.
-
-> ![Home Assistant dashboard with simulated data: estimated, calibrated, actual and optimizable power in watts](docs/images/ecomain-solar-power-comparison.jpg)
+> ![Simulated solar power comparison in watts with estimated, baseline, actual and optimizable power](docs/images/ecomain-solar-power-comparison.jpg)
 
 #### Configure the calculation
 
 1. After setup, open **Configure** for the local ecoMain entry. Under **Measurement Types**, select **Estimated Power** and **Actual Power** for ecoSolarMonitor, then save.
 2. Under **Next Action**, select **ecoSolarMonitor Optimizable Power** and submit. Choose a **Calculation Method**.
 
-> ![ecoMain: Select ecoSolarMonitor Optimizable Power under Next Action](docs/images/ecomain-configuration-actions.jpg)
+> ![ecoSolarMonitor Optimizable Power selected under Next Action](docs/images/ecomain-configuration-actions.jpg)
 
 ---
 
-> ![ecoSolarMonitor: Calculation methods and history settings with Automatic Calibration selected](docs/images/ecomain-solar-calibration.jpg)
+> ![Automatic Calibration selected while Current status still shows Off](docs/images/ecomain-solar-calibration.jpg)
 
-For **Automatic Calibration**, enable Home Assistant Recorder and keep both power readings in its history. **History Period** lists the system maximum. It also offers **3, 7 or 14 days** if those periods are shorter than the maximum. With a 10-day limit, you can choose 3, 7 or 10 days.
+To calculate a new result, have Home Assistant Recorder keep both power readings. **History Period** offers the system maximum and any of **3, 7 or 14 days** shorter than that limit. Calibration uses paired five-minute statistics from before 00:00 today in Home Assistant’s time zone. Set **Start Time** to exclude older data or use **Clear Start Time on Save** to remove the limit. In manual mode, edits affect only the next run.
 
-Automatic calibration uses only readings recorded before 00:00 today in Home Assistant’s time zone. Leave **Start Time** blank to use all available history in that period. To exclude older readings, for example after a change to your PV system, set a start time. Use **Clear Start Time on Save** to remove that limit.
+> ![History Period with 3 days, 7 days and the 10-day system maximum](docs/images/ecomain-solar-history-period.jpg)
 
-> ![ecoSolarMonitor: History Period with 3 days, 7 days and the system maximum of 10 days](docs/images/ecomain-solar-history-period.jpg)
+#### Keep a result or preview a new one
 
-Select **Save** and click **Submit**. Back in **Setup Device**, select **Finish** and click **Submit** to apply the changes. These settings affect only the calculation in Home Assistant.
+- Select **Save** and click **Submit** to keep your settings. When switching to **Manual Calibration**, this keeps the current automatic result if valid or restores the last manual result. No history is needed.
+- To try a new result, select **Manual Calibration → Run Calibration** and click **Submit**. Compare baseline power at the same three estimates. **Typical Error** is the median absolute difference between baseline and actual power. Both results use the same valid samples. If the baseline drops sharply, check for shading or power limits even if the error falls.
+- Submit **Use This Result** to keep the preview or **Back** to revise the inputs. A failed run leaves your previous choice intact.
 
-> ![ecoSolarMonitor: Start Time, Clear Start Time on Save and the Save action](docs/images/ecomain-solar-calibration-save.jpg)
+> ![Save, Run Calibration, Back and Cancel under Action](docs/images/ecomain-solar-calibration-save.jpg)
+
+In **Setup Device**, select **Finish** and click **Submit** to apply your choice. **Cancel** leaves the active calibration unchanged.
+
+> ![Finish selected in Setup Device](docs/images/ecomain-settings-finish.jpg)
+
+#### Check the readings
+
+Reopen the settings to see **Valid days**, **Last calibration** and **Baseline Power Examples**. When ecoMain confirms a change to PV settings or inverter channels, an existing manual result stays active with a reminder to recalibrate.
+
+> ![Automatic Calibration with 8 valid days out of 10, a 5,400 W baseline at 6,000 W estimated and 24 W typical error](docs/images/ecomain-solar-calibration-status.jpg)
 
 ---
 
-> ![ecoMain: Finish selected in Setup Device to apply the new calculation settings](docs/images/ecomain-settings-finish.jpg)
+> ![All 14 device readings plus 5,400 W baseline power and 1,200 W optimizable power](docs/images/ecomain-solar-baseline-entities.jpg)
 
-Reopen **ecoSolarMonitor Optimizable Power** to check the active settings. When **Current status** shows **Calibrated**, you can see **Valid days**, **Last calibration**, **Slope** and **Offset**.
-
-In the dashboard example above, subtracting **4,200 W** of actual power from **5,400 W** of calibrated power gives **1,200 W** of optimizable power.
-
-> ![ecoSolarMonitor: Calibrated with 8 valid days out of 10, a slope of 0.9 and an offset of 0 W](docs/images/ecomain-solar-calibration-status.jpg)
-
----
-
-> ![ecoSolarMonitor: All 14 device readings plus calibrated power at 5,400 W and optimizable power at 1,200 W](docs/images/ecomain-solar-calibrated-entities.jpg)
-
-In automatic mode, `solar_calibrated_power` and `solar_optimizable_power` both show **Unavailable** until the first successful calibration. During learning, check **Valid days** to see how many days of usable history you have. Both sensors are also unavailable if either live power reading is missing. When actual power meets or exceeds the reference, **0 W** is a valid result for optimizable power.
+In either calibration mode, both calculated sensors are **Unavailable** if either live reading is missing or there is no valid calibration. If you see **Awaiting manual calibration**, run and accept a result. With valid readings, optimizable power is **0 W** when actual power reaches or exceeds the reference. Negative actual power counts as 0 W.
 
 ### Transform Active Power or Remove an Extra Entity
 
@@ -507,7 +508,7 @@ Today's energy starts accumulating again each day. Yesterday's energy and perfor
 
 > ![ecoSolarMonitor: All fourteen enabled readings with names and units](docs/images/ecomain-solar-entities-all.jpg)
 
-In addition to these 14 measurements, [optimizable power](#solar-power) adds `solar_optimizable_power` (W) in either calculation mode. **Automatic Calibration** also adds `solar_calibrated_power` (W).
+All three [calculation methods](#solar-power) add `solar_optimizable_power` (W) alongside the 14 device readings. **Automatic Calibration** and **Manual Calibration** share the same `solar_baseline_power` sensor (W).
 
 ### Complete Cloud Measurement Catalog
 
