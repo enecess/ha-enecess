@@ -1,5 +1,7 @@
 """Verify native options flow, selector serialization and translated choices."""
 
+from copy import deepcopy
+from dataclasses import replace
 from datetime import UTC, datetime
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
@@ -12,7 +14,9 @@ from custom_components.enecess.config_flow import ConfigFlow
 from custom_components.enecess.ecomain.solar import history
 from custom_components.enecess.ecomain.solar.calibration import Calibration
 from custom_components.enecess.ecomain.solar.model import CalibrationResult
+from custom_components.enecess.flows.ecomain import calibration as editor
 import test_runtime as runtime_fixture
+from test_solar_calibration_runtime import trace
 
 
 class SolarCalibrationFlowTests(runtime_fixture.RealHARuntimeFixture):
@@ -40,6 +44,148 @@ class SolarCalibrationFlowTests(runtime_fixture.RealHARuntimeFixture):
             )
         )
         return entry
+
+    async def test_one_run_one_read_until_finish(self):
+        entry = self.calibration_entry(solar_calibration={
+            "mode": "off", "since": "2026-06-03T06:30:00+00:00",
+        })
+        committed_before_finish = deepcopy(dict(entry.options))
+        manager = self.hass.config_entries.options
+        menu = await manager.async_init(entry.entry_id, context={"language": "zh-Hans"})
+        flow_id = menu["flow_id"]
+        view = FlowManagerResourceView(None)
+        read = self.enterContext(patch.object(history, "async_read_samples", return_value=trace(0.9, 0)))
+        page = await manager.async_configure(flow_id, {"extra_action": "solar_calibration"})
+        fields = view._prepare_result_json(page)["data_schema"]
+        actions = fields[-1]["selector"]["select"]["options"]
+        self.assertEqual(actions, ["save", "run_calibration", "back", "cancel"])
+        self.assertEqual(fields[-1]["default"], "save")
+        now = datetime(2026, 6, 4, 12, tzinfo=ZoneInfo("Asia/Shanghai"))
+        calculated = datetime(2026, 6, 4, 4, 0, 5, tzinfo=UTC)
+        with patch.object(dt_util, "now", return_value=now), patch.object(
+            dt_util, "utcnow", return_value=calculated,
+        ):
+            preview = await manager.async_configure(flow_id, {
+                "mode": "manual", "period": "7", "since": "2026-06-03 14:30:00",
+                "clear_since": True, "flow_action": "run_calibration",
+            })
+        self.assertEqual(preview["step_id"], "solar_calibration_result")
+        native = view._prepare_result_json(preview)
+        self.assertEqual([item["name"] for item in native["data_schema"]], ["flow_action"])
+        action = native["data_schema"][0]
+        result_actions = action["selector"]["select"]["options"]
+        self.assertEqual(result_actions, ["use_result", "back", "cancel"])
+        self.assertEqual(action["default"], "use_result")
+        first_preview_text = native["description_placeholders"]["comparison"]
+        self.assertIn("7 天中有 3 个有效日", first_preview_text)
+        self.assertIn("理论功率为 4,000 W 时", first_preview_text)
+        self.assertIn("本次基准功率 · 3,600 W", first_preview_text)
+        self.assertIn("本次校准 · 0 W", first_preview_text)
+        self.assertNotIn("变化", first_preview_text)
+        self.assertNotIn("明显降低", first_preview_text)
+        self.assertNotIn("当前", first_preview_text)
+        self.assertEqual(entry.options, committed_before_finish)
+        menu = await manager.async_configure(flow_id, {"flow_action": "use_result"})
+        self.assertEqual(menu["step_id"], "ecomain_local_options")
+        self.assertEqual(entry.options, committed_before_finish)
+        finished = (await manager.async_configure(flow_id, {"extra_action": "finish"}))["data"]
+        self.assertNotIn("since", finished["solar_calibration"])
+        self.assertEqual(finished["solar_calibration"], {
+            "mode": "manual", "period": "7", "manual_result": {
+                "slope": 0.9, "offset_w": 0, "updated_at": calculated.isoformat(),
+                "period": "7", "effective_days": 7, "valid_days": 3, "since": None,
+                "reference_w": 4000, "error_w": 0,
+            },
+        })
+        self.assertEqual(entry.options, finished)
+        read.assert_awaited_once()
+        self.assertEqual(read.await_args.args[2:], (
+            datetime(2026, 5, 28, 4, tzinfo=UTC), datetime(2026, 6, 3, 16, tzinfo=UTC),
+        ))
+        self.mocks["read_holding_registers"].assert_not_called()
+
+    async def test_warning_uses_this_window_even_when_error_improves(self):
+        entry = self.calibration_entry(solar_calibration={"mode": "auto", "period": "7"})
+        result = CalibrationResult(
+            line=Calibration(0.9, 0), updated_at=datetime(2026, 6, 4, 6, 30, tzinfo=UTC),
+            valid_days=6, period="7", effective_days=7, since=None, reference_w=6000, error_w=126,
+        )
+        active = SimpleNamespace(status="frozen", reason="downward_shift", active_result=result)
+        entry.runtime_data = SimpleNamespace(solar=active)
+        manager = self.hass.config_entries.options
+        menu = await manager.async_init(entry.entry_id, context={"language": "zh-Hans"})
+        flow_id = menu["flow_id"]
+        page = await manager.async_configure(flow_id, {"extra_action": "solar_calibration"})
+        self.assertIn("126 W", page["description_placeholders"]["status"])
+
+        async def read(hass, entry, start, end):
+            # An automatic refresh during the read must not change the comparison.
+            active.active_result = replace(result, line=Calibration(0.75, 0))
+            return trace(0.75, 0)
+
+        with patch.object(history, "async_read_samples", side_effect=read), patch.object(
+            editor, "result_from_fit", wraps=editor.result_from_fit,
+        ) as capture:
+            preview = await manager.async_configure(
+                flow_id, {"mode": "manual", "flow_action": "run_calibration"},
+            )
+        fit = capture.call_args.args[0]
+        self.assertEqual((fit.comparison_error_w, fit.error_w), (337.5, 0))
+        text = preview["description_placeholders"]["comparison"]
+        self.assertIn("4,000 W", text)
+        self.assertNotIn("6,000 W", text)
+        self.assertNotIn("126 W", text)
+        self.assertIn("本次基准功率明显降低", text)
+        self.assertIn("本次基准功率明显降低，请检查所选时段是否存在遮挡或限流。", text)
+        self.assertIn("典型误差（按本次有效历史计算）", text)
+        self.assertIn("当前校准 · 338 W", text)
+        self.assertIn("本次校准 · 0 W", text)
+        self.assertIn("当前基准功率 · 3,600 W  \n本次基准功率 · 3,000 W  \n变化 · −600 W", text)
+        await manager.async_configure(flow_id, {"flow_action": "use_result"})
+        await manager.async_configure(flow_id, {"extra_action": "finish"})
+        adopted = entry.options["solar_calibration"]["manual_result"]
+        self.assertEqual((adopted["slope"], adopted["reference_w"], adopted["error_w"]), (0.75, 4000, 0))
+
+    async def test_native_back_and_cancel_preserve_previous_manual_result(self):
+        previous = CalibrationResult(
+            line=Calibration(0.9, 0), updated_at=datetime(2026, 6, 4, 6, 30, tzinfo=UTC),
+            valid_days=6, period="7", effective_days=7, since=None, reference_w=6000, error_w=126,
+        )
+        saved = {"mode": "direct", "period": "14", "manual_result": previous.as_dict()}
+        entry = self.calibration_entry(solar_calibration=deepcopy(saved))
+        manager = self.hass.config_entries.options
+        menu = await manager.async_init(entry.entry_id, context={"language": "en"})
+        flow_id = menu["flow_id"]
+        view = FlowManagerResourceView(None)
+        read = self.enterContext(patch.object(history, "async_read_samples", return_value=trace(0.9, 0)))
+        await manager.async_configure(flow_id, {"extra_action": "solar_calibration"})
+        request = {"mode": "manual", "since": "2026-05-31 12:30:00", "flow_action": "run_calibration"}
+        now = datetime(2026, 6, 4, 12, tzinfo=ZoneInfo("Asia/Shanghai"))
+        self.enterContext(patch.object(dt_util, "now", return_value=now))
+        preview = await manager.async_configure(flow_id, request)
+        self.assertEqual(read.await_args.args[2], datetime(2026, 5, 31, 4, 30, tzinfo=UTC))
+        native = view._prepare_result_json(preview)
+        text = native["description_placeholders"]["comparison"]
+        self.assertIn("Previous Manual Baseline Power", text)
+        self.assertIn("Previous Manual Calibration", text)
+        self.assertIn("Change · 0 W", text)
+        self.assertIn("10 days", text)
+        self.assertEqual(native["data_schema"][0]["default"], "use_result")
+        page = await manager.async_configure(flow_id, {"flow_action": "back"})
+        fields = view._prepare_result_json(page)["data_schema"]
+        self.assertEqual(fields[0]["default"], "manual")
+        self.assertNotIn("default", fields[1])
+        self.assertNotIn("default", fields[2])
+        self.assertEqual(fields[2]["description"]["suggested_value"], request["since"])
+        self.assertEqual(fields[-1]["default"], "save")
+        read.assert_awaited_once()
+        second = await manager.async_configure(flow_id, {"flow_action": "run_calibration"})
+        self.assertEqual(second["step_id"], "solar_calibration_result")
+        self.assertEqual(read.await_args.args[2], datetime(2026, 5, 25, 4, tzinfo=UTC))
+        await manager.async_configure(flow_id, {"flow_action": "cancel"})
+        await manager.async_configure(flow_id, {"extra_action": "finish"})
+        self.assertEqual(entry.options["solar_calibration"], saved)
+        self.assertEqual(read.await_count, 2)
 
     async def test_native_period_defaults(self):
         entry = self.calibration_entry()
@@ -162,7 +308,8 @@ class SolarCalibrationFlowTests(runtime_fixture.RealHARuntimeFixture):
         self.assertEqual(fields[2]["description"]["suggested_value"], "2026-12-18 14:30:00")
         self.assertIn("boolean", fields[3]["selector"])
         self.assertIs(fields[3]["default"], False)
-        self.assertEqual(fields[4]["selector"]["select"]["options"], ["save", "back", "cancel"])
+        self.assertEqual(fields[4]["selector"]["select"]["options"],
+                         ["save", "run_calibration", "back", "cancel"])
         menu = await manager.async_configure(
             flow_id, {"since": fields[2]["description"]["suggested_value"], "clear_since": True,
                       "period": "system", "flow_action": "save"},

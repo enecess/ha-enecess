@@ -3,14 +3,14 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 from homeassistant.helpers.translation import async_get_translations
 from homeassistant.util import dt as dt_util
 
 from ...const import DOMAIN
-from ...ecomain.solar.calibration import baseline_examples
-from ...ecomain.solar.model import calibration_options
+from ...ecomain.solar.calibration import baseline_dropped, baseline_examples
+from ...ecomain.solar.model import CalibrationResult, calibration_options
 
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
@@ -45,6 +45,50 @@ def _local_time(stamp: datetime) -> str:
 
 def _duration(labels: dict[str, str], days: int) -> str:
     return labels["day" if days == 1 else "days"].format(days=days)
+
+
+def comparison_text(
+    candidate: CalibrationResult,
+    previous: CalibrationResult | None,
+    source: Literal["selected", "current", "previous"],
+    comparison_error_w: float | None,
+    labels: dict[str, str],
+) -> str:
+    """Compare both baselines at the new reference using this run's errors."""
+
+    def row(key: str, watts: float) -> str:
+        return f"{labels[key]} · {_watts(labels, watts)} W"
+
+    parts = [
+        labels["coverage"].format(
+            duration=_duration(labels, candidate.effective_days),
+            valid=candidate.valid_days,
+        ),
+        labels["comparison" if previous else "examples"],
+    ]
+    for estimated, baseline, old in baseline_examples(
+        candidate.line, candidate.reference_w, previous.line if previous else None
+    ):
+        rows = [labels["estimated_at"].format(estimated=_watts(labels, estimated))]
+        if old is not None:
+            rows.append(row(f"{source}_baseline", old))
+        rows.append(row("candidate_baseline", baseline))
+        if old is not None:
+            change = baseline - old
+            sign = "−" if change < 0 else "+" if change > 0 else ""
+            rows.append(f"{labels['change']} · {sign}{_watts(labels, abs(change))} W")
+        parts.append("  \n".join(rows))
+
+    errors = [labels["comparison_error"]]
+    if comparison_error_w is not None:
+        errors.append(row(f"{source}_calibration", comparison_error_w))
+    errors.append(row("candidate_calibration", candidate.error_w))
+    parts.append("  \n".join(errors))
+    if previous and baseline_dropped(
+        candidate.line, previous.line, candidate.reference_w
+    ):
+        parts.append(labels["drop_warning"])
+    return "\n\n".join(parts)
 
 
 def _active_status(

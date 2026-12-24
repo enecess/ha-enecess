@@ -487,6 +487,13 @@
           "temperature_coefficient": "使用组件数据表中的数值，最多三位小数。"
         }
       },
+      "solar_calibration_result": {
+        "title": "校准结果",
+        "description": "{comparison}",
+        "data": {
+          "flow_action": "操作"
+        }
+      },
       "solar_calibration": {
         "title": "ecoSolarMonitor 可优化功率",
         "description": "**当前状态** · {status}\n\n{history}\n\n保存后，在设备设置中选择「完成」生效。",
@@ -504,6 +511,10 @@
       }
     },
     "error": {
+      "solar_manual_required": "请选择手动校准后再执行。",
+      "solar_run_recorder_required": "请启用 Recorder 后再执行校准。",
+      "solar_history_unavailable": "暂时无法读取功率历史。",
+      "solar_insufficient_history": "有效历史数据不足，请调整取数范围后重试。",
       "solar_sources_required": "请先在「测量类型」中选择「理论功率」和「实际功率」，再启用可优化功率。",
       "solar_in_use": "请先关闭「ecoSolarMonitor 可优化功率」，再取消选择 ecoSolarMonitor、理论功率或实际功率。",
       "solar_recorder_required": "请启用 Recorder 后再使用自动校准。",
@@ -570,6 +581,19 @@
     "solar_examples": "**发电基准示例**",
     "solar_example": "理论功率 {estimated} W 时，基准功率 {baseline} W",
     "solar_typical_error": "**典型误差** · {error} W",
+    "solar_comparison": "**基准功率对比**",
+    "solar_estimated_at": "**理论功率为 {estimated} W 时**",
+    "solar_selected_baseline": "已选基准功率",
+    "solar_current_baseline": "当前基准功率",
+    "solar_previous_baseline": "上次手动基准功率",
+    "solar_candidate_baseline": "本次基准功率",
+    "solar_change": "变化",
+    "solar_comparison_error": "**典型误差（按本次有效历史计算）**",
+    "solar_selected_calibration": "已选校准",
+    "solar_current_calibration": "当前校准",
+    "solar_previous_calibration": "上次手动校准",
+    "solar_candidate_calibration": "本次校准",
+    "solar_drop_warning": "本次基准功率明显降低，请检查所选时段是否存在遮挡或限流。",
     "solar_insufficient_history": "历史数据还不够。",
     "solar_downward_shift": "正在等待正常发电恢复。",
     "solar_expired": "上次校准已过期，正在重新学习。",
@@ -688,6 +712,8 @@
       "options": {
         "continue": "下一步",
         "save": "保存",
+        "run_calibration": "执行校准",
+        "use_result": "使用本次结果",
         "retry": "重试",
         "back": "返回上一步",
         "cancel": "取消"

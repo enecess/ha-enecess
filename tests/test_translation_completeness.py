@@ -25,6 +25,37 @@ def placeholders(value):
 
 
 class TranslationCompletenessTests(unittest.TestCase):
+    def test_solar_run_and_result_in_all_locales(self):
+        for language in ("de", "en", "fr", "it", "pl", "zh-Hans"):
+            with self.subTest(language=language):
+                path = ROOT / "translations" / f"{language}.json"
+                resources = json.loads(path.read_text(encoding="utf-8"))
+                options = resources["options"]
+                self.assertIn("solar_calibration_result", options["step"])
+                result = options["step"]["solar_calibration_result"]
+                self.assertEqual(placeholders(result["description"]), {"comparison"})
+                editor = options["step"]["solar_calibration"]
+                self.assertEqual(result["data"], {"flow_action": editor["data"]["flow_action"]})
+                actions = resources["selector"]["flow_action"]["options"]
+                self.assertTrue({"run_calibration", "use_result"} <= actions.keys())
+                self.assertTrue({
+                    "solar_manual_required", "solar_run_recorder_required",
+                    "solar_history_unavailable", "solar_insufficient_history",
+                } <= options["error"].keys())
+                common = resources["common"]
+                for source in ("selected", "current", "previous", "candidate"):
+                    self.assertIn(f"solar_{source}_baseline", common)
+                    self.assertIn(f"solar_{source}_calibration", common)
+                self.assertEqual(placeholders(common["solar_estimated_at"]), {"estimated"})
+                if language == "zh-Hans":
+                    self.assertEqual(result["title"], "校准结果")
+                    self.assertEqual(actions["run_calibration"], "执行校准")
+                    self.assertEqual(actions["use_result"], "使用本次结果")
+                    self.assertEqual(options["error"]["solar_manual_required"], "请选择手动校准后再执行。")
+                if language == "en":
+                    self.assertEqual(actions["run_calibration"], "Run Calibration")
+                    self.assertEqual(actions["use_result"], "Use This Result")
+
     def test_solar_calibration_page_and_controls_in_all_locales(self):
         for language in ("de", "en", "fr", "it", "pl", "zh-Hans"):
             with self.subTest(language=language):

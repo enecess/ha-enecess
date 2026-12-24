@@ -139,6 +139,8 @@ def load_flow(test):
     )
     local = timezone(timedelta(hours=8))
     module("homeassistant.util", dt=types.SimpleNamespace(
+        now=lambda: datetime.now(local),
+        utcnow=lambda: datetime.now(UTC),
         as_local=lambda stamp: stamp.astimezone(local),
         as_utc=lambda stamp: stamp.replace(tzinfo=stamp.tzinfo or local).astimezone(UTC),
     ))

@@ -487,6 +487,13 @@
           "temperature_coefficient": "Utilisez la valeur de la fiche technique du module, avec trois décimales au maximum."
         }
       },
+      "solar_calibration_result": {
+        "title": "Résultat de l’étalonnage",
+        "description": "{comparison}",
+        "data": {
+          "flow_action": "Action"
+        }
+      },
       "solar_calibration": {
         "title": "Puissance optimisable de l’ecoSolarMonitor",
         "description": "**État actuel** · {status}\n\n{history}\n\nEnregistrez, puis choisissez « Terminer » dans « Configurer l'appareil » pour appliquer les modifications.",
@@ -504,6 +511,10 @@
       }
     },
     "error": {
+      "solar_manual_required": "Sélectionnez d’abord l’étalonnage manuel.",
+      "solar_run_recorder_required": "Activez Recorder pour lancer l’étalonnage.",
+      "solar_history_unavailable": "L’historique de puissance est temporairement inaccessible.",
+      "solar_insufficient_history": "Trop peu de données valides pour l’étalonnage. Essayez une autre période.",
       "solar_sources_required": "Sélectionnez la puissance estimée et la puissance réelle dans « Types de mesures » avant d’activer la puissance optimisable.",
       "solar_in_use": "Désactivez la puissance optimisable de l’ecoSolarMonitor avant de désélectionner l’appareil ou l’une des deux mesures de puissance.",
       "solar_recorder_required": "Activez Recorder pour utiliser l’étalonnage automatique.",
@@ -570,6 +581,19 @@
     "solar_examples": "**Exemples de puissance de référence**",
     "solar_example": "Pour une puissance estimée de {estimated} W, la puissance de référence est de {baseline} W.",
     "solar_typical_error": "**Erreur typique** · {error} W",
+    "solar_comparison": "**Comparaison des puissances de référence**",
+    "solar_estimated_at": "**Pour une puissance estimée de {estimated} W**",
+    "solar_selected_baseline": "Puissance de référence choisie",
+    "solar_current_baseline": "Puissance de référence actuelle",
+    "solar_previous_baseline": "Puissance de référence du dernier étalonnage manuel",
+    "solar_candidate_baseline": "Nouvelle puissance de référence",
+    "solar_change": "Écart",
+    "solar_comparison_error": "**Erreur typique (données valides de cet étalonnage)**",
+    "solar_selected_calibration": "Étalonnage sélectionné",
+    "solar_current_calibration": "Étalonnage actuel",
+    "solar_previous_calibration": "Dernier étalonnage manuel",
+    "solar_candidate_calibration": "Nouvel étalonnage",
+    "solar_drop_warning": "La nouvelle puissance de référence est nettement plus faible. Vérifiez si les panneaux ont été ombragés ou la puissance limitée pendant la période choisie.",
     "solar_insufficient_history": "L’historique est encore insuffisant.",
     "solar_downward_shift": "En attente du retour à une production normale.",
     "solar_expired": "Le dernier étalonnage a expiré. L’apprentissage a repris.",
@@ -688,6 +712,8 @@
       "options": {
         "continue": "Continuer",
         "save": "Enregistrer",
+        "run_calibration": "Lancer l’étalonnage",
+        "use_result": "Utiliser ce résultat",
         "retry": "Réessayer",
         "back": "Retour",
         "cancel": "Annuler"

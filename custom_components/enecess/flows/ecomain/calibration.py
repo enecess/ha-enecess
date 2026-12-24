@@ -28,9 +28,16 @@ from ...ecomain.solar.model import (
     CalibrationOptions,
     CalibrationResult,
     calibration_options,
+    result_from_fit,
 )
-from ..navigation import navigable_step
-from .calibration_display import _active_status, _async_labels, _duration, _local_time
+from ..navigation import FLOW_ACTION, navigable_step
+from .calibration_display import (
+    _active_status,
+    _async_labels,
+    _duration,
+    _local_time,
+    comparison_text,
+)
 
 if TYPE_CHECKING:
     from ...runtime import EnecessConfigEntry
@@ -57,8 +64,8 @@ def _comparison(
 
 def _edited_options(
     entry: EnecessConfigEntry, saved: CalibrationOptions, user_input
-) -> CalibrationOptions:
-    """Apply validated controls without changing the committed manual record."""
+) -> tuple[CalibrationOptions, Literal["selected", "current", "previous"]]:
+    """Capture the edited scope and the source of the result Save would keep."""
     mode = user_input["mode"]
     period, since = saved.scope
     if mode in ("auto", "manual"):
@@ -82,6 +89,7 @@ def _edited_options(
     else:
         # A selection discarded before Finish must never replace the stored result.
         committed = calibration_options(entry.options)
+        source = "previous"
         result = committed.manual_result
         warning = committed.needs_recalibration
     return CalibrationOptions(
@@ -90,11 +98,13 @@ def _edited_options(
         since=None if user_input["clear_since"] else since,
         manual_result=result,
         needs_recalibration=warning,
-    )
+    ), source
 
 
 class SolarCalibrationFlowMixin:
     """Keep calibration edits in the options draft until Finish."""
+
+    _solar_preview: CalibrationOptions | None = None
 
     @property
     def _solar_options_available(self) -> bool:
@@ -109,37 +119,75 @@ class SolarCalibrationFlowMixin:
 
     @navigable_step
     async def async_step_solar_calibration(self, user_input=None) -> FlowResult:
-        """Validate the sources and store only durable HA preferences."""
+        """Save the edited preferences or preview a single manual calibration."""
         if not self._solar_options_available:
             return self.async_abort(reason="solar_unavailable")
 
         saved = calibration_options(self._options)
         policy = history.recorder_retention(self.hass)
+        language = self.context.get("language") or self.hass.config.language
         suggested = _local_time(saved.since) if saved.since else None
         errors = {}
         if user_input is not None:
             mode = user_input["mode"]
+            run = user_input.get(FLOW_ACTION) == "run_calibration"
             proposed = {**self._options, CONST_SOLAR_CALIBRATION: {"mode": mode}}
-            if (
+            if run and mode != "manual":
+                errors["base"] = "solar_manual_required"
+            elif (
                 eligible_calibration(self._measurement_entry_data, proposed).mode
                 != mode
             ):
                 errors["base"] = "solar_sources_required"
+            elif run and policy is None:
+                errors["base"] = "solar_run_recorder_required"
             elif mode == "auto" and policy is None and saved.mode != "auto":
                 errors["base"] = "solar_recorder_required"
             else:
-                draft = _edited_options(self._entry, saved, user_input)
-                self._options[CONST_SOLAR_CALIBRATION] = draft.as_dict()
-                return await self._show_options_menu()
+                draft, source = _edited_options(self._entry, saved, user_input)
+                if not run:
+                    self._options[CONST_SOLAR_CALIBRATION] = draft.as_dict()
+                    return await self._show_options_menu()
 
-            # An error must not convert a suggested time to a schema default.
-            suggested = self._navigation_inputs[CONST_SOLAR_CALIBRATION].pop(
-                "since", None
-            )
+                previous = draft.manual_result
+                period = draft.period or policy.default_period
+                days = policy.effective_days(period)
+                fit = await history.async_fit_history(
+                    self.hass,
+                    self._entry,
+                    now=dt_util.now(),
+                    days=days,
+                    since=draft.since,
+                    comparison=previous.line if previous else None,
+                )
+                if fit is None:
+                    errors["base"] = "solar_history_unavailable"
+                elif candidate := result_from_fit(
+                    fit,
+                    period=period,
+                    days=days,
+                    since=draft.since,
+                    updated_at=dt_util.utcnow(),
+                ):
+                    labels = await _async_labels(self.hass, language)
+                    comparison = comparison_text(
+                        candidate, previous, source, fit.comparison_error_w, labels
+                    )
+                    self._solar_preview = CalibrationOptions(
+                        mode="manual",
+                        period=period,
+                        since=draft.since,
+                        manual_result=candidate,
+                    )
+                    return self.async_show_form(
+                        step_id="solar_calibration_result",
+                        data_schema=vol.Schema({}),
+                        description_placeholders={"comparison": comparison},
+                    )
+                else:
+                    errors["base"] = "solar_insufficient_history"
 
-        labels = await _async_labels(
-            self.hass, self.context.get("language") or self.hass.config.language
-        )
+        labels = await _async_labels(self.hass, language)
         fields = {
             vol.Required("mode", default=saved.mode): selector.SelectSelector(
                 selector.SelectSelectorConfig(
@@ -197,9 +245,23 @@ class SolarCalibrationFlowMixin:
                     self._entry,
                     labels,
                     recorder_available=policy is not None,
-                    recorder_error=errors.get("base") == "solar_recorder_required",
+                    recorder_error=errors.get("base")
+                    in ("solar_recorder_required", "solar_run_recorder_required"),
                 ),
                 "history": history_hint,
             },
             errors=errors,
         )
+
+    @navigable_step
+    async def async_step_solar_calibration_result(self, user_input=None) -> FlowResult:
+        """Adopt the displayed result in the draft without reading history again."""
+        if self._solar_preview is None:
+            return await self.async_step_solar_calibration()
+        if user_input is None:
+            return self._render_navigation_form(
+                self._navigation_forms["solar_calibration_result"]
+            )
+        self._options[CONST_SOLAR_CALIBRATION] = self._solar_preview.as_dict()
+        self._solar_preview = None
+        return await self._show_options_menu()

@@ -63,6 +63,7 @@ STATE_FIELDS = (
     "_channel_device",
     "_channel_values",
     "_solar_values",
+    "_solar_preview",
     "_cloud_slave_map",
     "_formula_edit_key",
     "_formula_draft",
@@ -113,6 +114,9 @@ def navigable_step(handler):
                         return self.async_show_form(
                             **{**form, "errors": {field: "invalid_input"}}
                         )
+                    if step == "solar_calibration" and action == "run_calibration":
+                        # A run belongs to this submission, never to a restored draft.
+                        values[FLOW_ACTION] = action
                 previous_choice = self._navigation_choices.get(step)
                 if (
                     step in BRANCH_STEPS
@@ -261,7 +265,11 @@ class FlowNavigationMixin:
         action = "save" if step in SAVE_STEPS else "continue"
         if step == "ecoplug_select" and not fields:
             action = "retry"
+        elif step == "solar_calibration_result":
+            action = "use_result"
         actions = [action]
+        if step == "solar_calibration":
+            actions.append("run_calibration")
         if (
             len(self._navigation_history) > 1
             and step != self._navigation_root
@@ -337,11 +345,16 @@ class FlowNavigationMixin:
                 )
             )
             marker = vol.Required if required else vol.Optional
-            fields[
-                marker(
-                    name, default=default, description=getattr(key, "description", None)
+            description = getattr(key, "description", None)
+            if step == "solar_calibration" and name == "since" and values:
+                # Back and validation errors must leave the start time clearable.
+                description = (
+                    {"suggested_value": default}
+                    if default is not vol.UNDEFINED
+                    else None
                 )
-            ] = validator
+                default = vol.UNDEFINED
+            fields[marker(name, default=default, description=description)] = validator
         return fields
 
     async def _async_navigate(self, action):
@@ -378,7 +391,7 @@ class FlowNavigationMixin:
             state = {**state, "_ecomain_local_config": self._ecomain_local_config}
         self._navigation_restore(state, preserve_completed=action == "back")
         self._navigation_history = history[: target_index + 1]
-        if action == "cancel":
+        if action == "cancel" or target == "solar_calibration":
             self._discard_forward_drafts()
         return self._render_navigation_form(
             {**self._navigation_forms[target], "errors": {}}

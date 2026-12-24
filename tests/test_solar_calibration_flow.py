@@ -21,7 +21,8 @@ LOCAL = "2026-12-18 14:30:00"
 class SolarCalibrationFlowTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         self.ConfigFlow = load_flow(self)
-        history = import_module("custom_components.enecess.ecomain.solar.history")
+        self.history = import_module("custom_components.enecess.ecomain.solar.history")
+        self.calibration = import_module("custom_components.enecess.ecomain.solar.calibration")
         model = import_module("custom_components.enecess.ecomain.solar.model")
         self.result = model.CalibrationResult(
             line=model.Calibration(0.9, 0),
@@ -29,9 +30,9 @@ class SolarCalibrationFlowTests(unittest.IsolatedAsyncioTestCase):
             valid_days=6, period="7", effective_days=7, since=None,
             reference_w=6000, error_w=126,
         )
-        self.Retention = history.Retention
+        self.Retention = self.history.Retention
         self.retention = self.enterContext(
-            patch.object(history, "recorder_retention", return_value=self.Retention(10, True))
+            patch.object(self.history, "recorder_retention", return_value=self.Retention(10, True))
         )
         self.enterContext(patch("custom_components.enecess.flows.options.async_remove_deselected_entries"))
 
@@ -360,6 +361,90 @@ class SolarCalibrationFlowTests(unittest.IsolatedAsyncioTestCase):
         del saved["since"]
         self.assertEqual(finished["data"]["solar_calibration"], {**saved, "period": "system"})
 
+    async def test_back_retry_and_cancel_keep_selected_result(self):
+        flow = self.options(solar_calibration={"mode": "auto", "period": "7"})
+        flow._entry.runtime_data = SimpleNamespace(solar=SimpleNamespace(
+            status="ready", reason=None, active_result=replace(
+                self.result, line=self.calibration.Calibration(1.1, 0),
+            ),
+        ))
+        fit = self.enterContext(patch.object(self.history, "async_fit_history", side_effect=[
+            self.calibration.Fit(self.result.line, 6, 8, 6000, 126, 480),
+            self.calibration.Fit(self.calibration.Calibration(0.94, -180), 3, 8, 6000, 48, 122),
+            None,
+        ]))
+        page = await self.editor(flow)
+        first = await self.submit(flow, page, mode="manual", flow_action="run_calibration")
+        self.assertEqual(first["step_id"], "solar_calibration_result")
+        menu = await self.submit(flow, first, flow_action="use_result")
+        selected_a = deepcopy(flow._options["solar_calibration"]["manual_result"])
+        self.assertEqual(selected_a["slope"], 0.9)
+        self.assertEqual(flow._entry.options["solar_calibration"]["mode"], "auto")
+        page = await self.editor(flow, menu)
+        preview = await self.submit(flow, page, period="3", since=LOCAL, flow_action="run_calibration")
+        self.assertEqual(fit.await_args.kwargs["comparison"], self.result.line)
+        self.assertEqual(fit.await_args.kwargs["since"], datetime.fromisoformat(SINCE))
+        text = preview["description_placeholders"]["comparison"]
+        self.assertIn("已选基准功率", text)
+        self.assertIn("已选校准", text)
+        self.assertNotIn("明显降低", text)
+        self.assertEqual([line for line in text.splitlines() if "变化" in line],
+                         ["变化 · −120 W", "变化 · −60 W", "变化 · +60 W"])
+        self.assertEqual(flow._options["solar_calibration"]["manual_result"], selected_a)
+
+        page = await self.submit(flow, preview, flow_action="back")
+        self.assertIsNone(flow._solar_preview)
+        self.assertEqual(submit_values(page, {}), {
+            "mode": "manual", "period": "3", "clear_since": False, "flow_action": "save",
+        })
+        start = next(key for key in page["data_schema"].schema if str(key) == "since")
+        self.assertEqual(start.description, {"suggested_value": LOCAL})
+        failed = await self.submit(flow, page, flow_action="run_calibration")
+        self.assertEqual(failed["errors"], {"base": "solar_history_unavailable"})
+        self.assertIsNone(fit.await_args.kwargs["since"])
+        self.assertEqual(fit.await_args.kwargs["comparison"], self.result.line)
+        menu = await self.submit(flow, failed, flow_action="cancel")
+        finished = await self.submit(flow, menu, extra_action="finish")
+        after_cancel = finished["data"]["solar_calibration"]
+        self.assertEqual(after_cancel["manual_result"], selected_a)
+        self.assertEqual(after_cancel["period"], "7")
+        self.assertEqual(fit.await_count, 3)
+
+    async def test_run_requires_manual_sources_and_history(self):
+        rejected = self.calibration.Fit(None, 2, 8, 6000)
+        for mode, missing, disabled, result, error in (
+            ("off", False, False, None, "solar_manual_required"),
+            ("direct", False, False, None, "solar_manual_required"),
+            ("auto", False, False, None, "solar_manual_required"),
+            ("manual", True, False, None, "solar_sources_required"),
+            ("manual", False, True, None, "solar_run_recorder_required"),
+            ("manual", False, False, None, "solar_history_unavailable"),
+            ("manual", False, False, rejected, "solar_insufficient_history"),
+        ):
+            with self.subTest(mode=mode, error=error), patch.object(
+                self.history, "async_fit_history", return_value=result,
+            ) as fit:
+                self.retention.return_value = None if disabled else self.Retention(10, True)
+                flow = self.options(solar_measurement_types=["solar_actual_power"]) if missing else self.options()
+                page = await self.editor(flow)
+                failed = await self.submit(
+                    flow, page, mode=mode, since=LOCAL, flow_action="run_calibration",
+                )
+                self.assertEqual(failed["step_id"], "solar_calibration")
+                self.assertEqual(failed["errors"], {"base": error})
+                self.assertEqual(submit_values(failed, {})["mode"], mode)
+                self.assertEqual(submit_values(failed, {})["flow_action"], "save")
+                start = next(key for key in failed["data_schema"].schema if str(key) == "since")
+                self.assertEqual(start.description, {"suggested_value": LOCAL})
+                self.assertNotIn("solar_calibration", flow._options)
+                menu = await self.submit(flow, failed, flow_action="back")
+                finished = await self.submit(flow, menu, extra_action="finish")
+                self.assertNotIn("solar_calibration", finished["data"])
+                if error in ("solar_history_unavailable", "solar_insufficient_history"):
+                    fit.assert_awaited_once()
+                else:
+                    fit.assert_not_awaited()
+
     async def test_examples_use_the_viewers_digit_grouping(self):
         for language, power in (("en", "5,400 W"), ("de", "5.400 W"), ("it", "5.400 W"),
                                 ("fr", "5\u202f400 W"), ("pl", "5\xa0400 W")):
@@ -381,7 +466,7 @@ class SolarCalibrationFlowTests(unittest.IsolatedAsyncioTestCase):
         fields = list(map(str, page["data_schema"].schema))
         self.assertEqual(fields, ["mode", "period", "since", "clear_since", "flow_action"])
         self.assertEqual(page["data_schema"].schema["flow_action"].config["options"],
-                         ["save", "back", "cancel"])
+                         ["save", "run_calibration", "back", "cancel"])
         for action in ("back", "cancel"):
             menu = await self.submit(flow, page, flow_action=action, since="2026-12-20 01:00:00",
                                      clear_since=True, period="system")

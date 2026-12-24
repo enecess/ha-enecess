@@ -487,6 +487,13 @@
           "temperature_coefficient": "Use the module datasheet value; up to three decimal places."
         }
       },
+      "solar_calibration_result": {
+        "title": "Calibration Result",
+        "description": "{comparison}",
+        "data": {
+          "flow_action": "Action"
+        }
+      },
       "solar_calibration": {
         "title": "ecoSolarMonitor Optimizable Power",
         "description": "**Current status** · {status}\n\n{history}\n\nSave, then select Finish in Setup Device to apply your changes.",
@@ -504,6 +511,10 @@
       }
     },
     "error": {
+      "solar_manual_required": "Select Manual Calibration before running calibration.",
+      "solar_run_recorder_required": "Enable Recorder to run calibration.",
+      "solar_history_unavailable": "Power history is temporarily unavailable.",
+      "solar_insufficient_history": "Not enough valid data to calibrate. Try a different period.",
       "solar_sources_required": "Select Estimated Power and Actual Power under Measurement Types before enabling optimizable power.",
       "solar_in_use": "Turn off ecoSolarMonitor optimizable power before deselecting the monitor or either power measurement.",
       "solar_recorder_required": "Enable Recorder to use automatic calibration.",
@@ -570,6 +581,19 @@
     "solar_examples": "**Baseline Power Examples**",
     "solar_example": "When Estimated Power is {estimated} W, Baseline Power is {baseline} W.",
     "solar_typical_error": "**Typical Error** · {error} W",
+    "solar_comparison": "**Baseline Power Comparison**",
+    "solar_estimated_at": "**When Estimated Power is {estimated} W**",
+    "solar_selected_baseline": "Selected Baseline Power",
+    "solar_current_baseline": "Current Baseline Power",
+    "solar_previous_baseline": "Previous Manual Baseline Power",
+    "solar_candidate_baseline": "New Baseline Power",
+    "solar_change": "Change",
+    "solar_comparison_error": "**Typical Error (using valid data from this run)**",
+    "solar_selected_calibration": "Selected Calibration",
+    "solar_current_calibration": "Current Calibration",
+    "solar_previous_calibration": "Previous Manual Calibration",
+    "solar_candidate_calibration": "New Calibration",
+    "solar_drop_warning": "The new baseline power is significantly lower. Check for shading or power limiting during the selected period.",
     "solar_insufficient_history": "More historical data is needed.",
     "solar_downward_shift": "Waiting for normal power output to resume.",
     "solar_expired": "The last calibration expired. Learning has resumed.",
@@ -688,6 +712,8 @@
       "options": {
         "continue": "Continue",
         "save": "Save",
+        "run_calibration": "Run Calibration",
+        "use_result": "Use This Result",
         "retry": "Retry",
         "back": "Back",
         "cancel": "Cancel"
