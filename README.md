@@ -327,7 +327,7 @@ This dashboard uses **simulated data**. At 13:00, actual power is 4,200 W. The 6
 
 > ![Automatic Calibration selected while Current status still shows Off](docs/images/ecomain-solar-calibration.jpg)
 
-New calibrations use the history of estimated and actual power in Home Assistant. **History Period** offers the system maximum and any shorter options from **3, 7 or 14 days**. Only paired five-minute readings from before today count. Set **Start Time** to exclude older readings or use **Clear Start Time on Save** to remove the limit. In manual mode, changes affect the next run.
+New calibrations use the history of estimated and actual power in Home Assistant. **History Period** offers the system maximum and any shorter options from **3, 7 or 14 days**. Only paired five-minute readings from before today in Home Assistant’s time zone count. Set **Start Time** to exclude older readings or use **Clear Start Time on Save** to remove the limit. In manual mode, changes affect the next run.
 
 > ![History Period with 3 days, 7 days and the 10-day system maximum](docs/images/ecomain-solar-history-period.jpg)
 

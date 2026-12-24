@@ -123,6 +123,7 @@ def _active_status(
     *,
     recorder_available: bool,
     recorder_error: bool = False,
+    insufficient_history_error: bool = False,
 ) -> str:
     """Describe the running configuration independently of the pending draft."""
     current = calibration_options(entry.options)
@@ -140,7 +141,9 @@ def _active_status(
     else:
         status, reason, result = solar.status, solar.reason, solar.active_result
 
-    if reason == "history_unavailable" and (not recorder_available or recorder_error):
+    if (
+        reason == "history_unavailable" and (not recorder_available or recorder_error)
+    ) or (reason == "insufficient_history" and insufficient_history_error):
         reason = None
     if result is None and reason and reason != "insufficient_history":
         status = reason

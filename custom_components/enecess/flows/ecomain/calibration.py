@@ -237,6 +237,7 @@ class SolarCalibrationFlowMixin:
             )
         ] = selector.DateTimeSelector()
         fields[vol.Optional("clear_since", default=False)] = selector.BooleanSelector()
+        banner = errors.get("base")
         return self.async_show_form(
             step_id=CONST_SOLAR_CALIBRATION,
             data_schema=vol.Schema(fields),
@@ -245,12 +246,13 @@ class SolarCalibrationFlowMixin:
                     self._entry,
                     labels,
                     recorder_available=policy is not None,
-                    recorder_error=errors.get("base")
+                    recorder_error=banner
                     in (
                         "solar_recorder_required",
                         "solar_run_recorder_required",
                         "solar_history_unavailable",
                     ),
+                    insufficient_history_error=banner == "solar_insufficient_history",
                 ),
                 "history": history_hint,
             },

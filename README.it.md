@@ -317,7 +317,7 @@ Questa plancia mostra **dati simulati**. Alle 13:00 la potenza effettiva è di 4
 
 > ![Calibrazione automatica selezionata con lo stato attuale ancora su Disattivato](docs/images/ecomain-solar-calibration.jpg)
 
-Una nuova calibrazione usa lo storico della potenza stimata ed effettiva in Home Assistant. **Periodo dello storico** offre il massimo di sistema e, tra i periodi di **3, 7 o 14 giorni**, quelli inferiori al massimo. Si usano solo i dati precedenti alle 00:00 di oggi, abbinati per intervalli di cinque minuti. Imposta **Inizio** per escludere i dati precedenti o attiva **Cancella l’inizio al salvataggio** per rimuovere il limite. In modalità manuale le modifiche valgono per la prossima calibrazione.
+Una nuova calibrazione usa lo storico della potenza stimata ed effettiva in Home Assistant. **Periodo dello storico** offre il massimo di sistema e, tra i periodi di **3, 7 o 14 giorni**, quelli inferiori al massimo. Si usano solo i dati precedenti alle 00:00 di oggi (fuso orario di Home Assistant), abbinati per intervalli di cinque minuti. Imposta **Inizio** per escludere i dati precedenti o attiva **Cancella l’inizio al salvataggio** per rimuovere il limite. In modalità manuale le modifiche valgono per la prossima calibrazione.
 
 > ![Periodi di 3 e 7 giorni e massimo di sistema di 10 giorni](docs/images/ecomain-solar-history-period.jpg)
 

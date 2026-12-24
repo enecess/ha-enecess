@@ -327,7 +327,7 @@ Panel pokazuje **dane symulowane**. O 13:00 moc rzeczywista wynosi 4 200 W. Dla 
 
 > ![Wybrano automatyczną kalibrację, bieżący stan to nadal Wyłączone](docs/images/ecomain-solar-calibration.jpg)
 
-Nowa kalibracja korzysta z historii mocy szacowanej i rzeczywistej w Home Assistant. W polu **Okres historii** możesz wybrać limit systemowy lub krótszy okres spośród **3, 7 i 14 dni**. Liczą się tylko pary pomiarów z tych samych pięciominutowych przedziałów sprzed początku dzisiejszego dnia. Ustaw **Początek**, aby pominąć starsze dane. Opcja **Wyczyść czas rozpoczęcia przy zapisie** usuwa to ograniczenie. W trybie ręcznym zmiany dotyczą kolejnej kalibracji.
+Nowa kalibracja korzysta z historii mocy szacowanej i rzeczywistej w Home Assistant. W polu **Okres historii** możesz wybrać limit systemowy lub krótszy okres spośród **3, 7 i 14 dni**. Liczą się tylko pary pomiarów z tych samych pięciominutowych przedziałów sprzed początku dzisiejszego dnia w strefie czasowej Home Assistant. Ustaw **Początek**, aby pominąć starsze dane. Opcja **Wyczyść czas rozpoczęcia przy zapisie** usuwa to ograniczenie. W trybie ręcznym zmiany dotyczą kolejnej kalibracji.
 
 > ![Okresy 3 i 7 dni oraz limit systemowy 10 dni](docs/images/ecomain-solar-history-period.jpg)
 

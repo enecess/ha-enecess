@@ -327,7 +327,7 @@ Ce tableau de bord affiche des **données simulées**. À 13:00, la puissance r�
 
 > ![Étalonnage automatique sélectionné alors que l’état actuel reste Désactivé](docs/images/ecomain-solar-calibration.jpg)
 
-Un nouvel étalonnage utilise l’historique des puissances estimée et réelle dans Home Assistant. **Période d’historique** propose le maximum du système et les durées de **3, 7 ou 14 jours** inférieures à ce maximum. Seules comptent les paires de mesures par tranches de cinq minutes antérieures à aujourd’hui. Renseignez **Début** pour exclure les données plus anciennes ou cochez **Effacer le début à l’enregistrement** pour lever cette limite. En mode manuel, ces réglages concernent le prochain étalonnage.
+Un nouvel étalonnage utilise l’historique des puissances estimée et réelle dans Home Assistant. **Période d’historique** propose le maximum du système et les durées de **3, 7 ou 14 jours** inférieures à ce maximum. Seules comptent les paires de mesures par tranches de cinq minutes antérieures à aujourd’hui dans le fuseau horaire de Home Assistant. Renseignez **Début** pour exclure les données plus anciennes ou cochez **Effacer le début à l’enregistrement** pour lever cette limite. En mode manuel, ces réglages concernent le prochain étalonnage.
 
 > ![Périodes de 3 et 7 jours et maximum du système de 10 jours](docs/images/ecomain-solar-history-period.jpg)
 

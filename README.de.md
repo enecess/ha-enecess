@@ -327,7 +327,7 @@ Das Dashboard zeigt **simulierte Daten**. Um 13:00 Uhr beträgt die tatsächlich
 
 > ![Automatische Kalibrierung ausgewählt, aktueller Status noch Aus](docs/images/ecomain-solar-calibration.jpg)
 
-Eine neue Kalibrierung nutzt den Verlauf der geschätzten und der tatsächlichen Leistung in Home Assistant. Wähle unter **Verlaufszeitraum** das Systemmaximum oder eine kürzere Dauer (**3, 7 oder 14 Tage**, je nach Limit). Es zählen nur Wertepaare aus denselben Fünf-Minuten-Intervallen vor dem heutigen Tagesbeginn. Mit **Startzeit** schließt du ältere Daten aus. **Startzeit beim Speichern löschen** hebt die Grenze auf. Im manuellen Modus gilt die Änderung für den nächsten Durchlauf.
+Eine neue Kalibrierung nutzt den Verlauf der geschätzten und der tatsächlichen Leistung in Home Assistant. Wähle unter **Verlaufszeitraum** das Systemmaximum oder eine kürzere Dauer (**3, 7 oder 14 Tage**, je nach Limit). Es zählen nur Wertepaare aus denselben Fünf-Minuten-Intervallen vor dem heutigen Tagesbeginn (Zeitzone von Home Assistant). Mit **Startzeit** schließt du ältere Daten aus. **Startzeit beim Speichern löschen** hebt die Grenze auf. Im manuellen Modus gilt die Änderung für den nächsten Durchlauf.
 
 > ![Verlaufszeitraum mit 3 Tagen, 7 Tagen und dem Systemmaximum von 10 Tagen](docs/images/ecomain-solar-history-period.jpg)
 
