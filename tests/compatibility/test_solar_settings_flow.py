@@ -19,7 +19,7 @@ from custom_components.enecess.ecomain.solar.calibration import Calibration
 from tests.test_ecomain_settings import Transport
 from test_ecomain_solar import SolarClient
 import test_runtime as runtime_fixture
-from test_solar_calibration_runtime import AUTO, LINE, NOW, trace
+from test_solar_calibration_runtime import AUTO, LINE, NOW, SAVED, trace
 
 READ_REGISTERS = EnecessModbusClient.read_holding_registers
 
@@ -398,6 +398,129 @@ class SolarSettingsFlowTests(runtime_fixture.RealHARuntimeFixture):
         self.assertEqual(runtime.line, LINE)
         self.assertEqual(self.read.await_count, 2)
         self.reload.assert_not_awaited()
+
+    async def test_manual_partial_save_cancel_clear_and_recalibrate(self):
+        await self.start_calibrated_entry(since=None)
+        manual = await self.finish_calibration({"mode": "manual"})
+        before = self.entry.options["solar_calibration"]
+        self.read.reset_mock()
+        manager, menu = await self.open_local_options_with_manager(140)
+        flow_id = menu["flow_id"]
+        await manager.async_configure(flow_id, {"extra_action": "solar_configuration"})
+        self.transport.commands.clear()
+        self.transport.fail_writes.add(5000)
+        with patch.object(dt_util, "utcnow", return_value=self.changed_at):
+            editor = await manager.async_configure(
+                flow_id, {"capacity": 2000, "inverter_channels_0": ["1"]}
+            )
+        self.assertEqual(editor["errors"], {"capacity": "settings_write_failed"})
+        self.assertEqual(self.transport.values[2200], 1)
+        self.assertEqual(self.transport.commands, [
+            ("read", 3009, 1, 255), ("read", 5000, 3, 255),
+            ("read", 2200, 10, 255), ("read", 2210, 10, 255), ("read", 2220, 10, 255),
+            ("write_multiple", 5000, [2000, 0], 255),
+            ("write", 2200, 1, 255), ("read", 2200, 1, 255),
+        ])
+        after_write = self.entry.options["solar_calibration"]
+        self.assertEqual(after_write["since"], self.changed_at.isoformat())
+        self.assertTrue(after_write.get("needs_recalibration"))
+        self.assertEqual(after_write["manual_result"], before["manual_result"])
+        await manager.async_configure(flow_id, {"flow_action": "cancel"})
+        await manager.async_configure(flow_id, {"extra_action": "cancel"})
+        await self.hass.async_block_till_done(wait_background_tasks=True)
+        self.assertEqual(manual.line, LINE)
+        self.assertTrue(await self.reload(self.entry.entry_id))
+        self.assertEqual(self.entry.options["solar_calibration"], after_write)
+        restored = await self.finish_calibration({"clear_since": True})
+        after_clear = self.entry.options["solar_calibration"]
+        self.assertEqual(after_clear["manual_result"], before["manual_result"])
+        self.assertNotIn("since", after_clear)
+        self.assertTrue(after_clear["needs_recalibration"])
+        self.assertEqual(restored.line, LINE)
+        self.read.assert_not_awaited()
+
+        self.hass.config.language = "zh-Hans"
+        manager, menu = await self.open_local_options_with_manager(140)
+        flow_id = menu["flow_id"]
+        page = await manager.async_configure(flow_id, {"extra_action": "solar_calibration"})
+        status = page["description_placeholders"]["status"]
+        self.assertIn("安装参数已变更，建议重新校准。", status)
+        self.read.return_value = trace(1, 0)
+        preview = await manager.async_configure(flow_id, {"flow_action": "run_calibration"})
+        self.assertEqual(preview["step_id"], "solar_calibration_result")
+        await manager.async_configure(flow_id, {"flow_action": "use_result"})
+        self.assertEqual(self.entry.options["solar_calibration"], after_clear)
+        await manager.async_configure(flow_id, {"extra_action": "finish"})
+        await self.hass.async_block_till_done(wait_background_tasks=True)
+        after_adoption = self.entry.options["solar_calibration"]
+        self.assertFalse(after_adoption.get("needs_recalibration", False))
+        self.assertEqual(restored.line, Calibration(1, 0))
+        self.read.assert_awaited_once()
+
+    async def test_only_verified_changes_warn(self):
+        options = {
+            **self.entry.options,
+            "solar_measurement_types": ["solar_estimated_power", "solar_actual_power"],
+            "solar_calibration": {"mode": "manual", "manual_result": SAVED},
+        }
+        for values, failed, warn in (
+            ({"capacity": 0}, False, False),
+            ({"capacity": 2000}, True, False),
+            ({"channel_1": {"phase": "L2", "transformer": "100"}}, False, False),
+            ({"temperature_coefficient": -0.4}, False, True),
+            ({"capacity": 2000}, False, True),
+        ):
+            with self.subTest(values=values, failed=failed):
+                self.hass.config_entries.async_update_entry(self.entry, options=options)
+                self.transport = Transport()
+                manager, menu = await self.open_local_options_with_manager(140)
+                flow_id = menu["flow_id"]
+                if "channel_1" in values:
+                    await manager.async_configure(flow_id, {"extra_action": "channel_configuration"})
+                    await manager.async_configure(flow_id, {"channel_device": "0"})
+                else:
+                    await manager.async_configure(flow_id, {"extra_action": "solar_configuration"})
+                if failed:
+                    self.transport.fail_writes.add(5000)
+                result = await manager.async_configure(flow_id, values)
+                if failed:
+                    self.assertEqual(result["errors"], {"capacity": "settings_write_failed"})
+                    await manager.async_configure(flow_id, {"flow_action": "cancel"})
+                else:
+                    self.assertEqual(result["step_id"], "ecomain_local_options")
+                changed = self.entry.options["solar_calibration"]
+                self.assertEqual(changed.get("needs_recalibration", False), warn)
+                self.assertEqual("since" in changed, warn)
+                self.assertEqual(changed["manual_result"], SAVED)
+                finished = await manager.async_configure(flow_id, {"extra_action": "finish"})
+                self.assertEqual(finished["data"]["solar_calibration"], changed)
+
+    async def test_verified_change_flags_a_staged_result_without_committing_it(self):
+        auto = await self.start_calibrated_entry(since=None)
+        selected = auto.active_result.as_dict()
+        manager, menu = await self.open_local_options_with_manager(140)
+        flow_id = menu["flow_id"]
+        await manager.async_configure(flow_id, {"extra_action": "solar_calibration"})
+        await manager.async_configure(flow_id, {"mode": "manual", "period": "3"})
+        await manager.async_configure(flow_id, {"extra_action": "solar_configuration"})
+        self.transport.fail_writes.add(2200)
+        with patch.object(dt_util, "utcnow", return_value=self.changed_at):
+            editor = await manager.async_configure(
+                flow_id, {"capacity": 2000, "inverter_channels_0": ["1"]}
+            )
+        self.assertEqual(editor["errors"], {"inverter_channels_0": "settings_write_failed"})
+        self.assertEqual(self.entry.options["solar_calibration"], {
+            **AUTO, "since": self.changed_at.isoformat(),
+        })
+        await manager.async_configure(flow_id, {"flow_action": "cancel"})
+        await manager.async_configure(flow_id, {"extra_action": "finish"})
+        await self.hass.async_block_till_done(wait_background_tasks=True)
+        self.assertEqual(self.entry.options["solar_calibration"], {
+            "mode": "manual", "period": "3", "since": self.changed_at.isoformat(),
+            "manual_result": selected, "needs_recalibration": True,
+        })
+        self.assertEqual(self.entry.runtime_data.solar.line, LINE)
+        self.read.assert_awaited_once()
 
     async def test_real_manager_legacy_local_entry_can_save_phase(self):
         data = dict(self.entry.data)

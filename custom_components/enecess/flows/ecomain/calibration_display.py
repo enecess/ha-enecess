@@ -149,6 +149,8 @@ def _active_status(
         elif reason != "insufficient_history":
             parts[0] = labels[reason]
     parts[0] = f"{labels[mode]} · {parts[0]}"
+    if mode == "manual" and result is not None and current.needs_recalibration:
+        parts.append(labels["needs_recalibration"])
     if show_hint:
         parts.append(labels["no_recorder"])
     coverage = result or solar

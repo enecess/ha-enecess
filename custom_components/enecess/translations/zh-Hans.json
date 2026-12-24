@@ -565,6 +565,7 @@
     "solar_auto": "自动校准",
     "solar_manual": "手动校准",
     "solar_pending": "待手动校准",
+    "solar_needs_recalibration": "安装参数已变更，建议重新校准。",
     "solar_day": "{days} 天",
     "solar_days": "{days} 天",
     "solar_system": "{duration}（系统最高）",

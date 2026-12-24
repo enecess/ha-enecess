@@ -565,6 +565,7 @@
     "solar_auto": "Automatic Calibration",
     "solar_manual": "Manual Calibration",
     "solar_pending": "Awaiting manual calibration",
+    "solar_needs_recalibration": "Installation settings have changed. We recommend recalibrating.",
     "solar_day": "{days} day",
     "solar_days": "{days} days",
     "solar_system": "{duration} (system maximum)",

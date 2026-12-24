@@ -565,6 +565,7 @@
     "solar_auto": "Automatyczna kalibracja",
     "solar_manual": "Kalibracja ręczna",
     "solar_pending": "Oczekiwanie na kalibrację ręczną",
+    "solar_needs_recalibration": "Zmieniono ustawienia instalacji. Zalecamy ponowną kalibrację.",
     "solar_day": "{days} dzień",
     "solar_days": "{days} dni",
     "solar_system": "{duration} (limit systemowy)",

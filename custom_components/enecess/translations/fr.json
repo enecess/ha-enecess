@@ -565,6 +565,7 @@
     "solar_auto": "Étalonnage automatique",
     "solar_manual": "Étalonnage manuel",
     "solar_pending": "En attente d’un étalonnage manuel",
+    "solar_needs_recalibration": "Les paramètres de l’installation ont changé. Un nouvel étalonnage est recommandé.",
     "solar_day": "{days} jour",
     "solar_days": "{days} jours",
     "solar_system": "{duration} (maximum du système)",

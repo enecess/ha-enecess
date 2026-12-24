@@ -1,6 +1,6 @@
 """Commission local ecoMain channels and master-owned solar settings."""
 
-from collections.abc import Mapping
+from dataclasses import replace
 from decimal import Decimal
 
 from homeassistant.data_entry_flow import section
@@ -24,6 +24,7 @@ from ...ecomain.meter.settings import (
     async_write_channel_settings,
 )
 from ...ecomain.selection import get_entry_slaves
+from ...ecomain.solar.model import calibration_options
 from ...ecomain.solar.settings import (
     SolarSettings,
     async_read_solar_settings,
@@ -211,16 +212,18 @@ class SettingsFlowMixin:
         )
 
     def _record_solar_change(self) -> None:
-        """Apply only the verified time to the entry and each pending draft."""
-        since = dt_util.utcnow().isoformat()
+        """Record the verified change against each retained manual result."""
+        since = dt_util.utcnow()
         saved = dict(self._entry.options)
         # Cancelling a partially successful save restores the menu snapshot.
         menu = self._navigation_states[self._navigation_root]["_options"]
         for options in (saved, self._options, menu):
-            calibration = options.get(CONST_SOLAR_CALIBRATION)
-            if not isinstance(calibration, Mapping):
-                calibration = {"mode": "off"}
-            options[CONST_SOLAR_CALIBRATION] = {**calibration, "since": since}
+            calibration = calibration_options(options)
+            options[CONST_SOLAR_CALIBRATION] = replace(
+                calibration,
+                since=since,
+                needs_recalibration=calibration.manual_result is not None,
+            ).as_dict()
         entries = self.hass.config_entries
         entries.async_update_entry(self._entry, options=saved)
 

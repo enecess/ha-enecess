@@ -299,6 +299,35 @@ class SolarCalibrationFlowTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(finished_again["data"]["solar_calibration"],
                                  {k: v for k, v in saved.items() if k != "since"})
 
+    async def test_warning_stays_with_active_manual_result_until_finish(self):
+        saved = {"mode": "manual", "period": "7", "manual_result": self.result.as_dict(),
+                 "needs_recalibration": True}
+        flow = self.options(solar_calibration=deepcopy(saved))
+        flow._entry.runtime_data = SimpleNamespace(solar=SimpleNamespace(
+            status="ready", reason=None, active_result=self.result,
+        ))
+        new_fit = self.calibration.Fit(self.calibration.Calibration(1, 0), 6, 8, 6000, 0, 126)
+        self.enterContext(patch.object(
+            self.history, "async_fit_history", side_effect=[None, new_fit, new_fit],
+        ))
+        warning = "安装参数已变更，建议重新校准。"
+        page = await self.editor(flow)
+        failed = await self.submit(flow, page, since=LOCAL, flow_action="run_calibration")
+        self.assertEqual(failed["errors"], {"base": "solar_history_unavailable"})
+        self.assertIn(warning, failed["description_placeholders"]["status"])
+        preview = await self.submit(flow, failed, flow_action="run_calibration")
+        page = await self.submit(flow, preview, flow_action="back")
+        self.assertIn(warning, page["description_placeholders"]["status"])
+        preview = await self.submit(flow, page, flow_action="run_calibration")
+        menu = await self.submit(flow, preview, flow_action="use_result")
+        page = await self.editor(flow, menu)
+        self.assertIn(warning, page["description_placeholders"]["status"])
+        self.assertEqual(flow._options["solar_calibration"]["manual_result"]["slope"], 1)
+        self.assertNotIn("needs_recalibration", flow._options["solar_calibration"])
+        menu = await self.submit(flow, page, mode="direct")
+        finished = await self.submit(flow, menu)
+        self.assertEqual(finished["data"]["solar_calibration"], {**saved, "mode": "direct"})
+
     async def test_leaving_manual_restores_only_the_committed_result(self):
         previous = {**self.result.as_dict(), "slope": 0.8123456789, "offset_w": -123.456789}
         saved = {"mode": "auto", "period": "7", "manual_result": previous,
@@ -311,6 +340,7 @@ class SolarCalibrationFlowTests(unittest.IsolatedAsyncioTestCase):
                 ))
                 page = await self.editor(flow)
                 self.assertIn("manual", page["data_schema"].schema["mode"].config["options"])
+                self.assertNotIn("安装参数已变更", page["description_placeholders"]["status"])
                 menu = await self.submit(flow, page, mode="manual", period="3")
                 self.assertEqual(flow._options["solar_calibration"], {
                     "mode": "manual", "period": "3", "manual_result": self.result.as_dict(),

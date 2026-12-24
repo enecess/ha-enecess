@@ -565,6 +565,7 @@
     "solar_auto": "Automatische Kalibrierung",
     "solar_manual": "Manuelle Kalibrierung",
     "solar_pending": "Manuelle Kalibrierung ausstehend",
+    "solar_needs_recalibration": "Die Anlageneinstellungen wurden geändert. Wir empfehlen eine erneute Kalibrierung.",
     "solar_day": "{days} Tag",
     "solar_days": "{days} Tage",
     "solar_system": "{duration} (Systemmaximum)",
