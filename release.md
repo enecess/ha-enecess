@@ -8,9 +8,9 @@ v1.3.0 adds optimizable power for ecoSolarMonitor on local ecoMain devices runni
 
 ### Highlights
 
-- **Direct Calculation** shows how far actual power falls short of estimated power, in watts. The reading is zero when actual power meets or exceeds the estimate.
-- **Automatic Calibration** uses Recorder history to estimate normal output and checks for a new result daily.
-- **Manual Calibration** keeps a result until you replace it. Both calibration modes use **Baseline Power** to calculate optimizable power.
+- **Direct Calculation** shows the shortfall against estimated power in watts, with a minimum of 0 W. It needs no history.
+- **Automatic Calibration** estimates baseline power from past estimated and actual power readings. It tries to update the calibration at startup and daily.
+- **Manual Calibration** keeps your chosen result without automatic updates or expiry.
 
 ### Changes
 
@@ -21,8 +21,6 @@ v1.3.0 adds optimizable power for ecoSolarMonitor on local ecoMain devices runni
 ### Upgrade Notes
 
 - Restart Home Assistant after upgrading. Optimizable power is off by default.
-- In **Configure**, select ecoSolarMonitor and enable **Estimated Power** and **Actual Power** under **Measurement Types**. Open **ecoSolarMonitor Optimizable Power**, then choose a method.
-- Choose **Save** to keep your settings and any valid automatic result when switching to manual. For a new manual result, choose **Run Calibration**, review baseline power and typical error, then select **Use This Result**. Apply either choice with **Finish** in **Setup Device**.
 
 ---
 

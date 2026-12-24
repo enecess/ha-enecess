@@ -55,7 +55,7 @@ Folge der offiziellen HACS-Anleitung:
 
 ## Integration in Home Assistant hinzufügen
 
-Wähle unter **Aktion** **Weiter**, **Speichern**, **Zurück** oder **Abbrechen** und sende das Formular ab. In Menüs wählst du die Funktion unter **Nächste Aktion**; zum Abschluss speicherst du die Konfiguration mit **Fertigstellen**.
+Wähle unter **Aktion** oder **Nächste Aktion** eine Option und sende das Formular ab. Schließe die Einrichtung von ecoMain mit **Fertigstellen** ab.
 
 Für ecoMain gibt es zwei Einstiege:
 
@@ -114,12 +114,12 @@ ecoMain unterstützt **Automatische Erkennung (Lokal)**, **Manuelle Einrichtung 
 Für ecoMain und Home Assistant im selben LAN mit erlaubter mDNS-Erkennung:
 
 1. Starte über **Integration hinzufügen → enecess → ecoMain → Automatische Erkennung (Lokal)** oder **Hinzufügen** auf der gefundenen ecoMain-Karte.
-2. Falls eine Liste erscheint, wähle ecoMain anhand der Seriennummer und der IP-Adresse oder des Hostnamens aus. Bestätige die Gerätedaten.
+2. Erscheint eine Liste, wähle deinen ecoMain anhand der Seriennummer und der Adresse aus und bestätige **Weiter**. Prüfe die Angaben unter **Gerät bestätigen** und sende das Formular ab.
 3. Wähle unter **Gerät konfigurieren** die gewünschten verfügbaren ecoSub oder **ecoSolarMonitor**. Wähle unter **Modbus-Abfrageintervall** einen der Werte **1, 5, 10, 30 oder 60 Sekunden** (Standard **5 Sekunden**) und dann **Weiter**. Du kannst das Intervall auch einstellen, wenn keine Untergeräte online sind.
-4. Wähle unter **Messgrößen** getrennt die Messgrößen für **ecoSolarMonitor** (falls ausgewählt) und **ecoMain / ecoSub**, dann **Speichern**.
+4. Wähle unter **Messgrößen** insgesamt mindestens eine Messgröße aus den Gruppen **ecoSolarMonitor** (falls ausgewählt) und **ecoMain / ecoSub**. Wähle dann **Speichern**.
 5. Konfiguriere bei Bedarf **Zusätzliche Entitäten**, etwa für den Vorzeichenwechsel oder den Absolutwert der Wirkleistung sowie für Summen oder Mittelwerte. Wähle abschließend **Fertigstellen**.
 
-Wird nichts gefunden, verwende **Manuelle Einrichtung (Lokal)**. Prüfe das gemeinsame Subnetz / VLAN und ob dein Router Multicast / mDNS zulässt.
+Ist die Liste leer, starte mit **Erneut versuchen** eine neue Suche. Prüfe, ob beide Geräte im selben Subnetz oder VLAN sind und dein Router Multicast und mDNS zulässt. Alternativ kannst du **Manuelle Einrichtung (Lokal)** wählen.
 
 > ![ecoMain: Automatic Discovery with a discovered device selected](docs/images/ecomain-select-discovered.jpg)
 
@@ -168,8 +168,8 @@ Home Assistant muss die Adresse über Netzwerk und Firewall erreichen können. M
 Zum Lesen über die **enecess-Cloud** muss ecoMain bereits mit deinem Konto in der **offiziellen enecess-App (Android / iOS)** verknüpft sein. Verwende dieselben Zugangsdaten; die Integration erstellt kein neues Konto.
 
 1. Wähle **ecoMain → Kontoanmeldung (Cloud)** und gib **Benutzername** und **Passwort** der App ein.
-2. Wähle das Gerät in der Dropdown-Liste **ecoMain-Master** aus. Markiere auf der nächsten Seite die gewünschten ecoSub-Geräte.
-3. Wähle die **Messgrößen** aus und bestätige mit **Speichern**. Konfiguriere bei Bedarf **Zusätzliche Entitäten** und wähle **Fertigstellen**.
+2. Wähle dein Gerät in der Liste **ecoMain-Master** aus. Prüfe unter **Gerät bestätigen** die Seriennummer, markiere bei Bedarf die gewünschten ecoSub-Geräte und bestätige **Weiter**.
+3. Wähle unter **Messgrößen** mindestens eine Messgröße und dann **Speichern**. Richte bei Bedarf **Zusätzliche Entitäten** ein und bestätige **Fertigstellen**.
 
 Cloud-Daten aktualisieren sich etwa alle **60 Sekunden**. Das Standardintervall für lokale Modbus-Abfragen beträgt **5 Sekunden**.
 
@@ -193,7 +193,7 @@ Cloud-Daten aktualisieren sich etwa alle **60 Sekunden**. Das Standardintervall 
 
 ---
 
-> ![ecoMain: Cloud Extra Entities menu with Finish selected](docs/images/ecomain-cloud-extra-entities.jpg)
+> ![Fertigstellen im Menü Zusätzliche Entitäten bei der Cloud-Einrichtung](docs/images/ecomain-solar-finish.jpg)
 
 ---
 
@@ -208,9 +208,9 @@ ecoPlug unterstützt **nur die enecess-Cloud**, ohne lokale Einrichtung oder zus
 1. Öffne **Einstellungen → Geräte & Dienste → Integration hinzufügen** und wähle **enecess**.
 2. Wähle **ecoPlug**.
 3. Melde dich mit Benutzername und Passwort der enecess-App an.
-4. Wähle **eine oder mehrere** Steckdosen; jede Option zeigt Name und Seriennummer.
+4. Markiere unter **Hinzuzufügende Steckdosen auswählen** mindestens eine Steckdose. Jeder Eintrag zeigt den Namen und die Seriennummer.
 5. Wähle **Speichern** und sende das Formular ab. Home Assistant erstellt für dieses Konto einen ecoPlug-Eintrag mit allen ausgewählten Steckdosen.
-6. Öffne für spätere Änderungen **Einstellungen → Geräte & Dienste → enecess → Konfigurieren**. Wähle unter **Steckdosen auswählen, die bleiben sollen** mindestens eine Steckdose aus und speichere die Änderungen.
+6. Öffne für Änderungen **Einstellungen → Geräte & Dienste → enecess → Konfigurieren** beim ecoPlug-Eintrag. Markiere unter **ecoPlug anpassen → Steckdosen auswählen, die bleiben sollen** mindestens eine Steckdose. Wähle **Speichern** und sende das Formular ab. Abgewählte Steckdosen werden aus der Integration entfernt.
 
 > ![enecess: Add Device with ecoPlug selected](docs/images/ecoplug-select-device-type.jpg)
 
@@ -220,7 +220,7 @@ ecoPlug unterstützt **nur die enecess-Cloud**, ohne lokale Einrichtung oder zus
 
 ---
 
-> ![ecoPlug: Choose plugs to add and submit with Save selected](docs/images/ecoplug-select.jpg)
+> ![Desk lamp zum Hinzufügen markiert und Speichern ausgewählt](docs/images/ecoplug-select.jpg)
 
 ---
 
@@ -232,7 +232,7 @@ ecoPlug unterstützt **nur die enecess-Cloud**, ohne lokale Einrichtung oder zus
 
 ---
 
-> ![ecoPlug: Adjust the plugs to keep in this entry](docs/images/ecoplug-selection-options.jpg)
+> ![Beim Anpassen von ecoPlug ist Desk lamp zum Behalten markiert](docs/images/ecoplug-selection-options.jpg)
 
 Jede ausgewählte Steckdose bietet:
 
@@ -242,7 +242,7 @@ Jede ausgewählte Steckdose bietet:
 
 Die Daten aktualisieren sich etwa alle **60 Sekunden**. Nach erfolgreichem Schalten erscheint der Zielstatus sofort; spätere Cloud-Daten bestimmen den aktuellen Status.
 
-> ![ecoPlug: Switch, cumulative energy in kWh and active power in W](docs/images/ecoplug-entities.jpg)
+> ![Desk lamp ist eingeschaltet und zeigt 1,400 kWh und 15,000 W an](docs/images/ecoplug-entities.jpg)
 
 ---
 
@@ -300,11 +300,13 @@ Die Entitätstabellen unten zeigen die verfügbaren Phasen, Gesamtwerte und Kan�
 
 ### Optimierbare Leistung des ecoSolarMonitor
 
-Die optimierbare Leistung zeigt in Watt, wie weit die tatsächliche Leistung unter einem Vergleichswert liegt. Die Voreinstellung ist **Aus**. Du benötigst einen lokalen ecoMain mit Firmware **ab 140** und ausgewähltem **ecoSolarMonitor**.
+Die optimierbare Leistung zeigt in Watt, wie weit die tatsächliche Leistung unter einem Vergleichswert liegt. Bei der direkten Berechnung ist das die geschätzte Leistung, bei beiden Kalibrierungsmethoden die Referenzleistung. Die Voreinstellung ist **Aus**. Du benötigst einen lokalen ecoMain mit Firmware **ab 140** und ausgewähltem **ecoSolarMonitor**.
 
-- **Direkte Berechnung** verwendet die geschätzte Leistung als Vergleichswert.
-- **Automatische Kalibrierung** schätzt aus früheren Messwerten die normale Leistung unter den aktuellen Bedingungen. Die Kalibrierung der Referenzleistung läuft beim Start und täglich um 00:10 Uhr Ortszeit. Ein automatisches Ergebnis läuft nach sieben Tagen ab.
-- **Manuelle Kalibrierung** hält ein Ergebnis aus einer Zeit mit normalem Ertrag fest. Die Referenzleistung folgt weiter der aktuellen Schätzung. Das Ergebnis bleibt auch nach einem Neustart oder dem Löschen des Verlaufs unbegrenzt gültig.
+- **Direkte Berechnung** zieht die tatsächliche Leistung von der aktuellen Schätzung ab. Du brauchst weder eine Kalibrierung noch Verlaufsdaten und kannst die Verlaufseinstellungen überspringen.
+- **Automatische Kalibrierung** schätzt aus früheren Messwerten die normale Leistung unter den aktuellen Bedingungen (**Referenzleistung**). Home Assistant versucht beim Start und täglich um 00:10 Uhr Ortszeit, die Kalibrierung zu aktualisieren. Das Ergebnis läuft nach sieben Tagen ab.
+- **Manuelle Kalibrierung** behält das gewählte Ergebnis bei. Es wird nicht automatisch aktualisiert und läuft nie ab. Die Referenzleistung folgt weiterhin der aktuellen Schätzung.
+
+Bei allen drei Methoden zählt eine negative tatsächliche Leistung als **0 W**. Erreicht oder übersteigt die tatsächliche Leistung den Vergleichswert, beträgt die optimierbare Leistung **0 W**.
 
 Das Dashboard zeigt **simulierte Daten**. Um 13:00 Uhr beträgt die tatsächliche Leistung 4.200 W. Aus der Schätzung von 6.000 W ergibt sich direkt eine Differenz von **1.800 W**. Bei einer Referenzleistung von 5.400 W endet die grüne Kurve bei **1.200 W**. Die Spitze gegen 10:00 Uhr zeigt einen kurzen Einbruch der tatsächlichen Leistung.
 
@@ -319,35 +321,44 @@ Das Dashboard zeigt **simulierte Daten**. Um 13:00 Uhr beträgt die tatsächlich
 
 ---
 
+> ![Direkte Berechnung ausgewählt, aktueller Status noch Aus, Verlaufseinstellungen sichtbar](docs/images/ecomain-solar-direct.jpg)
+
+---
+
 > ![Automatische Kalibrierung ausgewählt, aktueller Status noch Aus](docs/images/ecomain-solar-calibration.jpg)
 
-Für eine neue Kalibrierung muss Home Assistant Recorder beide Leistungswerte aufzeichnen. Unter **Verlaufszeitraum** stehen das Systemmaximum und alle kürzeren Zeiträume aus **3, 7 oder 14 Tagen** zur Wahl. Die Kalibrierung nutzt zusammengehörige Fünf-Minuten-Statistiken vor dem heutigen Tagesbeginn in der Zeitzone von Home Assistant. Mit **Startzeit** schließt du ältere Daten aus. **Startzeit beim Speichern löschen** hebt die Grenze auf. Im manuellen Modus gilt die Änderung erst für den nächsten Durchlauf.
+Eine neue Kalibrierung nutzt den Verlauf der geschätzten und der tatsächlichen Leistung in Home Assistant. Wähle unter **Verlaufszeitraum** das Systemmaximum oder eine kürzere Dauer (**3, 7 oder 14 Tage**, je nach Limit). Es zählen nur Wertepaare aus denselben Fünf-Minuten-Intervallen vor dem heutigen Tagesbeginn. Mit **Startzeit** schließt du ältere Daten aus. **Startzeit beim Speichern löschen** hebt die Grenze auf. Im manuellen Modus gilt die Änderung für den nächsten Durchlauf.
 
 > ![Verlaufszeitraum mit 3 Tagen, 7 Tagen und dem Systemmaximum von 10 Tagen](docs/images/ecomain-solar-history-period.jpg)
 
 #### Ergebnis behalten oder eine neue Kalibrierung prüfen
 
-- Wähle **Speichern** und sende das Formular ab. Beim Wechsel zur manuellen Kalibrierung bleibt das aktuelle automatische Ergebnis erhalten, sofern es noch gültig ist. Sonst wird das letzte manuelle Ergebnis wiederhergestellt. Dazu ist kein Verlauf nötig.
-- Für eine Vorschau wähle **Manuelle Kalibrierung → Kalibrierung starten** und sende das Formular ab. Ohne früheres Ergebnis siehst du nur die neuen Werte. Andernfalls kannst du die Referenzleistung bei denselben drei Schätzwerten vergleichen. **Typischer Fehler** zeigt den Median der absoluten Abweichungen von der tatsächlichen Leistung. Beide Ergebnisse verwenden dieselben gültigen Messwerte. Sinkt die Referenzleistung stark, prüfe auch bei kleinerem Fehler, ob Verschattung oder eine Leistungsbegrenzung vorlag.
-- Bestätige **Dieses Ergebnis verwenden** oder ändere mit **Zurück** die Eingaben. Schlägt ein weiterer Versuch fehl, bleibt deine bisherige Auswahl erhalten.
+- Wähle **Speichern** und sende das Formular ab. Beim Wechsel zur manuellen Kalibrierung bleibt ein gültiges automatisches Ergebnis erhalten. Andernfalls wird das letzte manuelle Ergebnis wiederhergestellt, falls vorhanden. Dazu ist kein Verlauf nötig.
+- Für eine Vorschau bestätige **Manuelle Kalibrierung → Kalibrierung starten**. Hier sind **10 Tage** voreingestellt. Ohne früheres Ergebnis siehst du nur die neuen Werte.
 
-> ![Speichern, Kalibrierung starten, Zurück und Abbrechen unter Aktion](docs/images/ecomain-solar-calibration-save.jpg)
+> ![Manuelle Kalibrierung mit einem Zeitraum von 10 Tagen und der Auswahl Kalibrierung starten](docs/images/ecomain-solar-calibration-save.jpg)
 
-Wähle unter **Gerät konfigurieren** die Option **Fertigstellen** und sende das Formular ab, um die Auswahl zu übernehmen. **Abbrechen** lässt die aktive Kalibrierung unverändert.
+Die folgende Vorschau stammt aus einem anderen Durchlauf über **7 Tage**. **Typischer Fehler** zeigt den Median der absoluten Abweichungen zwischen Referenzleistung und tatsächlicher Leistung. Für dieselben **6 gültigen Tage** beträgt er **60 W** bei der aktuellen und **12 W** bei der neuen Kalibrierung. Sinkt die Referenzleistung stark, prüfe, ob Verschattung oder eine Leistungsbegrenzung vorlag.
+
+> ![Änderungen der Referenzleistung um −120 W, −60 W und +60 W mit der Auswahl Dieses Ergebnis verwenden](docs/images/ecomain-solar-calibration-result.jpg)
+
+Bestätige **Dieses Ergebnis verwenden** oder ändere mit **Zurück** die Eingaben. Schlägt ein weiterer Versuch fehl, bleibt deine bisherige Auswahl erhalten.
+
+Nach **Speichern** oder **Dieses Ergebnis verwenden** ist unter **Gerät konfigurieren** bereits **Fertigstellen** ausgewählt. Sende das Formular ab, um die Änderung zu übernehmen. **Abbrechen** lässt die aktive Kalibrierung unverändert.
 
 > ![Fertigstellen unter Gerät konfigurieren ausgewählt](docs/images/ecomain-settings-finish.jpg)
 
 #### Messwerte prüfen
 
-Öffne die Einstellungen erneut. Du siehst **Gültige Tage**, **Letzte Kalibrierung** und **Beispiele für die Referenzleistung**. Bestätigt ecoMain geänderte PV-Einstellungen oder Wechselrichterkanäle, bleibt ein vorhandenes manuelles Ergebnis aktiv. Ein Hinweis empfiehlt dann eine erneute Kalibrierung.
+Öffne die Einstellungen erneut, um das aktive Ergebnis zu prüfen. Hier gilt weiterhin die automatische Kalibrierung. Ihr typischer Fehler von **24 W** beruht auf den ursprünglichen **8 gültigen Tagen von 10**. Nach Änderungen an PV-Einstellungen oder Wechselrichterkanälen bleibt ein manuelles Ergebnis aktiv. Ein Hinweis empfiehlt dann eine erneute Kalibrierung.
 
 > ![Automatische Kalibrierung mit 8 gültigen Tagen von 10, 5.400 W Referenzleistung bei geschätzten 6.000 W und 24 W typischem Fehler](docs/images/ecomain-solar-calibration-status.jpg)
 
----
+Öffne die Geräteseite von **ecoSolarMonitor**, um die optimierbare Leistung abzulesen. Beide Kalibrierungsmethoden zeigen auch die Referenzleistung an.
 
 > ![Alle 14 Messgrößen sowie 5.400 W Referenzleistung und 1.200 W optimierbare Leistung](docs/images/ecomain-solar-baseline-entities.jpg)
 
-In beiden Kalibrierungsmodi sind die berechneten Sensoren **nicht verfügbar**, wenn ein aktueller Leistungswert oder ein gültiges Ergebnis fehlt. Bei **Manuelle Kalibrierung ausstehend** starte die Kalibrierung und übernimm das Ergebnis. Erreicht oder übersteigt die tatsächliche Leistung den Vergleichswert, sind **0 W** optimierbare Leistung korrekt. Negative Messwerte zählen dabei als 0 W.
+In beiden Kalibrierungsmodi sind die berechneten Sensoren **nicht verfügbar**, wenn ein aktueller Leistungswert oder ein gültiges Ergebnis fehlt. Bei **Manuelle Kalibrierung ausstehend** starte die Kalibrierung und übernimm das Ergebnis.
 
 ### Wirkleistung umrechnen oder eine zusätzliche Entität entfernen
 
@@ -357,26 +368,26 @@ Wähle unter **Nächste Aktion** die Option **Entität für Wirkleistung hinzuf�
 
 Zum Löschen wählst du **Zusätzliche Entität entfernen** und die gewünschte Entität. Wähle **Weiter** und sende das Formular ab. **Zurück** oder **Abbrechen** hebt die ausstehende Auswahl auf. Übernimm die Änderungen im Menü mit **Fertigstellen**.
 
-> ![ecoMain: Choose the extra entity to remove from the dropdown](docs/images/ecomain-remove-entity.jpg)
+> ![Die Liste der zu entfernenden Entitäten enthält L1 power magnitude](docs/images/ecomain-remove-entity.jpg)
 
 ### Benutzerdefinierte Formelentitäten
 
 Erstelle Sensoren aus Messwerten, etwa die Differenz oder den Mittelwert zweier Wirkleistungswerte. Das folgende Beispiel erstellt einen eigenen Formelsensor. Für die integrierte [optimierbare Leistung](#solar-power) brauchst du keine Formel.
 
 1. Aktiviere die benötigten Messgrößen unter **Messgrößen**, dann wähle **Formelentität hinzufügen**.
-2. Gib einen Namen ein und wähle **Ergebnistyp / Einheit**.
+2. Gib unter **Einstellungen der Formelentität** einen Namen ein und wähle **Ergebnistyp / Einheit**.
 3. Wähle unter **Quellentitäten auswählen** mindestens eine Quelle. Die Quellen sind nach Messgröße gruppiert; du kannst Gruppen kombinieren.
 4. Gib unter **Formelausdruck** die Formel mit den angezeigten Variablen `a`, `b` usw. ein und prüfe die Ergebniseinheit.
 
 Die Leistungswerte des ecoSolarMonitor findest du unter **Wirkleistung (W)**. Die kumulierte Energie und die Tageswerte für gestern und heute findest du unter **Wirkenergie (Kumuliert, Wh)**. Bestrahlungsstärke, Modultemperatur, Neigungswinkel und Performance Ratio haben eigene Gruppen. Die Optionen zeigen tatsächliche Namen und Einheiten, etwa `solar_today_actual_energy (Wh)`.
 
-Beim Fortfahren von der Quellenseite wird der bisherige Ausdruck gelöscht, auch beim Bearbeiten. Gib ihn erneut ein. Für Ergebnisse ohne Einheit wähle **Zahl (Ohne Einheit)**.
+Prüfe nach der Quellenauswahl die Zuordnung der Variablen und gib den Ausdruck erneut ein, auch beim Bearbeiten. Für Ergebnisse ohne Einheit wähle **Zahl (Ohne Einheit)**.
 
 > ![ecoMain: Extra Entities with Add Formula Entity selected](docs/images/ecomain-formula-add.jpg)
 
 ---
 
-> ![ecoMain: Add Formula Entity with name and result type/unit](docs/images/ecomain-formula-setup.jpg)
+> ![Einstellungen der Formelentität mit dem Namen Solar power difference und Wirkleistung (W) als Ergebnistyp](docs/images/ecomain-formula-setup.jpg)
 
 ---
 
@@ -410,21 +421,21 @@ Beim Fortfahren von der Quellenseite wird der bisherige Ausdruck gelöscht, auch
 
 ---
 
-> ![An expanded channel showing its phase and current transformer](docs/images/ecomain-channel-configuration.jpg)
+> ![Kanal 1 des ecoMain mit Phase L1 und einem Stromwandler für 100 A](docs/images/ecomain-channel-configuration.jpg)
 
 #### ecoSolarMonitor-Konfiguration
 
 Diese Seite benötigt Firmware ab Version 140 und erscheint, sobald du **ecoSolarMonitor** auswählst.
 
 1. Gib **Gesamtmaximalleistung bei STC** als ganze Zahl in **W** ein.
-2. Gib **Temperaturkoeffizient von Pmax** des Moduls in **%/°C** mit höchstens drei Nachkommastellen ein.
+2. Trage unter **Temperaturkoeffizient von Pmax** den Wert aus dem Moduldatenblatt in **%/°C** mit höchstens drei Nachkommastellen ein.
 3. Wähle die Wechselrichterkanäle **Kanal 1** bis **Kanal 10** in den Listen **ecoMain, ecoSub 1, ecoSub 2, ecoSub 3**.
 4. Eine leere Liste löscht die Wechselrichterkanäle dieser Gruppe.
 5. Wähle **Speichern** und anschließend im Menü **Fertigstellen**.
 
-> ![ecoSolarMonitor: Configuration example with PV capacity (W), Pmax temperature coefficient (%/°C) and inverter channels](docs/images/ecomain-solar-configuration.jpg)
+> ![ecoSolarMonitor mit 10.000 W, −0,35 %/°C und den ecoMain-Kanälen 1 bis 3](docs/images/ecomain-solar-configuration.jpg)
 
-> **Gespeicherte Geräteeinstellungen gelten sofort. Ein späteres Abbrechen der Konfiguration macht sie nicht rückgängig.**
+> **Kanal- und PV-Einstellungen gelten sofort nach dem Speichern. Mit Zurück oder Abbrechen kannst du sie nicht rückgängig machen.**
 
 ## Gerätenamen
 

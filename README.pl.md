@@ -55,7 +55,7 @@ Skorzystaj z oficjalnego przewodnika HACS:
 
 ## Dodawanie integracji w Home Assistant
 
-W polu **Działanie** wybierz **Dalej**, **Zapisz**, **Wstecz** lub **Anuluj**, a następnie prześlij formularz. W menu wybierz funkcję przez **Następna akcja**, a na końcu **Zakończ**, aby zapisać konfigurację.
+Wybierz opcję w polu **Działanie** lub **Następna akcja** i prześlij formularz. W menu ecoMain zatwierdź **Zakończ**, aby zastosować zmiany.
 
 Konfigurację ecoMain można rozpocząć na dwa sposoby:
 
@@ -114,12 +114,12 @@ ecoMain udostępnia **Automatyczne wykrywanie (lokalnie)**, **Konfiguracja ręcz
 Dla ecoMain i Home Assistant w tej samej sieci LAN, która zezwala na mDNS:
 
 1. Rozpocznij przez **Dodaj integrację → enecess → ecoMain → Automatyczne wykrywanie (lokalnie)** albo **Dodaj** na karcie wykrytego ecoMain.
-2. Jeśli pojawi się lista urządzeń, wybierz ecoMain na podstawie numeru seryjnego i adresu IP lub nazwy hosta. Potwierdź dane urządzenia.
+2. Jeśli pojawi się lista, wybierz ecoMain na podstawie numeru seryjnego i adresu, a następnie zatwierdź **Dalej**. Sprawdź dane na ekranie **Potwierdź urządzenie** i prześlij formularz.
 3. W **Konfiguracja urządzenia** wybierz dostępne urządzenia ecoSub lub **ecoSolarMonitor**, które chcesz dodać. W polu **Interwał odpytywania Modbus** wybierz **1, 5, 10, 30 lub 60 sekund** (domyślnie **5 sekund**), a następnie wybierz **Dalej**. Interwał można ustawić także wtedy, gdy żadne urządzenie podrzędne nie jest online.
-4. W **Rodzaje pomiarów** wybierz osobno rodzaje pomiarów dla **ecoSolarMonitor** (jeśli wybrany) i **ecoMain / ecoSub**, a następnie **Zapisz**.
+4. W sekcji **Rodzaje pomiarów** zaznacz łącznie co najmniej jeden rodzaj pomiaru z grup **ecoSolarMonitor** (jeśli wybrano) i **ecoMain / ecoSub**. Następnie wybierz **Zapisz**.
 5. W razie potrzeby skonfiguruj **Dodatkowe encje**, np. aby zmienić znak mocy czynnej, obliczyć jej wartość bezwzględną lub wyznaczyć sumę albo średnią. Na końcu wybierz **Zakończ**.
 
-Jeśli nic nie znaleziono, spróbuj **Konfiguracja ręczna (lokalnie)**. Sprawdź wspólną podsieć / VLAN oraz obsługę multicast / mDNS w routerze.
+Jeśli lista jest pusta, zatwierdź **Spróbuj ponownie**, aby powtórzyć wyszukiwanie. Sprawdź, czy urządzenia są w tej samej podsieci lub sieci VLAN i czy router obsługuje multicast i mDNS. Możesz też wybrać opcję **Konfiguracja ręczna (lokalnie)**.
 
 > ![ecoMain: Automatic Discovery with a discovered device selected](docs/images/ecomain-select-discovered.jpg)
 
@@ -168,8 +168,8 @@ Home Assistant musi mieć dostęp do adresu przez sieć i zaporę. Modbus TCP u�
 Aby odczytywać ecoMain przez **chmurę enecess**, najpierw przypisz urządzenie do konta w **oficjalnej aplikacji enecess (Android / iOS)**. Użyj tej samej nazwy użytkownika i hasła; integracja nie tworzy konta.
 
 1. Wybierz **ecoMain → Logowanie do konta (chmura)** i wpisz **Nazwa użytkownika** oraz **Hasło** z aplikacji.
-2. Wybierz urządzenie z listy rozwijanej **ecoMain główny**. Na następnym ekranie zaznacz urządzenia ecoSub, które chcesz dodać.
-3. Wybierz **Rodzaje pomiarów** i zatwierdź wybór opcją **Zapisz**. W razie potrzeby skonfiguruj **Dodatkowe encje**, a następnie wybierz **Zakończ**.
+2. Wybierz urządzenie z listy **ecoMain główny**. Na ekranie **Potwierdź urządzenie** sprawdź numer seryjny, zaznacz potrzebne urządzenia ecoSub i zatwierdź **Dalej**.
+3. W sekcji **Rodzaje pomiarów** wybierz co najmniej jeden rodzaj pomiaru i zatwierdź **Zapisz**. W razie potrzeby skonfiguruj **Dodatkowe encje**, a następnie zatwierdź **Zakończ**.
 
 Dane chmurowe aktualizują się co około **60 sekund**. Domyślny interwał lokalnego odpytywania przez Modbus wynosi **5 sekund**.
 
@@ -193,7 +193,7 @@ Dane chmurowe aktualizują się co około **60 sekund**. Domyślny interwał lok
 
 ---
 
-> ![ecoMain: Cloud Extra Entities menu with Finish selected](docs/images/ecomain-cloud-extra-entities.jpg)
+> ![Opcja Zakończ w menu Dodatkowe encje podczas konfiguracji w chmurze](docs/images/ecomain-solar-finish.jpg)
 
 ---
 
@@ -208,9 +208,9 @@ ecoPlug obsługuje **tylko chmurę enecess**, bez konfiguracji lokalnej i dodatk
 1. Otwórz **Ustawienia → Urządzenia i usługi → Dodaj integrację** i wybierz **enecess**.
 2. Wybierz **ecoPlug**.
 3. Wpisz nazwę użytkownika i hasło z aplikacji enecess.
-4. Wybierz **jedno lub więcej** gniazdek; każda opcja pokazuje nazwę i numer seryjny.
+4. W polu **Wybierz gniazdka do dodania** zaznacz co najmniej jedno gniazdko. Każda pozycja zawiera nazwę i numer seryjny.
 5. Wybierz **Zapisz** i prześlij formularz. Home Assistant utworzy dla tego konta jeden wpis ecoPlug ze wszystkimi zaznaczonymi gniazdkami.
-6. Aby zmienić wybór, otwórz **Ustawienia → Urządzenia i usługi → enecess → Konfiguruj**. W polu **Wybierz gniazdka, które mają pozostać** zaznacz co najmniej jedno gniazdko i zapisz zmiany.
+6. Aby zmienić wybór, otwórz **Ustawienia → Urządzenia i usługi → enecess** i wybierz **Konfiguruj** obok wpisu ecoPlug. W sekcji **Dostosuj ecoPlug → Wybierz gniazdka, które mają pozostać** zostaw zaznaczone co najmniej jedno gniazdko. Wybierz **Zapisz** i prześlij formularz. Odznaczone gniazdka zostaną usunięte z integracji.
 
 > ![enecess: Add Device with ecoPlug selected](docs/images/ecoplug-select-device-type.jpg)
 
@@ -220,7 +220,7 @@ ecoPlug obsługuje **tylko chmurę enecess**, bez konfiguracji lokalnej i dodatk
 
 ---
 
-> ![ecoPlug: Choose plugs to add and submit with Save selected](docs/images/ecoplug-select.jpg)
+> ![Gniazdko Desk lamp zaznaczone do dodania i wybrana opcja Zapisz](docs/images/ecoplug-select.jpg)
 
 ---
 
@@ -232,7 +232,7 @@ ecoPlug obsługuje **tylko chmurę enecess**, bez konfiguracji lokalnej i dodatk
 
 ---
 
-> ![ecoPlug: Adjust the plugs to keep in this entry](docs/images/ecoplug-selection-options.jpg)
+> ![Na ekranie Dostosuj ecoPlug zaznaczono Desk lamp jako gniazdko do pozostawienia](docs/images/ecoplug-selection-options.jpg)
 
 Każde wybrane gniazdko udostępnia:
 
@@ -242,7 +242,7 @@ Każde wybrane gniazdko udostępnia:
 
 Aktualizacja następuje co około **60 sekund**. Po udanym poleceniu stan docelowy pojawia się od razu; kolejne aktualizacje z chmury określają aktualny stan.
 
-> ![ecoPlug: Switch, cumulative energy in kWh and active power in W](docs/images/ecoplug-entities.jpg)
+> ![Włączone gniazdko Desk lamp z odczytami energii 1,400 kWh i mocy 15,000 W](docs/images/ecoplug-entities.jpg)
 
 ---
 
@@ -300,11 +300,13 @@ Tabele encji wskazują dostępne fazy, sumy i kanały. Chmura oferuje tylko **Mo
 
 ### Moc możliwa do optymalizacji w ecoSolarMonitor
 
-Moc możliwa do optymalizacji wskazuje, o ile watów moc rzeczywista jest niższa od wartości odniesienia. Ustawienie domyślne to **Wyłączone**. Funkcja wymaga lokalnego połączenia z ecoMain z oprogramowaniem w wersji **140 lub nowszej** oraz wybranego urządzenia **ecoSolarMonitor**.
+Moc możliwa do optymalizacji wskazuje, o ile watów moc rzeczywista jest niższa od wartości odniesienia. W obliczeniach bezpośrednich jest nią moc szacowana, a w obu trybach kalibracji moc bazowa. Ustawienie domyślne to **Wyłączone**. Funkcja wymaga lokalnego połączenia z ecoMain z oprogramowaniem w wersji **140 lub nowszej** oraz wybranego urządzenia **ecoSolarMonitor**.
 
-- **Obliczenia bezpośrednie** wykorzystują moc szacowaną jako wartość odniesienia.
-- **Automatyczna kalibracja** na podstawie historii szacuje typową produkcję w bieżących warunkach. To moc bazowa. System próbuje zaktualizować wynik przy uruchomieniu i codziennie o 00:10 czasu lokalnego. Wynik automatyczny wygasa po siedmiu dniach.
-- **Kalibracja ręczna** pozwala zachować wynik z okresu normalnej produkcji. Moc bazowa nadal zmienia się wraz z bieżącą mocą szacowaną. Wynik nie wygasa i pozostaje w użyciu po ponownym uruchomieniu lub usunięciu historii.
+- W trybie **Obliczenia bezpośrednie** od bieżącej mocy szacowanej odejmuje się moc rzeczywistą. Nie potrzeba kalibracji ani historii. Możesz pominąć ustawienia historii.
+- **Automatyczna kalibracja** na podstawie historii szacuje typową moc w bieżących warunkach (**moc bazową**). Home Assistant próbuje aktualizować wynik przy uruchomieniu i codziennie o 00:10 czasu lokalnego. Wynik wygasa po siedmiu dniach.
+- **Kalibracja ręczna** zachowuje wybrany wynik. Nie aktualizuje się on automatycznie i nie wygasa. Moc bazowa nadal zmienia się wraz z bieżącą mocą szacowaną.
+
+Wszystkie trzy metody traktują ujemną moc rzeczywistą jako **0 W**. Gdy moc rzeczywista osiąga lub przekracza wartość odniesienia, moc możliwa do optymalizacji wynosi **0 W**.
 
 Panel pokazuje **dane symulowane**. O 13:00 moc rzeczywista wynosi 4 200 W. Dla mocy szacowanej 6 000 W obliczenia bezpośrednie dają **1 800 W**. Przy mocy bazowej 5 400 W zielona linia kończy się na poziomie **1 200 W**. Szczyt około 10:00 odpowiada chwilowemu spadkowi mocy rzeczywistej.
 
@@ -319,35 +321,44 @@ Panel pokazuje **dane symulowane**. O 13:00 moc rzeczywista wynosi 4 200 W. Dla 
 
 ---
 
+> ![Wybrano Obliczenia bezpośrednie, bieżący stan to nadal Wyłączone, ustawienia historii są widoczne](docs/images/ecomain-solar-direct.jpg)
+
+---
+
 > ![Wybrano automatyczną kalibrację, bieżący stan to nadal Wyłączone](docs/images/ecomain-solar-calibration.jpg)
 
-Do nowej kalibracji potrzebna jest historia obu pomiarów w Home Assistant Recorder. Pole **Okres historii** pozwala wybrać limit systemowy oraz te z okresów **3, 7 i 14 dni**, które są krótsze od limitu. Kalibracja wykorzystuje pary pięciominutowych statystyk sprzed godziny 00:00 bieżącego dnia w strefie czasowej Home Assistant. Ustaw **Początek**, aby pominąć starsze dane. Opcja **Wyczyść czas rozpoczęcia przy zapisie** usuwa to ograniczenie. W trybie ręcznym zmiany dotyczą kolejnej kalibracji.
+Nowa kalibracja korzysta z historii mocy szacowanej i rzeczywistej w Home Assistant. W polu **Okres historii** możesz wybrać limit systemowy lub krótszy okres spośród **3, 7 i 14 dni**. Liczą się tylko pary pomiarów z tych samych pięciominutowych przedziałów sprzed początku dzisiejszego dnia. Ustaw **Początek**, aby pominąć starsze dane. Opcja **Wyczyść czas rozpoczęcia przy zapisie** usuwa to ograniczenie. W trybie ręcznym zmiany dotyczą kolejnej kalibracji.
 
 > ![Okresy 3 i 7 dni oraz limit systemowy 10 dni](docs/images/ecomain-solar-history-period.jpg)
 
 #### Zachowaj wynik lub sprawdź nowy
 
-- Wybierz **Zapisz** i prześlij formularz. Po przejściu na tryb ręczny zachowasz bieżący wynik automatyczny, jeśli jest nadal ważny. W przeciwnym razie system przywróci ostatni wynik ręczny. Historia nie jest do tego potrzebna.
-- Aby zobaczyć podgląd, wybierz **Kalibracja ręczna → Uruchom kalibrację** i prześlij formularz. Jeśli nie ma wcześniejszego wyniku, w podglądzie zobaczysz tylko nowe wartości. W przeciwnym razie porównaj moc bazową dla tych samych trzech wartości mocy szacowanej. **Typowy błąd** to mediana bezwzględnych różnic między mocą bazową a rzeczywistą. Oba wyniki korzystają z tych samych prawidłowych danych. Jeśli moc bazowa znacznie spadła, sprawdź zacienienie i ograniczenia mocy, nawet gdy błąd zmalał.
-- Zatwierdź **Użyj tego wyniku** lub wybierz **Wstecz**, aby zmienić ustawienia. Nieudana próba zachowuje poprzedni wybór.
+- Wybierz **Zapisz** i prześlij formularz. Po przejściu na tryb **Kalibracja ręczna** zachowasz ważny wynik automatyczny. W przeciwnym razie system przywróci ostatni wynik ręczny, jeśli jest dostępny. Zachowanie wyniku nie wymaga historii.
+- Aby zobaczyć podgląd, zatwierdź **Kalibracja ręczna → Uruchom kalibrację**. W tym przykładzie domyślny okres to **10 dni**. Jeśli nie ma wcześniejszego wyniku, zobaczysz tylko nowe wartości.
 
-> ![Dostępne działania to Zapisz, Uruchom kalibrację, Wstecz i Anuluj](docs/images/ecomain-solar-calibration-save.jpg)
+> ![Kalibracja ręczna z okresem 10 dni i wybraną opcją Uruchom kalibrację](docs/images/ecomain-solar-calibration-save.jpg)
 
-Na ekranie **Konfiguracja urządzenia** wybierz **Zakończ** i prześlij formularz, aby zastosować wybór. **Anuluj** pozostawia aktywną kalibrację bez zmian.
+Poniżej widać podgląd innej kalibracji z okresu **7 dni**. **Typowy błąd** to mediana bezwzględnych różnic między mocą bazową a rzeczywistą. Dla tych samych **6 dni z prawidłowymi danymi** wynosi **60 W** dla bieżącej kalibracji i **12 W** dla nowej. Jeśli moc bazowa znacznie spadła, sprawdź zacienienie i ograniczenia mocy.
+
+> ![Zmiany mocy bazowej o −120 W, −60 W i +60 W oraz wybrana opcja Użyj tego wyniku](docs/images/ecomain-solar-calibration-result.jpg)
+
+Zatwierdź **Użyj tego wyniku** lub wybierz **Wstecz**, aby zmienić ustawienia. Jeśli kolejna próba się nie powiedzie, poprzedni wybór pozostanie w mocy.
+
+Po zatwierdzeniu **Zapisz** lub **Użyj tego wyniku** wrócisz do ekranu **Konfiguracja urządzenia** z wybraną opcją **Zakończ**. Prześlij formularz, aby zastosować zmiany. **Anuluj** pozostawia aktywną kalibrację bez zmian.
 
 > ![Wybrano Zakończ na ekranie Konfiguracja urządzenia](docs/images/ecomain-settings-finish.jpg)
 
 #### Sprawdź odczyty
 
-Otwórz ponownie ustawienia, aby zobaczyć **Dni z prawidłowymi danymi**, **Ostatnia kalibracja** i **Przykłady mocy bazowej**. Gdy ecoMain potwierdzi zmianę parametrów instalacji fotowoltaicznej lub kanałów falownika, dotychczasowy wynik ręczny pozostanie aktywny i pojawi się zalecenie ponownej kalibracji.
+Otwórz ponownie ustawienia, aby sprawdzić aktywny wynik. Tutaj nadal działa kalibracja automatyczna. Jej typowy błąd **24 W** pochodzi z pierwotnego okresu **10 dni**, z których **8** zawierało prawidłowe dane. Po zmianie parametrów instalacji lub kanałów falownika wynik ręczny pozostaje aktywny i pojawia się zalecenie ponownej kalibracji.
 
 > ![Automatyczna kalibracja z 8 prawidłowymi dniami na 10, mocą bazową 5 400 W przy szacowanej 6 000 W i typowym błędem 24 W](docs/images/ecomain-solar-calibration-status.jpg)
 
----
+Otwórz stronę urządzenia **ecoSolarMonitor**, aby odczytać moc możliwą do optymalizacji. W obu trybach kalibracji zobaczysz też moc bazową.
 
 > ![Wszystkie 14 pomiarów oraz moc bazowa 5 400 W i moc możliwa do optymalizacji 1 200 W](docs/images/ecomain-solar-baseline-entities.jpg)
 
-W obu trybach kalibracji czujniki są **niedostępne**, gdy brakuje jednego z bieżących odczytów lub ważnego wyniku. Przy stanie **Oczekiwanie na kalibrację ręczną** uruchom kalibrację i zaakceptuj wynik. Gdy moc rzeczywista osiąga lub przekracza wartość odniesienia, **0 W** jest prawidłowym wynikiem dla mocy możliwej do optymalizacji. Ujemną moc rzeczywistą traktuje się w obliczeniach jako 0 W.
+W obu trybach kalibracji czujniki są **niedostępne**, gdy brakuje jednego z bieżących odczytów lub ważnego wyniku. Przy stanie **Oczekiwanie na kalibrację ręczną** uruchom kalibrację i zaakceptuj wynik.
 
 ### Przekształcanie mocy czynnej i usuwanie dodatkowych encji
 
@@ -357,26 +368,26 @@ W polu **Następna akcja** wybierz **Dodaj encję mocy czynnej (zmiana znaku lub
 
 Aby usunąć encję, wybierz **Usuń dodatkową encję**, wskaż encję i prześlij formularz z opcją **Dalej**. Wybranie **Wstecz** lub **Anuluj** czyści bieżące zaznaczenie. W menu wybierz **Zakończ**, aby zastosować zmiany.
 
-> ![ecoMain: Choose the extra entity to remove from the dropdown](docs/images/ecomain-remove-entity.jpg)
+> ![Lista dodatkowych encji do usunięcia z pozycją L1 power magnitude](docs/images/ecomain-remove-entity.jpg)
 
 ### Własne encje formuł
 
 Twórz czujniki z pomiarów, np. różnicę lub średnią dwóch wartości mocy czynnej. Poniższy przykład tworzy osobny czujnik za pomocą formuły. Wbudowana funkcja [mocy możliwej do optymalizacji](#solar-power) działa bez formuły.
 
 1. Włącz potrzebne rodzaje pomiarów w **Rodzaje pomiarów**, potem wybierz **Dodaj encję formuły**.
-2. Podaj nazwę i wybierz **Typ wyniku / jednostka**.
+2. Na ekranie **Ustawienia encji formuły** podaj nazwę i wybierz **Typ wyniku / jednostka**.
 3. W **Wybierz encje źródłowe** wybierz co najmniej jedno źródło. Źródła są grupowane według pomiaru i można łączyć różne grupy.
 4. Wypełnij **Wyrażenie** zmiennymi `a`, `b` itd. pokazanymi na stronie i sprawdź jednostkę wyniku.
 
 Odczyty mocy ecoSolarMonitor znajdziesz w grupie **Moc Czynna (W)**, a energię skumulowaną oraz energię za wczoraj i dziś w grupie **Energia Czynna (Skumulowana, Wh)**. Promieniowanie, temperatura modułu, nachylenie i współczynnik wydajności mają osobne grupy. Opcje pokazują rzeczywiste nazwy i jednostki, np. `solar_today_actual_energy (Wh)`.
 
-Przejście dalej ze strony źródeł usuwa poprzednie wyrażenie, także przy edycji. Wpisz je ponownie. Dla wyniku bez jednostki wybierz opcję **Liczba (Bez Jednostki)**.
+Po wybraniu źródeł sprawdź przypisanie zmiennych i ponownie wpisz wyrażenie, także podczas edycji. Dla wyniku bez jednostki wybierz opcję **Liczba (Bez Jednostki)**.
 
 > ![ecoMain: Extra Entities with Add Formula Entity selected](docs/images/ecomain-formula-add.jpg)
 
 ---
 
-> ![ecoMain: Add Formula Entity with name and result type/unit](docs/images/ecomain-formula-setup.jpg)
+> ![Ustawienia encji formuły z nazwą Solar power difference i typem wyniku Moc czynna (W)](docs/images/ecomain-formula-setup.jpg)
 
 ---
 
@@ -410,21 +421,21 @@ Otwórz **Konfiguruj → Konfiguracja urządzenia** i wybierz **Konfiguracja kan
 
 ---
 
-> ![An expanded channel showing its phase and current transformer](docs/images/ecomain-channel-configuration.jpg)
+> ![Kanał 1 urządzenia ecoMain z fazą L1 i przekładnikiem prądowym 100 A](docs/images/ecomain-channel-configuration.jpg)
 
 #### Konfiguracja ecoSolarMonitor
 
 Ta strona wymaga oprogramowania w wersji 140 lub nowszej i pojawia się po wybraniu **ecoSolarMonitor**.
 
 1. Wpisz **Łączna moc maksymalna w STC** w **W**, jako liczbę całkowitą.
-2. Wpisz **Współczynnik temperaturowy Pmax** modułu w **%/°C**, z maksymalnie trzema miejscami po przecinku.
+2. W polu **Współczynnik temperaturowy Pmax** wpisz wartość z karty katalogowej modułu w **%/°C**, z maksymalnie trzema miejscami po przecinku.
 3. Wybierz kanały falownika od **Kanał 1** do **Kanał 10** z list **ecoMain, ecoSub 1, ecoSub 2, ecoSub 3**.
 4. Pusta lista usuwa kanały falownika danej grupy.
 5. Wybierz **Zapisz**, a po powrocie do menu **Zakończ**.
 
-> ![ecoSolarMonitor: Configuration example with PV capacity (W), Pmax temperature coefficient (%/°C) and inverter channels](docs/images/ecomain-solar-configuration.jpg)
+> ![Ustawienia ecoSolarMonitor z mocą 10 000 W, współczynnikiem −0,35 %/°C i kanałami 1–3 urządzenia ecoMain](docs/images/ecomain-solar-configuration.jpg)
 
-> **Zapisane ustawienia urządzenia działają natychmiast. Późniejsze anulowanie konfiguracji ich nie cofa.**
+> **Ustawienia kanałów i instalacji fotowoltaicznej obowiązują od razu po zapisaniu. Opcje Wstecz i Anuluj nie cofają zapisanych zmian.**
 
 ## Nazwy urządzeń
 
