@@ -4,10 +4,12 @@ from collections.abc import Mapping
 from contextlib import suppress
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from math import isfinite
 from typing import Literal
 
 from ..const import CONF_ECOMAIN_SOLAR_DEVICE_INDEX, CONST_SOLAR_CALIBRATION
 from ..model import RegisterSpec
+from .calibration import Calibration, Fit
 
 # Measurement: address, width, scale, signed, kind.
 _SOLAR_LAYOUT = {
@@ -31,6 +33,108 @@ DEFAULT_SOLAR_MEASUREMENTS = SOLAR_MEASUREMENTS[:5]
 
 type CalibrationMode = Literal["off", "direct", "auto"]
 type CalibrationPeriod = Literal["3", "7", "14", "system"]
+
+
+@dataclass(frozen=True)
+class CalibrationResult:
+    """Keep the fitted line and the history that produced it together."""
+
+    line: Calibration
+    updated_at: datetime
+    valid_days: int
+    period: CalibrationPeriod
+    effective_days: int
+    since: datetime | None
+    reference_w: float
+    error_w: float
+
+    def as_dict(self) -> dict[str, str | float | int | None]:
+        """Persist the original precision without samples or comparison statistics."""
+        return {
+            "slope": self.line.slope,
+            "offset_w": self.line.offset_w,
+            "updated_at": self.updated_at.astimezone(UTC).isoformat(),
+            "valid_days": self.valid_days,
+            "period": self.period,
+            "effective_days": self.effective_days,
+            "since": self.since.astimezone(UTC).isoformat() if self.since else None,
+            "reference_w": self.reference_w,
+            "error_w": self.error_w,
+        }
+
+
+def _utc_timestamp(value: object) -> datetime | None:
+    """Decode a UTC timestamp from a stored calibration result."""
+    if isinstance(value, str):
+        with suppress(ValueError):
+            stamp = datetime.fromisoformat(value)
+            if stamp.tzinfo == UTC:
+                return stamp
+    return None
+
+
+def result_from_storage(value: object, *, now: datetime) -> CalibrationResult | None:
+    """Validate a stored result independently of the current Recorder policy."""
+    if not isinstance(value, Mapping):
+        return None
+    slope, offset = value.get("slope"), value.get("offset_w")
+    reference, error = value.get("reference_w"), value.get("error_w")
+    valid, days = value.get("valid_days"), value.get("effective_days")
+    period = value.get("period")
+    updated = _utc_timestamp(value.get("updated_at"))
+    raw_since = value.get("since")
+    since = _utc_timestamp(raw_since)
+    if (
+        not all(
+            type(number) in (int, float) and isfinite(number)
+            for number in (slope, offset, reference, error)
+        )
+        or slope <= 0
+        or reference <= 0
+        or error < 0
+        or type(valid) is not int
+        or type(days) is not int
+        or not 0 < valid <= days
+        or period not in ("3", "7", "14", "system")
+        or (period != "system" and days > int(period))
+        or updated is None
+        or updated > now
+        or (raw_since is not None and (since is None or since > updated))
+    ):
+        return None
+    return CalibrationResult(
+        line=Calibration(slope, offset),
+        updated_at=updated,
+        valid_days=valid,
+        period=period,
+        effective_days=days,
+        since=since,
+        reference_w=reference,
+        error_w=error,
+    )
+
+
+def result_from_fit(
+    fit: Fit,
+    *,
+    period: CalibrationPeriod,
+    days: int,
+    since: datetime | None,
+    updated_at: datetime,
+) -> CalibrationResult | None:
+    """Capture statistics and scope for one successful fit."""
+    if fit.line is None or fit.error_w is None:
+        return None
+    return CalibrationResult(
+        line=fit.line,
+        updated_at=updated_at,
+        valid_days=fit.valid_days,
+        period=period,
+        effective_days=days,
+        since=since,
+        reference_w=fit.reference_w,
+        error_w=fit.error_w,
+    )
 
 
 @dataclass(frozen=True)

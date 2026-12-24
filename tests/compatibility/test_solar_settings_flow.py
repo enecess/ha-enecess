@@ -126,7 +126,7 @@ class SolarSettingsFlowTests(runtime_fixture.RealHARuntimeFixture):
             self.enterContext(
                 patch.object(module, "recorder_retention", return_value=history.Retention(10, True))
             )
-        self.read = self.enterContext(patch.object(solar, "async_read_samples", return_value=trace()))
+        self.read = self.enterContext(patch.object(history, "async_read_samples", return_value=trace()))
         self.changed_at = NOW.astimezone(UTC).replace(microsecond=123456)
         self.enterContext(patch.object(dt_util, "DEFAULT_TIME_ZONE", UTC))
         clock = self.enterContext(patch.object(solar, "dt_util"))

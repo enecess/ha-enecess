@@ -10,7 +10,7 @@ from homeassistant.config_entries import current_entry
 from homeassistant.helpers.storage import Store
 
 from custom_components import enecess
-from custom_components.enecess.ecomain.solar import runtime as solar
+from custom_components.enecess.ecomain.solar import history, runtime as solar
 from custom_components.enecess.ecomain.selection import calibration_keys
 from custom_components.enecess.ecomain.solar.calibration import Calibration, Sample, fit_power
 from custom_components.enecess.ecomain.solar.history import Retention
@@ -50,7 +50,7 @@ class SolarCalibrationRuntimeTests(RealHARuntimeFixture):
             patch.object(solar, "recorder_retention", return_value=Retention(10, True))
         )
         self.read = self.enterContext(
-            patch.object(solar, "async_read_samples", return_value=trace())
+            patch.object(history, "async_read_samples", return_value=trace())
         )
         self.daily = self.enterContext(patch.object(solar, "async_track_time_change"))
         self.expiry = self.enterContext(patch.object(solar, "async_track_point_in_utc_time"))
@@ -82,7 +82,7 @@ class SolarCalibrationRuntimeTests(RealHARuntimeFixture):
             self.assertNotEqual(get_ident(), loop_thread)
             return fit_power(*args, **kwargs)
 
-        with patch.object(solar, "fit_power", side_effect=fit):
+        with patch.object(history, "fit_power", side_effect=fit):
             runtime = await self.start()
         self.assertEqual((runtime.status, runtime.line, runtime.valid_days), ("ready", LINE, 3))
         last_good_time = NOW.astimezone(UTC)
@@ -108,6 +108,11 @@ class SolarCalibrationRuntimeTests(RealHARuntimeFixture):
         self.assertEqual((runtime.status, runtime.line), ("frozen", LINE))
         self.assertEqual(runtime.reason, "insufficient_history")
         self.assertEqual(runtime.updated_at, last_good_time)
+        self.assertEqual((saved["reference_w"], saved["error_w"]), (4000, 0))
+        self.assertEqual(runtime.active_result.as_dict(), saved)
+        self.assertEqual(runtime.active_result.valid_days, 3)
+        self.assertEqual(runtime.active_result.updated_at, last_good_time)
+        self.assertEqual(runtime.valid_days, 3)
         await self.unload_entry()
 
         self.read.return_value = None
@@ -115,6 +120,7 @@ class SolarCalibrationRuntimeTests(RealHARuntimeFixture):
         self.assertEqual((restored.status, restored.line, restored.valid_days), ("frozen", LINE, 3))
         self.assertEqual(restored.reason, "history_unavailable")
         self.assertEqual(restored.updated_at, last_good_time)
+        self.assertEqual(restored.active_result.as_dict(), saved)
         # The first candidate misses only at half power, the second only at full power.
         for candidate in (trace(1.0, -500), trace(0.7, 300)):
             self.read.return_value = candidate
@@ -126,16 +132,26 @@ class SolarCalibrationRuntimeTests(RealHARuntimeFixture):
 
         self.set_time(NOW + timedelta(days=7))
         self.expiry.call_args.args[1](self.clock.utcnow())
+        self.assertIsNone(restored.active_result)
         self.assertIsNone(restored.line)
         await self.unload_entry()
         self.set_time(NOW + timedelta(days=8))
         expired = await self.start()
+        self.assertIsNone(expired.active_result)
         self.assertIsNone(expired.line)
         self.assertEqual(expired.updated_at, last_good_time)
+        self.assertEqual(expired.reason, "downward_shift")
         self.read.return_value = trace(0.95, -100)
         await expired.async_refresh()
         self.assertEqual((expired.status, expired.line), ("ready", Calibration(0.95, -100)))
         self.assertEqual(expired.updated_at, self.clock.utcnow())
+        self.assertEqual(
+            set(await self.store.async_load()),
+            {
+                "slope", "offset_w", "updated_at", "valid_days", "period",
+                "effective_days", "since", "reference_w", "error_w",
+            },
+        )
         await self.unload_entry()
 
     async def test_implicit_period_survives_recorder_outage_and_rechecks_retention(self):
@@ -377,6 +393,9 @@ class SolarCalibrationRuntimeTests(RealHARuntimeFixture):
             ("valid_days", -1),
             ("slope", 0),
             ("offset_w", "invalid"),
+            ("reference_w", 0),
+            ("reference_w", float("inf")),
+            ("error_w", -1),
             ("updated_at", "2026-02-31T10:00:00+00:00"),
             ("updated_at", "2026-06-04T10:00:00"),
             ("updated_at", "2026-06-05T10:00:00+00:00"),

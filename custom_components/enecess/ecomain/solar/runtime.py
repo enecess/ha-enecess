@@ -3,9 +3,7 @@
 import asyncio
 from collections.abc import Callable
 from contextlib import suppress
-from datetime import UTC, datetime, timedelta
-from functools import partial
-from math import isfinite
+from datetime import datetime, timedelta
 from typing import Literal
 
 from homeassistant.core import HomeAssistant, callback
@@ -18,12 +16,16 @@ from homeassistant.util import dt as dt_util
 
 from ...const import DOMAIN
 from ...runtime import EnecessConfigEntry
-from .calibration import Calibration, fit_power, power_values
-from .history import async_read_samples, history_window, recorder_retention
-from .model import CalibrationOptions
+from .calibration import Calibration, baseline_dropped
+from .history import async_fit_history, recorder_retention
+from .model import (
+    CalibrationOptions,
+    CalibrationResult,
+    result_from_fit,
+    result_from_storage,
+)
 
 _MAX_AGE = timedelta(days=7)
-_MIN_BASELINE_RATIO = 0.9
 
 type _Reason = Literal[
     "insufficient_history", "downward_shift", "history_unavailable", "expired"
@@ -55,6 +57,7 @@ class SolarCalibrationRuntime:
         self._cancel_daily: Callable[[], None] | None = None
         self._cancel_expiry: Callable[[], None] | None = None
         self._task: asyncio.Task[None] | None = None
+        self.active_result: CalibrationResult | None = None
         self.line: Calibration | None = None
         self.status: Literal["learning", "ready", "frozen", "unavailable"] = "learning"
         self.reason: _Reason | None = "insufficient_history"
@@ -73,52 +76,25 @@ class SolarCalibrationRuntime:
         self._schedule()
 
     def _restore(self, stored: object) -> bool:
-        """Validate persisted coefficients and their applicable history scope once."""
-        if not isinstance(stored, dict):
+        """Restore a valid result only within the current Auto history scope."""
+        result = result_from_storage(stored, now=dt_util.utcnow())
+        if result is None or result.since != self._options.since:
             return False
-        slope, offset = stored.get("slope"), stored.get("offset_w")
-        days, valid = stored.get("effective_days"), stored.get("valid_days")
-        stamp = stored.get("updated_at")
-        since = self._options.since
         policy = recorder_retention(self._hass)
         period = self._options.period or (policy.default_period if policy else None)
-        saved_period = stored.get("period")
-        if (
-            not all(
-                type(number) in (int, float) and isfinite(number)
-                for number in (slope, offset)
-            )
-            or slope <= 0
-            or type(days) is not int
-            or type(valid) is not int
-            or not 0 < valid <= days
-            or stored.get("since") != (since.isoformat() if since else None)
-            or not isinstance(stamp, str)
-        ):
-            return False
+        days = result.effective_days
         if period is None:
             # Without Recorder, only a possible first-use default can match.
             if not (
-                (saved_period == "system" and days <= 14)
-                or (saved_period == "14" and days == 14)
+                (result.period == "system" and days <= 14)
+                or (result.period == "14" and days == 14)
             ):
                 return False
-        elif saved_period != period or (
+        elif result.period != period or (
             policy is not None and days != policy.effective_days(period)
         ):
             return False
-        updated = None
-        with suppress(ValueError):
-            updated = datetime.fromisoformat(stamp)
-        if (
-            updated is None
-            or updated.utcoffset() != timedelta(0)
-            or updated > dt_util.utcnow()
-            or (since is not None and updated < since)
-        ):
-            return False
-        self.effective_days = days
-        self._accept(Calibration(slope, offset), updated.astimezone(UTC), valid)
+        self._accept(result)
         return True
 
     @callback
@@ -154,14 +130,15 @@ class SolarCalibrationRuntime:
             coordinator = self._entry.runtime_data.coordinator
             coordinator.async_update_listeners()
 
-    def _accept(self, line: Calibration, updated: datetime, valid_days: int) -> None:
+    def _accept(self, result: CalibrationResult) -> None:
         """Keep an expired reference for detecting continued limiting only."""
-        self._reference = line
-        self.updated_at = updated
-        self.valid_days = valid_days
+        self._reference = result.line
+        self.updated_at = result.updated_at
+        self.valid_days = result.valid_days
+        self.effective_days = result.effective_days
         if self._cancel_expiry is not None:
             self._cancel_expiry()
-        expires = updated + _MAX_AGE
+        expires = result.updated_at + _MAX_AGE
         if expires <= dt_util.utcnow():
             self._expire(expires)
             return
@@ -169,13 +146,15 @@ class SolarCalibrationRuntime:
             self._hass, self._expire, expires
         )
         self.status, self.reason = "ready", None
-        self._publish(line)
+        self.active_result = result
+        self._publish(result.line)
 
     @callback
     def _expire(self, _now: datetime) -> None:
         """Stop publishing an old fit even between daily refreshes."""
         self._cancel_expiry = None
         self.status, self.reason = "learning", "expired"
+        self.active_result = None
         self._publish(None)
 
     def _hold(self, reason: _Reason) -> None:
@@ -208,44 +187,28 @@ class SolarCalibrationRuntime:
             await self.async_remove()
         self.effective_days = days
         since = self._options.since
-        bounds = history_window(now, days, since)
-        if bounds is None:
-            self._hold("insufficient_history")
-            return
-        samples = await async_read_samples(self._hass, self._entry, *bounds)
-        if samples is None:
+        fit = await async_fit_history(
+            self._hass, self._entry, now=now, days=days, since=since
+        )
+        if fit is None:
             self._hold("history_unavailable")
             return
-        fit = await self._hass.async_add_executor_job(
-            partial(fit_power, samples, days=days, zone=now.tzinfo)
+        if self.active_result is None:
+            self.valid_days = fit.valid_days
+        result = result_from_fit(
+            fit, period=period, days=days, since=since, updated_at=dt_util.utcnow()
         )
-        self.valid_days = fit.valid_days
-        candidate = fit.line
-        if candidate is None:
+        if result is None:
             self._hold("insufficient_history")
             return
-        reference = self._reference
-        if reference is not None and any(
-            power_values(w, 0, candidate)[0]
-            < _MIN_BASELINE_RATIO * power_values(w, 0, reference)[0]
-            for w in (fit.reference_w / 2, fit.reference_w)
+        if self._reference is not None and baseline_dropped(
+            result.line, self._reference, result.reference_w
         ):
             self._hold("downward_shift")
             return
 
-        updated = dt_util.utcnow()
-        self._accept(candidate, updated, fit.valid_days)
-        await self._store.async_save(
-            {
-                "slope": candidate.slope,
-                "offset_w": candidate.offset_w,
-                "valid_days": fit.valid_days,
-                "updated_at": updated.isoformat(),
-                "period": period,
-                "effective_days": days,
-                "since": since.isoformat() if since else None,
-            }
-        )
+        self._accept(result)
+        await self._store.async_save(result.as_dict())
 
     async def async_shutdown(self) -> None:
         """Detach timers and finish cancelling the entry's pending work."""
@@ -271,6 +234,7 @@ class SolarCalibrationRuntime:
             self._cancel_expiry()
             self._cancel_expiry = None
         self._reference = None
+        self.active_result = None
         self.updated_at = None
         self.valid_days = 0
         self.effective_days = None

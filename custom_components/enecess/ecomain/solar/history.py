@@ -6,6 +6,7 @@ from asyncio import shield
 from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
+from functools import partial
 from math import isfinite
 from typing import TYPE_CHECKING
 
@@ -14,7 +15,7 @@ from homeassistant.helpers import entity_registry
 from ...const import CONST_ADD_MODE_LOCAL, DOMAIN
 from ..const import CONF_ECOMAIN_SOLAR_DEVICE_INDEX, CONST_ECOMAIN_SERIAL
 from ..identity import sensor_unique_id
-from .calibration import Sample
+from .calibration import Calibration, Fit, Sample, fit_power
 from .model import CalibrationPeriod
 
 if TYPE_CHECKING:
@@ -192,3 +193,22 @@ async def async_read_samples(
         samples.extend(batch)
         start = stop
     return samples
+
+
+async def async_fit_history(
+    hass: HomeAssistant,
+    entry: EnecessConfigEntry,
+    *,
+    now: datetime,
+    days: int,
+    since: datetime | None,
+    comparison: Calibration | None = None,
+) -> Fit | None:
+    """Fit completed history in the local time zone, returning None on read failure."""
+    bounds = history_window(now, days, since)
+    samples = await async_read_samples(hass, entry, *bounds) if bounds else []
+    if samples is None:
+        return None
+    return await hass.async_add_executor_job(
+        partial(fit_power, samples, days=days, zone=now.tzinfo, comparison=comparison)
+    )
