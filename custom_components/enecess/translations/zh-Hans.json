@@ -134,15 +134,14 @@
       },
       "measurement_types": {
         "title": "测量类型",
-        "description": "选择需要查看的测量类型，至少选择一项。",
+        "description": "请至少选择一项测量类型。",
         "data": {
           "measurement_types": "测量类型",
           "flow_action": "操作"
         }
       },
       "extra_formula": {
-        "title": "添加公式实体",
-        "description": "填写实体名称，并选择计算结果的类型和单位。无需单位时，选择“数值（无单位）”。",
+        "title": "公式实体设置",
         "data": {
           "extra_entity_name": "实体名称",
           "extra_formula_result_type": "结果类型 / 单位",
@@ -151,7 +150,7 @@
       },
       "extra_formula_sources": {
         "title": "选择源实体",
-        "description": "选择参与公式计算的源实体，可多选，至少选择一个。",
+        "description": "请至少选择一个源实体。",
         "data": {
           "extra_formula_sources_power": "有功功率 (W)",
           "extra_formula_sources_energy": "有功电能（累计量，Wh）",
@@ -173,7 +172,7 @@
       },
       "extra_formula_expression": {
         "title": "公式表达式",
-        "description": "变量：\n{variables}\n\n- 支持 +、-、*、/、括号及 abs、min、max、round。\n- 示例：`max(a-b,0)`、`(a+b)/2`。\n- 请确认计算结果的单位与所选结果类型一致。",
+        "description": "变量：\n{variables}\n\n- 支持 +、-、*、/、括号及 abs、min、max、round。\n- 示例：`max(a-b,0)`。",
         "data": {
           "extra_formula_expression": "公式表达式",
           "flow_action": "操作"
@@ -185,7 +184,7 @@
           "extra_formula_entity": "公式实体",
           "flow_action": "操作"
         },
-        "description": "选择要编辑的公式实体。编辑时需要重新填写表达式；如需更改结果类型，请新建公式实体。"
+        "description": "编辑时需重新填写表达式。更改结果类型需新建公式实体。"
       },
       "reauth_confirm": {
         "title": "重新验证云端账号",
@@ -198,7 +197,7 @@
       },
       "measurement_types_local": {
         "title": "测量类型",
-        "description": "固件版本：{firmware_version}{firmware_hint}\n\n选择需要查看的测量类型，至少选择一项。",
+        "description": "固件版本：{firmware_version}{firmware_hint}\n\n请至少选择一项测量类型。",
         "data": {
           "measurement_types": "ecoMain / ecoSub",
           "flow_action": "操作",
@@ -327,15 +326,14 @@
       },
       "measurement_types": {
         "title": "测量类型",
-        "description": "选择需要查看的测量类型，至少选择一项。",
+        "description": "请至少选择一项测量类型。",
         "data": {
           "measurement_types": "测量类型",
           "flow_action": "操作"
         }
       },
       "extra_formula": {
-        "title": "添加公式实体",
-        "description": "填写实体名称，并选择计算结果的类型和单位。无需单位时，选择“数值（无单位）”。",
+        "title": "公式实体设置",
         "data": {
           "extra_entity_name": "实体名称",
           "extra_formula_result_type": "结果类型 / 单位",
@@ -344,7 +342,7 @@
       },
       "extra_formula_sources": {
         "title": "选择源实体",
-        "description": "选择参与公式计算的源实体，可多选，至少选择一个。",
+        "description": "请至少选择一个源实体。",
         "data": {
           "extra_formula_sources_power": "有功功率 (W)",
           "extra_formula_sources_energy": "有功电能（累计量，Wh）",
@@ -366,7 +364,7 @@
       },
       "extra_formula_expression": {
         "title": "公式表达式",
-        "description": "变量：\n{variables}\n\n- 支持 +、-、*、/、括号及 abs、min、max、round。\n- 示例：`max(a-b,0)`、`(a+b)/2`。\n- 请确认计算结果的单位与所选结果类型一致。",
+        "description": "变量：\n{variables}\n\n- 支持 +、-、*、/、括号及 abs、min、max、round。\n- 示例：`max(a-b,0)`。",
         "data": {
           "extra_formula_expression": "公式表达式",
           "flow_action": "操作"
@@ -378,11 +376,11 @@
           "extra_formula_entity": "公式实体",
           "flow_action": "操作"
         },
-        "description": "选择要编辑的公式实体。编辑时需要重新填写表达式；如需更改结果类型，请新建公式实体。"
+        "description": "编辑时需重新填写表达式。更改结果类型需新建公式实体。"
       },
       "measurement_types_local": {
         "title": "测量类型",
-        "description": "固件版本：{firmware_version}{firmware_hint}\n\n选择需要查看的测量类型，至少选择一项。",
+        "description": "固件版本：{firmware_version}{firmware_hint}\n\n请至少选择一项测量类型。",
         "data": {
           "measurement_types": "ecoMain / ecoSub",
           "flow_action": "操作",

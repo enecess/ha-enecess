@@ -134,15 +134,14 @@
       },
       "measurement_types": {
         "title": "Tipi di misurazione",
-        "description": "Seleziona le misurazioni che vuoi visualizzare. Scegli almeno un tipo.",
+        "description": "Seleziona almeno un tipo di misurazione.",
         "data": {
           "measurement_types": "Tipi di misurazione",
           "flow_action": "Azione"
         }
       },
       "extra_formula": {
-        "title": "Aggiungi entità formula",
-        "description": "Inserisci il nome dell’entità e scegli il tipo di risultato e la relativa unità. Scegli un numero senza unità se non è necessaria un’unità.",
+        "title": "Impostazioni dell’entità formula",
         "data": {
           "extra_entity_name": "Nome dell’entità",
           "extra_formula_result_type": "Tipo di risultato / unità",
@@ -151,7 +150,7 @@
       },
       "extra_formula_sources": {
         "title": "Seleziona le entità sorgente",
-        "description": "Seleziona le entità sorgente da usare nella formula. Puoi selezionarne più di una; è richiesta almeno una sorgente.",
+        "description": "Seleziona almeno un’entità sorgente.",
         "data": {
           "extra_formula_sources_power": "Potenza Attiva (W)",
           "extra_formula_sources_energy": "Energia Attiva (Cumulativa, Wh)",
@@ -173,7 +172,7 @@
       },
       "extra_formula_expression": {
         "title": "Espressione",
-        "description": "Variabili:\n{variables}\n\n- Supporta +, -, *, /, parentesi, abs, min, max e round.\n- Esempi: `max(a-b,0)`, `(a+b)/2`.\n- Verifica che l’unità del risultato calcolato corrisponda al tipo di risultato selezionato.",
+        "description": "Variabili:\n{variables}\n\n- Supporta +, -, *, /, parentesi, abs, min, max e round.\n- Esempio: `max(a-b,0)`.",
         "data": {
           "extra_formula_expression": "Espressione",
           "flow_action": "Azione"
@@ -185,7 +184,7 @@
           "extra_formula_entity": "Entità formula",
           "flow_action": "Azione"
         },
-        "description": "Seleziona l’entità formula da modificare. Dovrai inserire nuovamente l’espressione. Per cambiare il tipo di risultato, crea una nuova entità formula."
+        "description": "Quando modifichi la formula, inserisci di nuovo l’espressione. Per cambiare il tipo di risultato, crea una nuova entità formula."
       },
       "reauth_confirm": {
         "title": "Autentica nuovamente l'account cloud",
@@ -198,7 +197,7 @@
       },
       "measurement_types_local": {
         "title": "Tipi di misurazione",
-        "description": "Versione firmware: {firmware_version}{firmware_hint}\n\nSeleziona le misurazioni che vuoi visualizzare. Scegli almeno un tipo.",
+        "description": "Versione firmware: {firmware_version}{firmware_hint}\n\nSeleziona almeno un tipo di misurazione.",
         "data": {
           "measurement_types": "ecoMain / ecoSub",
           "flow_action": "Azione",
@@ -327,15 +326,14 @@
       },
       "measurement_types": {
         "title": "Tipi di misurazione",
-        "description": "Seleziona le misurazioni che vuoi visualizzare. Scegli almeno un tipo.",
+        "description": "Seleziona almeno un tipo di misurazione.",
         "data": {
           "measurement_types": "Tipi di misurazione",
           "flow_action": "Azione"
         }
       },
       "extra_formula": {
-        "title": "Aggiungi entità formula",
-        "description": "Inserisci il nome dell’entità e scegli il tipo di risultato e la relativa unità. Scegli un numero senza unità se non è necessaria un’unità.",
+        "title": "Impostazioni dell’entità formula",
         "data": {
           "extra_entity_name": "Nome dell’entità",
           "extra_formula_result_type": "Tipo di risultato / unità",
@@ -344,7 +342,7 @@
       },
       "extra_formula_sources": {
         "title": "Seleziona le entità sorgente",
-        "description": "Seleziona le entità sorgente da usare nella formula. Puoi selezionarne più di una; è richiesta almeno una sorgente.",
+        "description": "Seleziona almeno un’entità sorgente.",
         "data": {
           "extra_formula_sources_power": "Potenza Attiva (W)",
           "extra_formula_sources_energy": "Energia Attiva (Cumulativa, Wh)",
@@ -366,7 +364,7 @@
       },
       "extra_formula_expression": {
         "title": "Espressione",
-        "description": "Variabili:\n{variables}\n\n- Supporta +, -, *, /, parentesi, abs, min, max e round.\n- Esempi: `max(a-b,0)`, `(a+b)/2`.\n- Verifica che l’unità del risultato calcolato corrisponda al tipo di risultato selezionato.",
+        "description": "Variabili:\n{variables}\n\n- Supporta +, -, *, /, parentesi, abs, min, max e round.\n- Esempio: `max(a-b,0)`.",
         "data": {
           "extra_formula_expression": "Espressione",
           "flow_action": "Azione"
@@ -378,11 +376,11 @@
           "extra_formula_entity": "Entità formula",
           "flow_action": "Azione"
         },
-        "description": "Seleziona l’entità formula da modificare. Dovrai inserire nuovamente l’espressione. Per cambiare il tipo di risultato, crea una nuova entità formula."
+        "description": "Quando modifichi la formula, inserisci di nuovo l’espressione. Per cambiare il tipo di risultato, crea una nuova entità formula."
       },
       "measurement_types_local": {
         "title": "Tipi di misurazione",
-        "description": "Versione firmware: {firmware_version}{firmware_hint}\n\nSeleziona le misurazioni che vuoi visualizzare. Scegli almeno un tipo.",
+        "description": "Versione firmware: {firmware_version}{firmware_hint}\n\nSeleziona almeno un tipo di misurazione.",
         "data": {
           "measurement_types": "ecoMain / ecoSub",
           "flow_action": "Azione",

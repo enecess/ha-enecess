@@ -293,6 +293,49 @@ class TranslationCompletenessTests(unittest.TestCase):
                     self.assertIn("有功功率", setup["extra_transform"]["title"])
                     self.assertIn("有功功率", source)
 
+    def test_shared_measurement_and_formula_copy(self):
+        for language in ("de", "en", "fr", "it", "pl", "zh-Hans"):
+            path = ROOT / "translations" / f"{language}.json"
+            resources = json.loads(path.read_text(encoding="utf-8"))
+            actions = resources["selector"]["extra_action"]["options"]
+            for flow in ("config", "options"):
+                with self.subTest(language=language, flow=flow):
+                    steps = resources[flow]["step"]
+                    editor = steps["extra_formula"]
+                    self.assertNotIn(
+                        editor["title"], (actions["add_formula"], actions["edit_formula"])
+                    )
+                    self.assertNotIn("description", editor)
+                    expression = steps["extra_formula_expression"]["description"]
+                    self.assertEqual(placeholders(expression), {"variables"})
+                    self.assertEqual(expression.count("max(a-b,0)"), 1)
+                    self.assertNotIn("(a+b)/2", expression)
+                    syntax = expression.replace("max(a-b,0)", "").replace("\n- ", "")
+                    for token in ("+", "-", "*", "/", "abs", "min", "max", "round"):
+                        self.assertIn(token, syntax)
+
+                    local = steps["measurement_types_local"]["description"]
+                    cloud = steps["measurement_types"]["description"]
+                    self.assertEqual(placeholders(local), {"firmware_version", "firmware_hint"})
+                    self.assertFalse(placeholders(cloud))
+                    self.assertTrue(local.endswith(cloud))
+                    sources = steps["extra_formula_sources"]["description"]
+                    edit = steps["extra_formula_edit"]["description"]
+                    if language == "zh-Hans":
+                        self.assertEqual(editor["title"], "公式实体设置")
+                        self.assertEqual(sources, "请至少选择一个源实体。")
+                        self.assertEqual(cloud, "请至少选择一项测量类型。")
+                        self.assertEqual(edit, "编辑时需重新填写表达式。更改结果类型需新建公式实体。")
+                    elif language == "en":
+                        self.assertEqual(editor["title"], "Formula Entity Settings")
+                        self.assertEqual(sources, "Select at least one source entity.")
+                        self.assertEqual(cloud, "Select at least one measurement type.")
+                        self.assertEqual(
+                            edit,
+                            "Re-enter the expression when editing. "
+                            "To change the result type, create a new formula entity.",
+                        )
+
     def test_formula_labels_match_measurements_and_units(self):
         for language, (reactive, cumulative, increment) in {
             "en": ("Reactive Energy", "Cumulative", "1-Minute Increment"),
@@ -313,6 +356,10 @@ class TranslationCompletenessTests(unittest.TestCase):
                 self.assertEqual(results["energy"], f"{energy} (Wh)")
                 self.assertEqual(results["reactive_energy"], f"{reactive} (varh)")
                 self.assertEqual(results["power_factor"], measurements["power_factor"])
+                if language == "en":
+                    self.assertEqual(results["number"], "Number (No Unit)")
+                elif language == "zh-Hans":
+                    self.assertEqual(results["number"], "数值（无单位）")
                 for key, unit in {
                     "power": "W",
                     "apparent_energy": "VAh",
@@ -350,9 +397,6 @@ class TranslationCompletenessTests(unittest.TestCase):
                                 else f"{label} ({qualifier}, {unit})"
                             )
                             self.assertEqual(sources[f"extra_formula_sources_{key}"], expected)
-                        if language == "en":
-                            self.assertEqual(results["number"], "Number (No Unit)")
-                            self.assertIn(results["number"], steps["extra_formula"]["description"])
 
     def test_retired_channel_phases_label_is_absent(self):
         source = json.loads((ROOT / "strings.json").read_text(encoding="utf-8"))

@@ -134,15 +134,14 @@
       },
       "measurement_types": {
         "title": "Messgrößen",
-        "description": "Wähle die Messgrößen, die du anzeigen möchtest. Wähle mindestens eine aus.",
+        "description": "Wähle mindestens eine Messgröße aus.",
         "data": {
           "measurement_types": "Messgrößen",
           "flow_action": "Aktion"
         }
       },
       "extra_formula": {
-        "title": "Formelentität hinzufügen",
-        "description": "Gib einen Entitätsnamen ein und wähle Ergebnistyp und Einheit. Wähle eine Zahl ohne Einheit, wenn keine Einheit benötigt wird.",
+        "title": "Einstellungen der Formelentität",
         "data": {
           "extra_entity_name": "Entitätsname",
           "extra_formula_result_type": "Ergebnistyp / Einheit",
@@ -151,7 +150,7 @@
       },
       "extra_formula_sources": {
         "title": "Quellentitäten auswählen",
-        "description": "Wähle die Quellentitäten für die Formel. Du kannst mehrere auswählen; mindestens eine ist erforderlich.",
+        "description": "Wähle mindestens eine Quellentität aus.",
         "data": {
           "extra_formula_sources_power": "Wirkleistung (W)",
           "extra_formula_sources_energy": "Wirkenergie (Kumuliert, Wh)",
@@ -173,7 +172,7 @@
       },
       "extra_formula_expression": {
         "title": "Formelausdruck",
-        "description": "Variablen:\n{variables}\n\n- Erlaubt: +, -, *, /, Klammern, abs, min, max und round.\n- Beispiele: `max(a-b,0)`, `(a+b)/2`.\n- Prüfe, ob das berechnete Ergebnis die Einheit des gewählten Ergebnistyps hat.",
+        "description": "Variablen:\n{variables}\n\n- Erlaubt: +, -, *, /, Klammern, abs, min, max und round.\n- Beispiel: `max(a-b,0)`.",
         "data": {
           "extra_formula_expression": "Formelausdruck",
           "flow_action": "Aktion"
@@ -185,7 +184,7 @@
           "extra_formula_entity": "Formelentität",
           "flow_action": "Aktion"
         },
-        "description": "Wähle die Formelentität zum Bearbeiten. Du musst den Ausdruck erneut eingeben. Erstelle eine neue Formelentität, um den Ergebnistyp zu ändern."
+        "description": "Gib beim Bearbeiten den Ausdruck erneut ein. Erstelle eine neue Formelentität, um den Ergebnistyp zu ändern."
       },
       "reauth_confirm": {
         "title": "Cloud-Konto erneut authentifizieren",
@@ -198,7 +197,7 @@
       },
       "measurement_types_local": {
         "title": "Messgrößen",
-        "description": "Firmwareversion: {firmware_version}{firmware_hint}\n\nWähle die Messgrößen, die du anzeigen möchtest. Wähle mindestens eine aus.",
+        "description": "Firmwareversion: {firmware_version}{firmware_hint}\n\nWähle mindestens eine Messgröße aus.",
         "data": {
           "measurement_types": "ecoMain / ecoSub",
           "flow_action": "Aktion",
@@ -327,15 +326,14 @@
       },
       "measurement_types": {
         "title": "Messgrößen",
-        "description": "Wähle die Messgrößen, die du anzeigen möchtest. Wähle mindestens eine aus.",
+        "description": "Wähle mindestens eine Messgröße aus.",
         "data": {
           "measurement_types": "Messgrößen",
           "flow_action": "Aktion"
         }
       },
       "extra_formula": {
-        "title": "Formelentität hinzufügen",
-        "description": "Gib einen Entitätsnamen ein und wähle Ergebnistyp und Einheit. Wähle eine Zahl ohne Einheit, wenn keine Einheit benötigt wird.",
+        "title": "Einstellungen der Formelentität",
         "data": {
           "extra_entity_name": "Entitätsname",
           "extra_formula_result_type": "Ergebnistyp / Einheit",
@@ -344,7 +342,7 @@
       },
       "extra_formula_sources": {
         "title": "Quellentitäten auswählen",
-        "description": "Wähle die Quellentitäten für die Formel. Du kannst mehrere auswählen; mindestens eine ist erforderlich.",
+        "description": "Wähle mindestens eine Quellentität aus.",
         "data": {
           "extra_formula_sources_power": "Wirkleistung (W)",
           "extra_formula_sources_energy": "Wirkenergie (Kumuliert, Wh)",
@@ -366,7 +364,7 @@
       },
       "extra_formula_expression": {
         "title": "Formelausdruck",
-        "description": "Variablen:\n{variables}\n\n- Erlaubt: +, -, *, /, Klammern, abs, min, max und round.\n- Beispiele: `max(a-b,0)`, `(a+b)/2`.\n- Prüfe, ob das berechnete Ergebnis die Einheit des gewählten Ergebnistyps hat.",
+        "description": "Variablen:\n{variables}\n\n- Erlaubt: +, -, *, /, Klammern, abs, min, max und round.\n- Beispiel: `max(a-b,0)`.",
         "data": {
           "extra_formula_expression": "Formelausdruck",
           "flow_action": "Aktion"
@@ -378,11 +376,11 @@
           "extra_formula_entity": "Formelentität",
           "flow_action": "Aktion"
         },
-        "description": "Wähle die Formelentität zum Bearbeiten. Du musst den Ausdruck erneut eingeben. Erstelle eine neue Formelentität, um den Ergebnistyp zu ändern."
+        "description": "Gib beim Bearbeiten den Ausdruck erneut ein. Erstelle eine neue Formelentität, um den Ergebnistyp zu ändern."
       },
       "measurement_types_local": {
         "title": "Messgrößen",
-        "description": "Firmwareversion: {firmware_version}{firmware_hint}\n\nWähle die Messgrößen, die du anzeigen möchtest. Wähle mindestens eine aus.",
+        "description": "Firmwareversion: {firmware_version}{firmware_hint}\n\nWähle mindestens eine Messgröße aus.",
         "data": {
           "measurement_types": "ecoMain / ecoSub",
           "flow_action": "Aktion",

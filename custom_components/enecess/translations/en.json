@@ -134,15 +134,14 @@
       },
       "measurement_types": {
         "title": "Measurement Types",
-        "description": "Select the measurements you want to view. Choose at least one type.",
+        "description": "Select at least one measurement type.",
         "data": {
           "measurement_types": "Measurement Types",
           "flow_action": "Action"
         }
       },
       "extra_formula": {
-        "title": "Add Formula Entity",
-        "description": "Enter an entity name and choose the result type and unit. Select “Number (No Unit)” if no unit is needed.",
+        "title": "Formula Entity Settings",
         "data": {
           "extra_entity_name": "Entity Name",
           "extra_formula_result_type": "Result Type / Unit",
@@ -151,7 +150,7 @@
       },
       "extra_formula_sources": {
         "title": "Select Source Entities",
-        "description": "Select the source entities to use in the formula. You can select multiple entities; at least one is required.",
+        "description": "Select at least one source entity.",
         "data": {
           "extra_formula_sources_power": "Active Power (W)",
           "extra_formula_sources_energy": "Active Energy (Cumulative, Wh)",
@@ -173,7 +172,7 @@
       },
       "extra_formula_expression": {
         "title": "Expression",
-        "description": "Variables:\n{variables}\n\n- Supports +, -, *, /, parentheses, abs, min, max and round.\n- Examples: `max(a-b,0)`, `(a+b)/2`.\n- Check that the calculated result uses the unit of the selected result type.",
+        "description": "Variables:\n{variables}\n\n- Supports +, -, *, /, parentheses, abs, min, max and round.\n- Example: `max(a-b,0)`.",
         "data": {
           "extra_formula_expression": "Expression",
           "flow_action": "Action"
@@ -185,7 +184,7 @@
           "extra_formula_entity": "Formula Entity",
           "flow_action": "Action"
         },
-        "description": "Select the formula entity to edit. You will need to enter the expression again. To change the result type, create a new formula entity."
+        "description": "Re-enter the expression when editing. To change the result type, create a new formula entity."
       },
       "reauth_confirm": {
         "title": "Reauthenticate Cloud Account",
@@ -198,7 +197,7 @@
       },
       "measurement_types_local": {
         "title": "Measurement Types",
-        "description": "Firmware version: {firmware_version}{firmware_hint}\n\nSelect the measurements you want to view. Choose at least one type.",
+        "description": "Firmware version: {firmware_version}{firmware_hint}\n\nSelect at least one measurement type.",
         "data": {
           "measurement_types": "ecoMain / ecoSub",
           "flow_action": "Action",
@@ -327,15 +326,14 @@
       },
       "measurement_types": {
         "title": "Measurement Types",
-        "description": "Select the measurements you want to view. Choose at least one type.",
+        "description": "Select at least one measurement type.",
         "data": {
           "measurement_types": "Measurement Types",
           "flow_action": "Action"
         }
       },
       "extra_formula": {
-        "title": "Add Formula Entity",
-        "description": "Enter an entity name and choose the result type and unit. Select “Number (No Unit)” if no unit is needed.",
+        "title": "Formula Entity Settings",
         "data": {
           "extra_entity_name": "Entity Name",
           "extra_formula_result_type": "Result Type / Unit",
@@ -344,7 +342,7 @@
       },
       "extra_formula_sources": {
         "title": "Select Source Entities",
-        "description": "Select the source entities to use in the formula. You can select multiple entities; at least one is required.",
+        "description": "Select at least one source entity.",
         "data": {
           "extra_formula_sources_power": "Active Power (W)",
           "extra_formula_sources_energy": "Active Energy (Cumulative, Wh)",
@@ -366,7 +364,7 @@
       },
       "extra_formula_expression": {
         "title": "Expression",
-        "description": "Variables:\n{variables}\n\n- Supports +, -, *, /, parentheses, abs, min, max and round.\n- Examples: `max(a-b,0)`, `(a+b)/2`.\n- Check that the calculated result uses the unit of the selected result type.",
+        "description": "Variables:\n{variables}\n\n- Supports +, -, *, /, parentheses, abs, min, max and round.\n- Example: `max(a-b,0)`.",
         "data": {
           "extra_formula_expression": "Expression",
           "flow_action": "Action"
@@ -378,11 +376,11 @@
           "extra_formula_entity": "Formula Entity",
           "flow_action": "Action"
         },
-        "description": "Select the formula entity to edit. You will need to enter the expression again. To change the result type, create a new formula entity."
+        "description": "Re-enter the expression when editing. To change the result type, create a new formula entity."
       },
       "measurement_types_local": {
         "title": "Measurement Types",
-        "description": "Firmware version: {firmware_version}{firmware_hint}\n\nSelect the measurements you want to view. Choose at least one type.",
+        "description": "Firmware version: {firmware_version}{firmware_hint}\n\nSelect at least one measurement type.",
         "data": {
           "measurement_types": "ecoMain / ecoSub",
           "flow_action": "Action",

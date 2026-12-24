@@ -134,15 +134,14 @@
       },
       "measurement_types": {
         "title": "Rodzaje pomiarów",
-        "description": "Wybierz pomiary, które chcesz wyświetlać. Wymagany jest co najmniej jeden typ.",
+        "description": "Wybierz co najmniej jeden rodzaj pomiaru.",
         "data": {
           "measurement_types": "Rodzaje pomiarów",
           "flow_action": "Działanie"
         }
       },
       "extra_formula": {
-        "title": "Dodaj encję formuły",
-        "description": "Podaj nazwę encji i wybierz typ wyniku oraz jednostkę. Jeśli jednostka nie jest potrzebna, wybierz liczbę bez jednostki.",
+        "title": "Ustawienia encji formuły",
         "data": {
           "extra_entity_name": "Nazwa encji",
           "extra_formula_result_type": "Typ wyniku / jednostka",
@@ -151,7 +150,7 @@
       },
       "extra_formula_sources": {
         "title": "Wybierz encje źródłowe",
-        "description": "Wybierz encje źródłowe używane w formule. Możesz wybrać kilka; wymagana jest co najmniej jedna.",
+        "description": "Wybierz co najmniej jedną encję źródłową.",
         "data": {
           "extra_formula_sources_power": "Moc Czynna (W)",
           "extra_formula_sources_energy": "Energia Czynna (Skumulowana, Wh)",
@@ -173,7 +172,7 @@
       },
       "extra_formula_expression": {
         "title": "Wyrażenie",
-        "description": "Zmienne:\n{variables}\n\n- Obsługuje +, -, *, /, nawiasy, abs, min, max i round.\n- Przykłady: `max(a-b,0)`, `(a+b)/2`.\n- Sprawdź, czy jednostka obliczonego wyniku odpowiada wybranemu typowi wyniku.",
+        "description": "Zmienne:\n{variables}\n\n- Obsługuje +, -, *, /, nawiasy, abs, min, max i round.\n- Przykład: `max(a-b,0)`.",
         "data": {
           "extra_formula_expression": "Wyrażenie",
           "flow_action": "Działanie"
@@ -185,7 +184,7 @@
           "extra_formula_entity": "Encja formuły",
           "flow_action": "Działanie"
         },
-        "description": "Wybierz encję formuły do edycji. Konieczne będzie ponowne wpisanie wzoru. Aby zmienić typ wyniku, utwórz nową encję formuły."
+        "description": "Podczas edycji wpisz wyrażenie ponownie. Aby zmienić typ wyniku, utwórz nową encję formuły."
       },
       "reauth_confirm": {
         "title": "Ponowne uwierzytelnienie konta w chmurze",
@@ -198,7 +197,7 @@
       },
       "measurement_types_local": {
         "title": "Rodzaje pomiarów",
-        "description": "Wersja oprogramowania: {firmware_version}{firmware_hint}\n\nWybierz pomiary, które chcesz wyświetlać. Wymagany jest co najmniej jeden typ.",
+        "description": "Wersja oprogramowania: {firmware_version}{firmware_hint}\n\nWybierz co najmniej jeden rodzaj pomiaru.",
         "data": {
           "measurement_types": "ecoMain / ecoSub",
           "flow_action": "Działanie",
@@ -327,15 +326,14 @@
       },
       "measurement_types": {
         "title": "Rodzaje pomiarów",
-        "description": "Wybierz pomiary, które chcesz wyświetlać. Wymagany jest co najmniej jeden typ.",
+        "description": "Wybierz co najmniej jeden rodzaj pomiaru.",
         "data": {
           "measurement_types": "Rodzaje pomiarów",
           "flow_action": "Działanie"
         }
       },
       "extra_formula": {
-        "title": "Dodaj encję formuły",
-        "description": "Podaj nazwę encji i wybierz typ wyniku oraz jednostkę. Jeśli jednostka nie jest potrzebna, wybierz liczbę bez jednostki.",
+        "title": "Ustawienia encji formuły",
         "data": {
           "extra_entity_name": "Nazwa encji",
           "extra_formula_result_type": "Typ wyniku / jednostka",
@@ -344,7 +342,7 @@
       },
       "extra_formula_sources": {
         "title": "Wybierz encje źródłowe",
-        "description": "Wybierz encje źródłowe używane w formule. Możesz wybrać kilka; wymagana jest co najmniej jedna.",
+        "description": "Wybierz co najmniej jedną encję źródłową.",
         "data": {
           "extra_formula_sources_power": "Moc Czynna (W)",
           "extra_formula_sources_energy": "Energia Czynna (Skumulowana, Wh)",
@@ -366,7 +364,7 @@
       },
       "extra_formula_expression": {
         "title": "Wyrażenie",
-        "description": "Zmienne:\n{variables}\n\n- Obsługuje +, -, *, /, nawiasy, abs, min, max i round.\n- Przykłady: `max(a-b,0)`, `(a+b)/2`.\n- Sprawdź, czy jednostka obliczonego wyniku odpowiada wybranemu typowi wyniku.",
+        "description": "Zmienne:\n{variables}\n\n- Obsługuje +, -, *, /, nawiasy, abs, min, max i round.\n- Przykład: `max(a-b,0)`.",
         "data": {
           "extra_formula_expression": "Wyrażenie",
           "flow_action": "Działanie"
@@ -378,11 +376,11 @@
           "extra_formula_entity": "Encja formuły",
           "flow_action": "Działanie"
         },
-        "description": "Wybierz encję formuły do edycji. Konieczne będzie ponowne wpisanie wzoru. Aby zmienić typ wyniku, utwórz nową encję formuły."
+        "description": "Podczas edycji wpisz wyrażenie ponownie. Aby zmienić typ wyniku, utwórz nową encję formuły."
       },
       "measurement_types_local": {
         "title": "Rodzaje pomiarów",
-        "description": "Wersja oprogramowania: {firmware_version}{firmware_hint}\n\nWybierz pomiary, które chcesz wyświetlać. Wymagany jest co najmniej jeden typ.",
+        "description": "Wersja oprogramowania: {firmware_version}{firmware_hint}\n\nWybierz co najmniej jeden rodzaj pomiaru.",
         "data": {
           "measurement_types": "ecoMain / ecoSub",
           "flow_action": "Działanie",
