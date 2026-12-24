@@ -198,12 +198,25 @@ class SolarCalibrationFlowTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(page["description_placeholders"], {"status": "直接计算", "history": ""})
 
         saved = {"mode": "auto", "period": "7", "since": SINCE}
-        flow = self.options(solar_calibration=saved.copy())
-        page = await self.editor(flow)
-        self.assertEqual(submit_values(page, {})["mode"], "auto")
-        self.assertEqual("".join(page["description_placeholders"].values()).count("Recorder"), 1)
-        menu = await self.submit(flow, page, since=LOCAL)
-        self.assertEqual((await self.submit(flow, menu))["data"]["solar_calibration"], saved)
+        hint = "无法读取功率历史，自动校准暂不可用。"
+        for has_runtime in (False, True):
+            with self.subTest(has_runtime=has_runtime):
+                flow = self.options(solar_calibration=saved.copy())
+                if has_runtime:
+                    flow._entry.runtime_data = SimpleNamespace(solar=SimpleNamespace(
+                        status="unavailable", reason="history_unavailable", active_result=None,
+                        effective_days=7, valid_days=0,
+                    ))
+                page = await self.editor(flow)
+                self.assertEqual(submit_values(page, {})["mode"], "auto")
+                status = page["description_placeholders"]["status"]
+                self.assertEqual(status.count(hint), 1)
+                self.assertEqual(status.count("暂不可用"), 1)
+                self.assertNotIn("暂时无法读取", status)
+                if has_runtime:
+                    self.assertIn("7 天中有 0 个有效日", status)
+                menu = await self.submit(flow, page, since=LOCAL)
+                self.assertEqual((await self.submit(flow, menu))["data"]["solar_calibration"], saved)
 
         flow = self.options(solar_calibration=saved.copy())
         flow._entry.runtime_data = SimpleNamespace(solar=SimpleNamespace(
@@ -211,7 +224,7 @@ class SolarCalibrationFlowTests(unittest.IsolatedAsyncioTestCase):
         ))
         menu = await self.submit(flow, await self.editor(flow), mode="off")
         page = await self.editor(flow, menu)
-        self.assertEqual(page["description_placeholders"]["status"].count("Recorder"), 1)
+        self.assertEqual(page["description_placeholders"]["status"].count(hint), 1)
         error = await self.submit(flow, page, mode="auto")
         self.assertEqual(error["errors"], {"base": "solar_recorder_required"})
         status = error["description_placeholders"]["status"]
@@ -219,6 +232,50 @@ class SolarCalibrationFlowTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("理论功率 6,000 W 时，基准功率 5,400 W", status)
         self.assertNotIn("Recorder", "".join(error["description_placeholders"].values()))
         self.assertNotIn("无法读取", status)
+
+    async def test_missing_history_banner_replaces_generic_unavailability(self):
+        self.retention.return_value = None
+        for has_runtime in (False, True):
+            with self.subTest(has_runtime=has_runtime):
+                flow = self.options(solar_calibration={"mode": "auto", "period": "7"})
+                if has_runtime:
+                    flow._entry.runtime_data = SimpleNamespace(solar=SimpleNamespace(
+                        status="unavailable", reason="history_unavailable", active_result=None,
+                        effective_days=7, valid_days=0,
+                    ))
+                menu = await self.submit(flow, await self.editor(flow), mode="off")
+                error = await self.submit(flow, await self.editor(flow, menu), mode="auto")
+                self.assertEqual(error["errors"], {"base": "solar_recorder_required"})
+                status = error["description_placeholders"]["status"]
+                self.assertIn("自动校准", status)
+                self.assertNotIn("暂不可用", status)
+                self.assertNotIn("无法读取", status)
+                if has_runtime:
+                    self.assertIn("7 天中有 0 个有效日", status)
+
+    async def test_history_read_error_banner_does_not_repeat_the_frozen_reason(self):
+        flow = self.options(solar_calibration={"mode": "auto", "period": "7"})
+        active = SimpleNamespace(
+            status="frozen", reason="history_unavailable", active_result=self.result,
+        )
+        flow._entry.runtime_data = SimpleNamespace(solar=active)
+        page = await self.editor(flow)
+        status = page["description_placeholders"]["status"]
+        self.assertEqual(status.count("暂时无法读取功率历史。"), 1)
+        self.assertNotIn("自动校准暂不可用", status)
+        self.enterContext(patch.object(self.history, "async_fit_history", return_value=None))
+        for reason in ("history_unavailable", "downward_shift"):
+            with self.subTest(reason=reason):
+                active.reason = reason
+                page = await self.submit(flow, page, mode="manual", flow_action="run_calibration")
+                self.assertEqual(page["errors"], {"base": "solar_history_unavailable"})
+                status = page["description_placeholders"]["status"]
+                self.assertNotIn("无法读取", status)
+                self.assertEqual("正在等待正常发电恢复。" in status, reason == "downward_shift")
+                self.assertIn("暂时沿用上次校准结果。", status)
+                self.assertIn(LOCAL, status)
+                self.assertIn("5,400 W", status)
+                self.assertIn("126 W", status)
 
     async def test_status_uses_effective_runtime_not_unsaved_mode(self):
         flow = self.options(solar_calibration={"mode": "auto", "period": "7"})
@@ -246,7 +303,7 @@ class SolarCalibrationFlowTests(unittest.IsolatedAsyncioTestCase):
         for state, reason, expected in (
             ("frozen", "downward_shift", "恢复"),
             ("learning", "expired", "过期"),
-            ("learning", "insufficient_history", "学习中，正在积累历史数据。"),
+            ("learning", "insufficient_history", "自动校准 · 正在积累历史数据。"),
             ("unavailable", "history_unavailable", "暂时无法读取功率历史。"),
         ):
             with self.subTest(reason=reason):

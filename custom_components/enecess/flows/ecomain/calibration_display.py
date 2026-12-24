@@ -132,26 +132,30 @@ def _active_status(
 
     runtime = getattr(entry, "runtime_data", None)
     solar = getattr(runtime, "solar", None)
-    show_hint = mode == "auto" and not recorder_available and not recorder_error
     if solar is None:
-        status = "no_recorder" if show_hint else "unavailable"
+        status = "unavailable"
         if mode == "manual" and current.manual_result is None:
             status = "pending"
-        return f"{labels[mode]} · {labels[status]}"
+        result = reason = None
+    else:
+        status, reason, result = solar.status, solar.reason, solar.active_result
 
-    result = solar.active_result
-    parts = [labels[solar.status]]
-    reason = solar.reason
-    if reason and (recorder_available or reason != "history_unavailable"):
-        # A frozen result needs both its status and the reason it is still in use.
-        if result is not None:
-            parts.append(labels[reason])
-        elif reason != "insufficient_history":
-            parts[0] = labels[reason]
-    parts[0] = f"{labels[mode]} · {parts[0]}"
+    if reason == "history_unavailable" and (not recorder_available or recorder_error):
+        reason = None
+    if result is None and reason and reason != "insufficient_history":
+        status = reason
+    missing_history = mode == "auto" and not recorder_available
+    if missing_history and status == "unavailable":
+        status = None if recorder_error else "no_recorder"
+    parts = [f"{labels[mode]} · {labels[status]}" if status else labels[mode]]
+    if solar is None:
+        return parts[0]
+
+    if result is not None and reason:
+        parts.append(labels[reason])
     if mode == "manual" and result is not None and current.needs_recalibration:
         parts.append(labels["needs_recalibration"])
-    if show_hint:
+    if missing_history and not recorder_error and status != "no_recorder":
         parts.append(labels["no_recorder"])
     coverage = result or solar
     if coverage.effective_days is not None and coverage.valid_days is not None:

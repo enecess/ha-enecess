@@ -206,8 +206,8 @@
       }
     },
     "error": {
-      "extra_name_required": "Geben Sie einen Entitätsnamen ein.",
-      "aggregate_sources_required": "Wählen Sie mindestens zwei Quellentitäten aus.",
+      "extra_name_required": "Gib einen Entitätsnamen ein.",
+      "aggregate_sources_required": "Wähle mindestens zwei Quellentitäten aus.",
       "no_devices_found": "Keine kompatiblen Geräte gefunden.",
       "no_devices_selected": "Wähle mindestens eine Steckdose aus.",
       "invalid_input": "Ungültige Eingabe.",
@@ -221,15 +221,15 @@
       "unsupported_add_mode": "Diese Hinzufügungsmethode wird nicht unterstützt.",
       "no_source_entities": "Keine kompatiblen Quellentitäten verfügbar.",
       "no_extra_entities": "Es wurden keine zusätzlichen Entitäten konfiguriert.",
-      "no_measurements_selected": "Wählen Sie mindestens eine Messgröße.",
-      "measurement_in_use": "Entfernen Sie vor dem Abwählen zusätzliche Entitäten, die diese Messgröße verwenden.",
+      "no_measurements_selected": "Wähle mindestens eine Messgröße aus.",
+      "measurement_in_use": "Entferne vor dem Abwählen die zusätzlichen Entitäten, die diese Messgröße verwenden.",
       "formula_invalid": "Ungültige Syntax oder nicht unterstützter Ausdruck.",
       "formula_sources_invalid": "Wähle vorhandene, unterstützte Quellentitäten.",
       "formula_name_required": "Gib einen Entitätsnamen ein.",
       "formula_result_type_locked": "Der Ergebnistyp kann nicht geändert werden. Erstelle eine neue Formelentität.",
       "no_formula_entities": "Es sind keine Formelentitäten konfiguriert.",
       "slave_in_use": "Entferne zusätzliche Entitäten mit Messwerten dieses Untergeräts, bevor du es abwählst.",
-      "account_mismatch": "Verwenden Sie dasselbe Cloud-Konto wie für diese Integration."
+      "account_mismatch": "Verwende dasselbe Cloud-Konto wie für diese Integration."
     },
     "abort": {
       "no_devices_found": "Keine kompatiblen Geräte gefunden.",
@@ -499,7 +499,7 @@
       },
       "solar_calibration": {
         "title": "Optimierbare Leistung des ecoSolarMonitor",
-        "description": "**Aktueller Status** · {status}\n\n{history}\n\nSpeichern Sie die Änderungen und wählen Sie unter „Gerät konfigurieren“ die Option „Fertigstellen“, um sie zu übernehmen.",
+        "description": "**Aktueller Status** · {status}\n\n{history}",
         "data": {
           "mode": "Berechnungsmethode",
           "period": "Verlaufszeitraum",
@@ -508,21 +508,21 @@
           "flow_action": "Aktion"
         },
         "data_description": {
-          "mode": "Bei manueller Kalibrierung bleibt das aktuelle Ergebnis erhalten, bis Sie erneut kalibrieren und ein neues Ergebnis übernehmen.",
+          "mode": "Die direkte Berechnung zeigt, um wie viel Watt die tatsächliche Leistung unter der geschätzten liegt. Das Ergebnis der manuellen Kalibrierung wird nicht automatisch aktualisiert.",
           "since": "Leer lassen, um alle verfügbaren Daten im gewählten Zeitraum zu verwenden."
         }
       }
     },
     "error": {
-      "solar_manual_required": "Wählen Sie zuerst die manuelle Kalibrierung aus.",
-      "solar_run_recorder_required": "Aktivieren Sie Recorder, um die Kalibrierung zu starten.",
-      "solar_history_unavailable": "Die Leistungsdaten sind vorübergehend nicht abrufbar.",
-      "solar_insufficient_history": "Zu wenige gültige Daten für die Kalibrierung. Wählen Sie einen anderen Zeitraum.",
-      "solar_sources_required": "Wählen Sie unter „Messgrößen“ die geschätzte und die tatsächliche Leistung aus, um die optimierbare Leistung zu aktivieren.",
-      "solar_in_use": "Deaktivieren Sie die optimierbare Leistung des ecoSolarMonitor, bevor Sie das Gerät oder eine der beiden Leistungsmessungen abwählen.",
-      "solar_recorder_required": "Aktivieren Sie Recorder für die automatische Kalibrierung.",
-      "extra_name_required": "Geben Sie einen Entitätsnamen ein.",
-      "aggregate_sources_required": "Wählen Sie mindestens zwei Quellentitäten aus.",
+      "solar_manual_required": "Wähle zuerst die manuelle Kalibrierung aus.",
+      "solar_run_recorder_required": "Der Leistungsverlauf ist nicht abrufbar. Eine Kalibrierung ist derzeit nicht möglich.",
+      "solar_history_unavailable": "Der Leistungsverlauf ist vorübergehend nicht abrufbar.",
+      "solar_insufficient_history": "Zu wenige gültige Verlaufsdaten. Passe den Zeitraum an.",
+      "solar_sources_required": "Wähle unter „Messgrößen“ die geschätzte und die tatsächliche Leistung aus, um die optimierbare Leistung zu aktivieren.",
+      "solar_in_use": "Deaktiviere die optimierbare Leistung des ecoSolarMonitor, bevor du das Gerät oder eine der beiden Leistungsmessungen abwählst.",
+      "solar_recorder_required": "Der Leistungsverlauf ist nicht abrufbar. Die automatische Kalibrierung ist derzeit nicht möglich.",
+      "extra_name_required": "Gib einen Entitätsnamen ein.",
+      "aggregate_sources_required": "Wähle mindestens zwei Quellentitäten aus.",
       "no_source_entities": "Keine kompatiblen Quellentitäten verfügbar.",
       "no_extra_entities": "Es wurden keine zusätzlichen Entitäten konfiguriert.",
       "no_devices_found": "Keine kompatiblen Geräte gefunden.",
@@ -530,8 +530,8 @@
       "auth_failed": "Ungültiger Benutzername oder Passwort.",
       "cannot_connect": "Verbindung zum Cloud-Dienst fehlgeschlagen.",
       "cannot_connect_local": "Verbindung zum Gerät nicht möglich. Prüfe Adresse, TCP-Port 502 und Netzwerkverbindung. Firmware unter 136 unterstützt kein Modbus; aktualisiere ecoMain mit den offiziellen Werkzeugen.",
-      "no_measurements_selected": "Wählen Sie mindestens eine Messgröße.",
-      "measurement_in_use": "Entfernen Sie vor dem Abwählen zusätzliche Entitäten, die diese Messgröße verwenden.",
+      "no_measurements_selected": "Wähle mindestens eine Messgröße aus.",
+      "measurement_in_use": "Entferne vor dem Abwählen die zusätzlichen Entitäten, die diese Messgröße verwenden.",
       "formula_invalid": "Ungültige Syntax oder nicht unterstützter Ausdruck.",
       "formula_sources_invalid": "Wähle vorhandene, unterstützte Quellentitäten.",
       "formula_name_required": "Gib einen Entitätsnamen ein.",
@@ -551,7 +551,7 @@
       "settings_transformer_verify_failed": "Die Stromwandlereinstellung stimmt nicht mit deiner Auswahl überein. Versuche es erneut."
     },
     "abort": {
-      "solar_unavailable": "Wählen Sie bei einem lokalen ecoMain mit bestätigter Firmware ab Version 140 den ecoSolarMonitor aus.",
+      "solar_unavailable": "Wähle bei einem lokalen ecoMain mit bestätigter Firmware ab Version 140 den ecoSolarMonitor aus.",
       "user_cancelled": "Abgebrochen.",
       "settings_unavailable": "Diese Einstellungen benötigen einen verfügbaren ecoMain-Client im lokalen Modus."
     }
@@ -575,9 +575,9 @@
     "solar_no_purge": "{duration} (Aufbewahrungsdauer des Systems, automatische Bereinigung aus)",
     "solar_fixed": "Festgelegt sind {saved}. Die aktuelle Obergrenze beträgt {effective}.",
     "solar_fixed_equal": "Der feste Zeitraum ({saved}) bleibt bei leerem Feld erhalten.",
-    "solar_no_recorder": "Aktivieren Sie Recorder für die automatische Kalibrierung.",
+    "solar_no_recorder": "Der Leistungsverlauf ist nicht abrufbar. Die automatische Kalibrierung ist derzeit nicht möglich.",
     "solar_ready": "Kalibriert",
-    "solar_learning": "In der Lernphase werden Verlaufsdaten gesammelt.",
+    "solar_learning": "Verlaufsdaten werden gesammelt.",
     "solar_frozen": "Die letzte Kalibrierung gilt vorerst weiter.",
     "solar_unavailable": "Kalibrierung nicht verfügbar",
     "solar_coverage": "**Gültige Tage** · {valid} (Zeitraum {duration})",
@@ -597,11 +597,11 @@
     "solar_current_calibration": "Aktuelle Kalibrierung",
     "solar_previous_calibration": "Letzte manuelle Kalibrierung",
     "solar_candidate_calibration": "Neue Kalibrierung",
-    "solar_drop_warning": "Die neue Referenzleistung ist deutlich niedriger. Prüfen Sie, ob im gewählten Zeitraum Verschattung oder eine Leistungsbegrenzung vorlag.",
+    "solar_drop_warning": "Die Referenzleistung ist deutlich niedriger. Prüfe, ob eine Verschattung oder Leistungsbegrenzung vorliegt.",
     "solar_insufficient_history": "Es fehlen noch Verlaufsdaten.",
     "solar_downward_shift": "Warten auf die Rückkehr zur normalen Stromerzeugung.",
     "solar_expired": "Die letzte Kalibrierung ist abgelaufen. Die Lernphase läuft wieder.",
-    "solar_history_unavailable": "Die Leistungsdaten sind vorübergehend nicht abrufbar."
+    "solar_history_unavailable": "Der Leistungsverlauf ist vorübergehend nicht abrufbar."
   },
   "selector": {
     "local_update_interval": {

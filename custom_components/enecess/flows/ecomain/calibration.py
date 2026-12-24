@@ -246,7 +246,11 @@ class SolarCalibrationFlowMixin:
                     labels,
                     recorder_available=policy is not None,
                     recorder_error=errors.get("base")
-                    in ("solar_recorder_required", "solar_run_recorder_required"),
+                    in (
+                        "solar_recorder_required",
+                        "solar_run_recorder_required",
+                        "solar_history_unavailable",
+                    ),
                 ),
                 "history": history_hint,
             },

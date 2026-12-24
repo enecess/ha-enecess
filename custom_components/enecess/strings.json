@@ -499,7 +499,7 @@
       },
       "solar_calibration": {
         "title": "ecoSolarMonitor Optimizable Power",
-        "description": "**Current status** · {status}\n\n{history}\n\nSave, then select Finish in Setup Device to apply your changes.",
+        "description": "**Current status** · {status}\n\n{history}",
         "data": {
           "mode": "Calculation Method",
           "period": "History Period",
@@ -508,19 +508,19 @@
           "flow_action": "Action"
         },
         "data_description": {
-          "mode": "Manual calibration keeps the current result until you run calibration again and accept a new result.",
+          "mode": "Direct calculation shows how far actual power falls below estimated power. Manual calibration results do not update automatically.",
           "since": "Leave blank to use all available data within the selected period."
         }
       }
     },
     "error": {
       "solar_manual_required": "Select Manual Calibration before running calibration.",
-      "solar_run_recorder_required": "Enable Recorder to run calibration.",
+      "solar_run_recorder_required": "Power history is unavailable, so calibration can’t run.",
       "solar_history_unavailable": "Power history is temporarily unavailable.",
-      "solar_insufficient_history": "Not enough valid data to calibrate. Try a different period.",
+      "solar_insufficient_history": "Not enough valid history. Adjust the history range.",
       "solar_sources_required": "Select Estimated Power and Actual Power under Measurement Types before enabling optimizable power.",
       "solar_in_use": "Turn off ecoSolarMonitor optimizable power before deselecting the monitor or either power measurement.",
-      "solar_recorder_required": "Enable Recorder to use automatic calibration.",
+      "solar_recorder_required": "Power history is unavailable, so automatic calibration can’t run.",
       "extra_name_required": "Enter an entity name.",
       "aggregate_sources_required": "Select at least two source entities.",
       "no_source_entities": "No compatible source entities are available.",
@@ -564,7 +564,7 @@
   "common": {
     "firmware_upgrade_hint": "Upgrade to firmware 139 or later for more measurement types.",
     "solar_off": "Off",
-    "solar_direct": "Direct calculation",
+    "solar_direct": "Direct Calculation",
     "solar_auto": "Automatic Calibration",
     "solar_manual": "Manual Calibration",
     "solar_pending": "Awaiting manual calibration",
@@ -575,9 +575,9 @@
     "solar_no_purge": "{duration} (system retention setting, automatic purge off)",
     "solar_fixed": "Your fixed period is {saved}. The current limit is {effective}.",
     "solar_fixed_equal": "Leave the period blank to keep your fixed setting of {saved}.",
-    "solar_no_recorder": "Enable Recorder to use automatic calibration.",
+    "solar_no_recorder": "Power history is unavailable, so automatic calibration can’t run.",
     "solar_ready": "Calibrated",
-    "solar_learning": "Learning from historical data.",
+    "solar_learning": "Collecting historical data.",
     "solar_frozen": "Using the previous calibration for now.",
     "solar_unavailable": "Calibration unavailable",
     "solar_coverage": "**Valid days** · {valid} over {duration}",
@@ -597,7 +597,7 @@
     "solar_current_calibration": "Current Calibration",
     "solar_previous_calibration": "Previous Manual Calibration",
     "solar_candidate_calibration": "New Calibration",
-    "solar_drop_warning": "The new baseline power is significantly lower. Check for shading or power limiting during the selected period.",
+    "solar_drop_warning": "Baseline power is significantly lower. Check for shading or power limiting.",
     "solar_insufficient_history": "More historical data is needed.",
     "solar_downward_shift": "Waiting for normal power output to resume.",
     "solar_expired": "The last calibration expired. Learning has resumed.",

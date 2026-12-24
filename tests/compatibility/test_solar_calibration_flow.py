@@ -82,7 +82,7 @@ class SolarCalibrationFlowTests(runtime_fixture.RealHARuntimeFixture):
             )
         text = preview["description_placeholders"]["comparison"]
         self.assertIn("本次基准功率 · 3,000 W", text)
-        self.assertIn("本次基准功率明显降低", text)
+        self.assertIn("基准功率明显降低，请检查是否存在遮挡或限流。", text)
         await manager.async_configure(flow_id, {"flow_action": "cancel"})
         await manager.async_configure(flow_id, {"extra_action": "cancel"})
 
@@ -151,6 +151,7 @@ class SolarCalibrationFlowTests(runtime_fixture.RealHARuntimeFixture):
         self.assertEqual(entry.options, committed_before_finish)
         menu = await manager.async_configure(flow_id, {"flow_action": "use_result"})
         self.assertEqual(menu["step_id"], "ecomain_local_options")
+        self.assertEqual(menu["data_schema"]({})["extra_action"], "finish")
         self.assertEqual(entry.options, committed_before_finish)
         finished = (await manager.async_configure(flow_id, {"extra_action": "finish"}))["data"]
         self.assertNotIn("since", finished["solar_calibration"])
@@ -199,8 +200,7 @@ class SolarCalibrationFlowTests(runtime_fixture.RealHARuntimeFixture):
         self.assertIn("4,000 W", text)
         self.assertNotIn("6,000 W", text)
         self.assertNotIn("126 W", text)
-        self.assertIn("本次基准功率明显降低", text)
-        self.assertIn("本次基准功率明显降低，请检查所选时段是否存在遮挡或限流。", text)
+        self.assertEqual(text.count("基准功率明显降低，请检查是否存在遮挡或限流。"), 1)
         self.assertIn("典型误差（按本次有效历史计算）", text)
         self.assertIn("当前校准 · 338 W", text)
         self.assertIn("本次校准 · 0 W", text)
@@ -212,6 +212,7 @@ class SolarCalibrationFlowTests(runtime_fixture.RealHARuntimeFixture):
 
     async def test_back_shows_the_current_auto_result_that_save_will_keep(self):
         entry = self.calibration_entry(solar_calibration={"mode": "auto", "period": "7"})
+        committed_before_finish = deepcopy(dict(entry.options))
         active = SimpleNamespace(
             status="learning", reason="insufficient_history", active_result=None,
             valid_days=2, effective_days=7,
@@ -241,8 +242,12 @@ class SolarCalibrationFlowTests(runtime_fixture.RealHARuntimeFixture):
         fields = FlowManagerResourceView(None)._prepare_result_json(page)["data_schema"]
         self.assertEqual([fields[i]["default"] for i in (0, 1, -1)], ["manual", "3", "save"])
         self.assertIn("30 days", fields[1]["selector"]["select"]["options"][-1]["label"])
-        await manager.async_configure(flow_id, {"flow_action": "save"})
+        menu = await manager.async_configure(flow_id, {"flow_action": "save"})
+        self.assertEqual(menu["step_id"], "ecomain_local_options")
+        self.assertEqual(menu["data_schema"]({})["extra_action"], "finish")
+        self.assertEqual(entry.options, committed_before_finish)
         await manager.async_configure(flow_id, {"extra_action": "finish"})
+        self.assertEqual(entry.options["solar_calibration"]["mode"], "manual")
         self.assertEqual(
             entry.options["solar_calibration"]["manual_result"], active.active_result.as_dict()
         )
@@ -359,29 +364,48 @@ class SolarCalibrationFlowTests(runtime_fixture.RealHARuntimeFixture):
             self.assertEqual(page["description_placeholders"]["history"], "")
             return page["description_placeholders"]["status"]
 
+        hint = "无法读取功率历史，自动校准暂不可用。"
         missing = await read_status(None)
-        self.assertEqual(missing.count("Recorder"), 1)
-        self.assertIn("请启用 Recorder 后再使用自动校准。", missing)
-        self.assertNotIn("无法读取", missing)
+        self.assertEqual(missing.count(hint), 1)
+        self.assertEqual(missing.count("无法读取"), 1)
         failed = await read_status(history.Retention(10, True))
         self.assertEqual(failed.count("暂时无法读取功率历史。"), 1)
-        self.assertNotIn("Recorder", failed)
-        details = ("2026-12-18 14:30:00", "发电基准示例", "典型误差", "126 W")
-        for status in (missing, failed):
+        self.assertEqual(failed.count("无法读取"), 1)
+        self.retention.return_value = None
+        await manager.async_configure(flow_id, {"extra_action": "solar_calibration"})
+        error = await manager.async_configure(flow_id, {
+            "mode": "manual", "flow_action": "run_calibration",
+        })
+        self.assertEqual(error["errors"], {"base": "solar_run_recorder_required"})
+        with_banner = error["description_placeholders"]["status"]
+        self.assertNotIn("无法读取", with_banner)
+        await manager.async_configure(flow_id, {"flow_action": "cancel"})
+        details = (
+            "2026-12-18 14:30:00", "发电基准示例", "典型误差", "126 W",
+            "理论功率 1,500 W 时，基准功率 1,350 W",
+            "理论功率 3,000 W 时，基准功率 2,700 W",
+            "理论功率 6,000 W 时，基准功率 5,400 W",
+        )
+        for status in (missing, failed, with_banner):
+            self.assertNotIn("Recorder", status)
             self.assertIn("暂时沿用上次校准结果。", status)
-            self.assertIn("理论功率 6,000 W 时，基准功率 5,400 W", status)
+            self.assertIn("10 天中有 8 个有效日", status)
             self.assertNotIn("固定偏差", status)
             self.assertNotIn("比例系数", status)
             for detail in details:
                 self.assertIn(detail, status)
 
-        active.status, active.reason = "learning", "downward_shift"
+        active.status = "unavailable"
         active.active_result = None
+        missing = await read_status(None)
+        self.assertEqual(missing.count(hint), 1)
+        self.assertEqual(missing.count("暂不可用"), 1)
+        active.status, active.reason = "learning", "downward_shift"
         for policy in (history.Retention(10, True), None):
             with self.subTest(policy=policy):
                 status = await read_status(policy)
                 self.assertIn("恢复", status)
-                self.assertEqual("Recorder" in status, policy is None)
+                self.assertEqual(hint in status, policy is None)
                 for detail in ("沿用", *details):
                     self.assertNotIn(detail, status)
         await manager.async_configure(flow_id, {"extra_action": "cancel"})

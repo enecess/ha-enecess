@@ -499,7 +499,7 @@
       },
       "solar_calibration": {
         "title": "Moc możliwa do optymalizacji w ecoSolarMonitor",
-        "description": "**Bieżący stan** · {status}\n\n{history}\n\nZapisz zmiany, a następnie wybierz „Zakończ” w sekcji „Konfiguracja urządzenia”, aby je zastosować.",
+        "description": "**Bieżący stan** · {status}\n\n{history}",
         "data": {
           "mode": "Metoda obliczeń",
           "period": "Okres historii",
@@ -508,19 +508,19 @@
           "flow_action": "Działanie"
         },
         "data_description": {
-          "mode": "Kalibracja ręczna zachowuje bieżący wynik, dopóki ponownie nie przeprowadzisz kalibracji i nie zaakceptujesz nowego wyniku.",
+          "mode": "Obliczenia bezpośrednie pokazują, o ile watów moc rzeczywista jest niższa od szacowanej. Wynik kalibracji ręcznej nie aktualizuje się automatycznie.",
           "since": "Pozostaw pole puste, aby użyć wszystkich dostępnych danych z wybranego okresu."
         }
       }
     },
     "error": {
       "solar_manual_required": "Najpierw wybierz kalibrację ręczną.",
-      "solar_run_recorder_required": "Włącz Recorder, aby uruchomić kalibrację.",
+      "solar_run_recorder_required": "Nie można odczytać historii mocy. Kalibracja jest tymczasowo niedostępna.",
       "solar_history_unavailable": "Chwilowo nie można odczytać historii mocy.",
-      "solar_insufficient_history": "Za mało prawidłowych danych do kalibracji. Wybierz inny okres.",
+      "solar_insufficient_history": "Za mało prawidłowych danych historycznych. Zmień zakres czasu.",
       "solar_sources_required": "W sekcji „Rodzaje pomiarów” wybierz moc szacowaną i rzeczywistą, aby włączyć obliczanie mocy możliwej do optymalizacji.",
       "solar_in_use": "Wyłącz obliczanie mocy możliwej do optymalizacji w ecoSolarMonitor, zanim odznaczysz urządzenie lub jeden z dwóch pomiarów mocy.",
-      "solar_recorder_required": "Włącz Recorder, aby korzystać z automatycznej kalibracji.",
+      "solar_recorder_required": "Nie można odczytać historii mocy. Automatyczna kalibracja jest tymczasowo niedostępna.",
       "extra_name_required": "Wprowadź nazwę encji.",
       "aggregate_sources_required": "Wybierz co najmniej dwie encje źródłowe.",
       "no_source_entities": "Brak zgodnych encji źródłowych.",
@@ -575,9 +575,9 @@
     "solar_no_purge": "{duration} (systemowy okres przechowywania, automatyczne czyszczenie wyłączone)",
     "solar_fixed": "Ustawiony okres to {saved}. Obecny limit wynosi {effective}.",
     "solar_fixed_equal": "Pozostaw pole puste, aby zachować stały okres ({saved}).",
-    "solar_no_recorder": "Włącz Recorder, aby korzystać z automatycznej kalibracji.",
+    "solar_no_recorder": "Nie można odczytać historii mocy. Automatyczna kalibracja jest tymczasowo niedostępna.",
     "solar_ready": "Skalibrowano",
-    "solar_learning": "Trwa uczenie na podstawie danych historycznych.",
+    "solar_learning": "Trwa gromadzenie danych historycznych.",
     "solar_frozen": "Na razie obowiązuje ostatnia kalibracja.",
     "solar_unavailable": "Kalibracja niedostępna",
     "solar_coverage": "**Dni z prawidłowymi danymi** · {valid} (okres {duration})",
@@ -597,7 +597,7 @@
     "solar_current_calibration": "Bieżąca kalibracja",
     "solar_previous_calibration": "Ostatnia kalibracja ręczna",
     "solar_candidate_calibration": "Nowa kalibracja",
-    "solar_drop_warning": "Nowa moc bazowa jest znacznie niższa. Sprawdź, czy w wybranym okresie wystąpiło zacienienie lub ograniczenie mocy.",
+    "solar_drop_warning": "Moc bazowa jest znacznie niższa. Sprawdź, czy występuje zacienienie lub ograniczenie mocy.",
     "solar_insufficient_history": "Potrzeba więcej danych historycznych.",
     "solar_downward_shift": "Trwa oczekiwanie na powrót do normalnej produkcji energii.",
     "solar_expired": "Ostatnia kalibracja wygasła. Wznowiono uczenie.",

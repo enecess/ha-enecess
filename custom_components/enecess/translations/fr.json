@@ -499,7 +499,7 @@
       },
       "solar_calibration": {
         "title": "Puissance optimisable de l’ecoSolarMonitor",
-        "description": "**État actuel** · {status}\n\n{history}\n\nEnregistrez, puis choisissez « Terminer » dans « Configurer l'appareil » pour appliquer les modifications.",
+        "description": "**État actuel** · {status}\n\n{history}",
         "data": {
           "mode": "Méthode de calcul",
           "period": "Période d’historique",
@@ -508,19 +508,19 @@
           "flow_action": "Action"
         },
         "data_description": {
-          "mode": "L’étalonnage manuel conserve le résultat actuel jusqu’à ce que vous effectuiez un nouvel étalonnage et acceptiez le résultat.",
+          "mode": "Le calcul direct indique de combien de watts la puissance réelle est inférieure à la puissance estimée. Le résultat de l’étalonnage manuel ne se met pas à jour automatiquement.",
           "since": "Laissez ce champ vide pour utiliser toutes les données disponibles sur la période choisie."
         }
       }
     },
     "error": {
       "solar_manual_required": "Sélectionnez d’abord l’étalonnage manuel.",
-      "solar_run_recorder_required": "Activez Recorder pour lancer l’étalonnage.",
+      "solar_run_recorder_required": "Impossible de lire l’historique de puissance. L’étalonnage est temporairement indisponible.",
       "solar_history_unavailable": "L’historique de puissance est temporairement inaccessible.",
-      "solar_insufficient_history": "Trop peu de données valides pour l’étalonnage. Essayez une autre période.",
+      "solar_insufficient_history": "L’historique contient trop peu de données valides. Modifiez la période.",
       "solar_sources_required": "Sélectionnez la puissance estimée et la puissance réelle dans « Types de mesures » avant d’activer la puissance optimisable.",
       "solar_in_use": "Désactivez la puissance optimisable de l’ecoSolarMonitor avant de désélectionner l’appareil ou l’une des deux mesures de puissance.",
-      "solar_recorder_required": "Activez Recorder pour utiliser l’étalonnage automatique.",
+      "solar_recorder_required": "Impossible de lire l’historique de puissance. L’étalonnage automatique est temporairement indisponible.",
       "extra_name_required": "Saisissez un nom pour l’entité.",
       "aggregate_sources_required": "Sélectionnez au moins deux entités sources.",
       "no_source_entities": "Aucune entité source compatible n'est disponible.",
@@ -575,9 +575,9 @@
     "solar_no_purge": "{duration} (durée de conservation du système, purge automatique désactivée)",
     "solar_fixed": "La période fixe est de {saved}. La limite actuelle est de {effective}.",
     "solar_fixed_equal": "Laissez le champ vide pour conserver la période fixe de {saved}.",
-    "solar_no_recorder": "Activez Recorder pour utiliser l’étalonnage automatique.",
+    "solar_no_recorder": "Impossible de lire l’historique de puissance. L’étalonnage automatique est temporairement indisponible.",
     "solar_ready": "Étalonnage terminé",
-    "solar_learning": "Apprentissage en cours à partir des données historiques.",
+    "solar_learning": "Collecte des données historiques en cours.",
     "solar_frozen": "Le dernier étalonnage reste en vigueur pour le moment.",
     "solar_unavailable": "Étalonnage indisponible",
     "solar_coverage": "**Jours valides** · {valid} sur {duration}",
@@ -597,7 +597,7 @@
     "solar_current_calibration": "Étalonnage actuel",
     "solar_previous_calibration": "Dernier étalonnage manuel",
     "solar_candidate_calibration": "Nouvel étalonnage",
-    "solar_drop_warning": "La nouvelle puissance de référence est nettement plus faible. Vérifiez si les panneaux ont été ombragés ou la puissance limitée pendant la période choisie.",
+    "solar_drop_warning": "La puissance de référence est nettement plus faible. Vérifiez s’il y a de l’ombre ou une limitation de puissance.",
     "solar_insufficient_history": "L’historique est encore insuffisant.",
     "solar_downward_shift": "En attente du retour à une production normale.",
     "solar_expired": "Le dernier étalonnage a expiré. L’apprentissage a repris.",

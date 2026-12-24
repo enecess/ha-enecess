@@ -143,11 +143,24 @@ class TranslationCompletenessTests(unittest.TestCase):
                     self.assertIn(f"solar_{source}_baseline", common)
                     self.assertIn(f"solar_{source}_calibration", common)
                 self.assertEqual(placeholders(common["solar_estimated_at"]), {"estimated"})
+                errors = options["error"]
+                self.assertEqual(common["solar_no_recorder"], errors["solar_recorder_required"])
+                self.assertEqual(common["solar_history_unavailable"], errors["solar_history_unavailable"])
                 if language == "zh-Hans":
                     self.assertEqual(result["title"], "校准结果")
                     self.assertEqual(actions["run_calibration"], "执行校准")
                     self.assertEqual(actions["use_result"], "使用本次结果")
-                    self.assertEqual(options["error"]["solar_manual_required"], "请选择手动校准后再执行。")
+                    self.assertEqual(errors["solar_manual_required"], "请选择手动校准后再执行。")
+                    self.assertEqual(
+                        errors["solar_recorder_required"], "无法读取功率历史，自动校准暂不可用。"
+                    )
+                    self.assertEqual(
+                        errors["solar_run_recorder_required"], "无法读取功率历史，暂时无法校准。"
+                    )
+                    self.assertEqual(errors["solar_history_unavailable"], "暂时无法读取功率历史。")
+                    self.assertEqual(
+                        errors["solar_insufficient_history"], "有效历史不足，请调整历史数据范围。"
+                    )
                 if language == "en":
                     self.assertEqual(actions["run_calibration"], "Run Calibration")
                     self.assertEqual(actions["use_result"], "Use This Result")
@@ -170,14 +183,15 @@ class TranslationCompletenessTests(unittest.TestCase):
                 modes = selectors["solar_calibration_mode"]["options"]
                 self.assertEqual(list(modes), ["off", "direct", "auto", "manual"])
                 self.assertEqual(placeholders(step["description"]), {"status", "history"})
-                self.assertIn(options["step"]["ecomain_local_options"]["title"], step["description"])
-                self.assertIn(selectors["extra_action"]["options"]["finish"], step["description"])
+                self.assertEqual(step["description"].split("\n\n")[1:], ["{history}"])
+                self.assertFalse(any("Recorder" in value for value in flatten(resources).values()))
                 common = resources["common"]
                 self.assertNotIn("solar_short", common)
                 self.assertNotIn("solar_slope", common)
                 self.assertNotIn("solar_offset", common)
                 self.assertEqual(common["solar_manual"], modes["manual"])
                 self.assertEqual(common["solar_auto"], modes["auto"])
+                self.assertEqual(common["solar_direct"], modes["direct"])
                 self.assertIn("solar_pending", common)
                 self.assertIn("solar_examples", common)
                 self.assertEqual(placeholders(common["solar_example"]), {"estimated", "baseline"})
@@ -190,7 +204,6 @@ class TranslationCompletenessTests(unittest.TestCase):
                 )
                 if language == "zh-Hans":
                     self.assertEqual(step["title"], "ecoSolarMonitor 可优化功率")
-                    self.assertIn("保存后，在设备设置中选择「完成」生效。", step["description"])
                     self.assertEqual(step["data"], {
                         "mode": "计算方式",
                         "period": "历史数据周期",
@@ -201,14 +214,10 @@ class TranslationCompletenessTests(unittest.TestCase):
                     self.assertEqual(modes, {"off": "关闭", "direct": "直接计算",
                                              "auto": "自动校准", "manual": "手动校准"})
                     self.assertEqual(step["data_description"], {
-                        "mode": "手动校准保留当前结果，直到你再次执行校准并采用新结果。",
+                        "mode": "直接计算显示实际功率比理论功率低多少瓦。手动校准结果不会自动更新。",
                         "since": "留空时使用所选周期内的全部可用数据。",
                     })
                 elif language == "en":
-                    self.assertIn(
-                        "Save, then select Finish in Setup Device to apply your changes.",
-                        step["description"],
-                    )
                     self.assertEqual(step["data"], {
                         "mode": "Calculation Method",
                         "period": "History Period",
@@ -223,7 +232,10 @@ class TranslationCompletenessTests(unittest.TestCase):
                     self.assertIn("Baseline Power", common["solar_example"])
                     self.assertIn("Typical Error", common["solar_typical_error"])
                     self.assertEqual(step["data_description"], {
-                        "mode": "Manual calibration keeps the current result until you run calibration again and accept a new result.",
+                        "mode": (
+                            "Direct calculation shows how far actual power falls below estimated power. "
+                            "Manual calibration results do not update automatically."
+                        ),
                         "since": "Leave blank to use all available data within the selected period.",
                     })
 
@@ -246,6 +258,13 @@ class TranslationCompletenessTests(unittest.TestCase):
             json.loads((ROOT / "strings.json").read_text(encoding="utf-8")),
             json.loads((ROOT / "translations/en.json").read_text(encoding="utf-8")),
         )
+
+    def test_german_forms_use_informal_or_neutral_address(self):
+        path = ROOT / "translations/de.json"
+        resources = json.loads(path.read_text(encoding="utf-8"))
+        for key, text in flatten(resources).items():
+            with self.subTest(key=key):
+                self.assertNotRegex(text, r"\b(Sie|Ihnen|Ihr(?:e|en|em|er|es)?)\b")
 
     def test_extra_entities_match_measurement_labels(self):
         for language, expected_energy in {

@@ -499,7 +499,7 @@
       },
       "solar_calibration": {
         "title": "Potenza ottimizzabile di ecoSolarMonitor",
-        "description": "**Stato attuale** · {status}\n\n{history}\n\nSalva, poi scegli «Fine» in «Configura dispositivo» per applicare le modifiche.",
+        "description": "**Stato attuale** · {status}\n\n{history}",
         "data": {
           "mode": "Metodo di calcolo",
           "period": "Periodo dello storico",
@@ -508,19 +508,19 @@
           "flow_action": "Azione"
         },
         "data_description": {
-          "mode": "La calibrazione manuale mantiene il risultato attuale finché non esegui una nuova calibrazione e ne accetti il risultato.",
+          "mode": "Il calcolo diretto mostra di quanti watt la potenza effettiva è inferiore a quella stimata. Il risultato della calibrazione manuale non si aggiorna automaticamente.",
           "since": "Lascia vuoto per usare tutti i dati disponibili nel periodo selezionato."
         }
       }
     },
     "error": {
       "solar_manual_required": "Seleziona prima la calibrazione manuale.",
-      "solar_run_recorder_required": "Attiva Recorder per eseguire la calibrazione.",
+      "solar_run_recorder_required": "Impossibile leggere lo storico della potenza. La calibrazione è temporaneamente indisponibile.",
       "solar_history_unavailable": "Al momento non è possibile leggere lo storico della potenza.",
-      "solar_insufficient_history": "Dati validi insufficienti per la calibrazione. Prova un altro periodo.",
+      "solar_insufficient_history": "Lo storico contiene pochi dati validi. Modifica il periodo.",
       "solar_sources_required": "Seleziona la potenza stimata e quella effettiva in «Tipi di misurazione» prima di attivare la potenza ottimizzabile.",
       "solar_in_use": "Disattiva la potenza ottimizzabile di ecoSolarMonitor prima di deselezionare il dispositivo o una delle due misurazioni di potenza.",
-      "solar_recorder_required": "Attiva Recorder per usare la calibrazione automatica.",
+      "solar_recorder_required": "Impossibile leggere lo storico della potenza. La calibrazione automatica è temporaneamente indisponibile.",
       "extra_name_required": "Inserisci un nome per l’entità.",
       "aggregate_sources_required": "Seleziona almeno due entità sorgente.",
       "no_source_entities": "Non sono disponibili entità di origine compatibili.",
@@ -575,9 +575,9 @@
     "solar_no_purge": "{duration} (conservazione di sistema, pulizia automatica disattivata)",
     "solar_fixed": "Il periodo fisso è di {saved}. Il limite attuale è di {effective}.",
     "solar_fixed_equal": "Lascia vuoto il campo per mantenere il periodo fisso di {saved}.",
-    "solar_no_recorder": "Attiva Recorder per usare la calibrazione automatica.",
+    "solar_no_recorder": "Impossibile leggere lo storico della potenza. La calibrazione automatica è temporaneamente indisponibile.",
     "solar_ready": "Calibrazione completata",
-    "solar_learning": "Apprendimento in corso con i dati storici.",
+    "solar_learning": "Raccolta dei dati storici in corso.",
     "solar_frozen": "Per ora si usa l’ultima calibrazione.",
     "solar_unavailable": "Calibrazione non disponibile",
     "solar_coverage": "**Giorni validi** · {valid} su {duration}",
@@ -597,7 +597,7 @@
     "solar_current_calibration": "Calibrazione attuale",
     "solar_previous_calibration": "Ultima calibrazione manuale",
     "solar_candidate_calibration": "Nuova calibrazione",
-    "solar_drop_warning": "La nuova potenza di riferimento è molto più bassa. Verifica se nel periodo selezionato si sono verificati ombreggiamenti o limitazioni di potenza.",
+    "solar_drop_warning": "La potenza di riferimento è molto più bassa. Verifica se ci sono ombreggiamenti o limitazioni di potenza.",
     "solar_insufficient_history": "Servono altri dati storici.",
     "solar_downward_shift": "In attesa che la produzione torni alla normalità.",
     "solar_expired": "L’ultima calibrazione è scaduta. L’apprendimento è ripreso.",
