@@ -343,7 +343,7 @@ ecoPlug 数据约每 **60 秒**更新。开关操作成功后会立即显示目�
 
 计算时，负的实际功率按 0 W 处理。实际功率达到或超过基准值时，可优化功率为 0 W。
 
-下图为 Home Assistant 仪表盘示例，使用**模拟数据**。实际功率为 4,200 W，按理论功率 6,000 W 直接计算，可优化功率为 **1,800 W**。校准后，基准值降至 5,400 W，绿线末端的可优化功率为 **1,200 W**。10:00 左右实际功率短暂下降，绿线上仍能看到明显的峰值。仅凭这张图无法确定下降原因或能挽回多少发电量。
+下图为 Home Assistant 仪表盘示例，使用**模拟数据**。13:00 时，实际功率为 4,200 W，按理论功率 6,000 W 直接计算，可优化功率为 **1,800 W**。校准后，基准值降至 5,400 W，绿线末端的可优化功率为 **1,200 W**。10:00 左右，校准功率继续上升，实际功率短暂下降，两者的差距在绿线上形成明显的峰值。
 
 > ![Home Assistant dashboard with simulated data: estimated, calibrated, actual and optimizable power in watts](docs/images/ecomain-solar-power-comparison.jpg)
 
@@ -372,13 +372,17 @@ ecoPlug 数据约每 **60 秒**更新。开关操作成功后会立即显示目�
 
 > ![ecoMain: Finish selected in Setup Device to apply the new calculation settings](docs/images/ecomain-settings-finish.jpg)
 
-重新打开 **ecoSolarMonitor 可优化功率**页面，查看已生效设置的**当前状态**。学习期间可查看有效天数，校准后可查看最近一次结果。自动校准模式下，首次校准完成前，`solar_calibrated_power` 和 `solar_optimizable_power` 均显示为**不可用**。源数据缺失时，计算结果也不可用。**0 W** 是有效的计算结果。
+重新打开 **ecoSolarMonitor 可优化功率**，查看已生效的设置。**当前状态**显示**已校准**时，可查看**有效历史**、**上次校准**、**比例系数**和**固定偏差**。
 
-> ![ecoSolarMonitor: Current status while learning, with zero valid days in a 10-day period](docs/images/ecomain-solar-calibration-status.jpg)
+以上方仪表盘中的读数为例，用校准功率 **5,400 W** 减去实际功率 **4,200 W**，得到可优化功率 **1,200 W**。
+
+> ![ecoSolarMonitor: Calibrated with 8 valid days out of 10, a slope of 0.9 and an offset of 0 W](docs/images/ecomain-solar-calibration-status.jpg)
 
 ---
 
-> ![ecoSolarMonitor: Calibrated and optimizable power unavailable during initial learning](docs/images/ecomain-solar-learning-entities.jpg)
+> ![ecoSolarMonitor: All 14 device readings plus calibrated power at 5,400 W and optimizable power at 1,200 W](docs/images/ecomain-solar-calibrated-entities.jpg)
+
+在自动校准模式下，首次校准成功前，`solar_calibrated_power` 和 `solar_optimizable_power` 均显示为**不可用**。学习期间，可通过**有效历史**查看所选周期内的有效天数。缺少任一实时功率读数时，这两个传感器也都不可用。实际功率达到或超过基准值时，可优化功率为 **0 W**，这是有效的计算结果。
 
 ### 有功功率转换与移除额外实体
 

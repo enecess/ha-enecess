@@ -307,7 +307,7 @@ La puissance optimisable indique de combien de watts la puissance réelle est in
 
 Le calcul ramène toute puissance réelle négative à 0 W. Si la puissance réelle atteint ou dépasse la référence, l’écart est de 0 W.
 
-Ce tableau de bord Home Assistant affiche des **données simulées**. Avec 4 200 W de puissance réelle et une estimation de 6 000 W, l’écart est de **1 800 W**. Après étalonnage, la référence passe à 5 400 W et la courbe verte se termine à **1 200 W**. La brève baisse de puissance réelle vers 10 h reste visible sous forme de pic sur la courbe verte. Le graphique seul ne permet pas d’en déterminer la cause ni de prévoir un gain de production.
+Ce tableau de bord Home Assistant affiche des **données simulées**. À 13 h, la puissance réelle est de 4 200 W et la puissance estimée de 6 000 W, soit un écart de **1 800 W**. Après étalonnage, la référence passe à 5 400 W et la courbe verte se termine à **1 200 W**. Vers 10 h, la puissance étalonnée continue d’augmenter tandis que la puissance réelle baisse brièvement. L’écart se creuse et forme un pic sur la courbe verte.
 
 > ![Home Assistant dashboard with simulated data: estimated, calibrated, actual and optimizable power in watts](docs/images/ecomain-solar-power-comparison.jpg)
 
@@ -336,13 +336,17 @@ Choisissez **Enregistrer** et validez le formulaire. De retour dans **Configurer
 
 > ![ecoMain: Finish selected in Setup Device to apply the new calculation settings](docs/images/ecomain-settings-finish.jpg)
 
-Rouvrez **Puissance optimisable de l’ecoSolarMonitor**. La rubrique **État actuel** indique les réglages en vigueur, le nombre de jours valides pendant l’apprentissage et le dernier résultat dès qu’il est disponible. En mode automatique, `solar_calibrated_power` et `solar_optimizable_power` restent **indisponibles** jusqu’au premier étalonnage. C’est aussi le cas si une mesure source manque. **0 W** est un résultat valide.
+Rouvrez **Puissance optimisable de l’ecoSolarMonitor** pour vérifier les réglages en vigueur. Lorsque la rubrique **État actuel** indique **Étalonnage terminé**, vous pouvez consulter les champs **Jours valides**, **Dernier étalonnage**, **Pente** et **Décalage**.
 
-> ![ecoSolarMonitor: Current status while learning, with zero valid days in a 10-day period](docs/images/ecomain-solar-calibration-status.jpg)
+Dans l’exemple du tableau de bord ci-dessus, la différence entre la puissance étalonnée (**5 400 W**) et la puissance réelle (**4 200 W**) donne une puissance optimisable de **1 200 W**.
+
+> ![ecoSolarMonitor: Calibrated with 8 valid days out of 10, a slope of 0.9 and an offset of 0 W](docs/images/ecomain-solar-calibration-status.jpg)
 
 ---
 
-> ![ecoSolarMonitor: Calibrated and optimizable power unavailable during initial learning](docs/images/ecomain-solar-learning-entities.jpg)
+> ![ecoSolarMonitor: All 14 device readings plus calibrated power at 5,400 W and optimizable power at 1,200 W](docs/images/ecomain-solar-calibrated-entities.jpg)
+
+En mode automatique, `solar_calibrated_power` et `solar_optimizable_power` restent **indisponibles** jusqu’au premier étalonnage réussi. Pendant l’apprentissage, le champ **Jours valides** indique le nombre de jours pour lesquels l’historique est exploitable. Les deux capteurs sont aussi indisponibles si l’une des deux mesures de puissance en temps réel manque. Lorsque la puissance réelle atteint ou dépasse la référence, **0 W** est un résultat valide pour la puissance optimisable.
 
 ### Transformer une mesure de puissance active ou supprimer une entité supplémentaire
 

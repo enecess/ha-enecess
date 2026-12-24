@@ -307,7 +307,7 @@ Die optimierbare Leistung zeigt in Watt, wie weit die tatsächliche Leistung unt
 
 Negative Messwerte der tatsächlichen Leistung gehen mit 0 W in die Berechnung ein. Erreicht oder übersteigt die tatsächliche Leistung den Vergleichswert, beträgt die Differenz 0 W.
 
-Das Home-Assistant-Dashboard zeigt **simulierte Daten**. Bei 4.200 W tatsächlicher Leistung und 6.000 W geschätzter Leistung ergibt sich eine Differenz von **1.800 W**. Die Kalibrierung senkt den Vergleichswert auf 5.400 W. Die grüne Kurve endet daher bei **1.200 W**. Der kurze Leistungseinbruch gegen 10 Uhr ist weiterhin als Spitze der grünen Kurve sichtbar. Aus dem Verlauf allein lassen sich weder die Ursache noch ein möglicher Mehrertrag ableiten.
+Das Home-Assistant-Dashboard zeigt **simulierte Daten**. Um 13 Uhr beträgt die tatsächliche Leistung 4.200 W und die geschätzte Leistung 6.000 W. Daraus ergibt sich eine Differenz von **1.800 W**. Die Kalibrierung senkt den Vergleichswert auf 5.400 W. Die grüne Kurve endet daher bei **1.200 W**. Gegen 10 Uhr steigt die kalibrierte Leistung weiter an, während die tatsächliche Leistung kurz abfällt. Die größere Differenz ist als Spitze der grünen Kurve zu sehen.
 
 > ![Home Assistant dashboard with simulated data: estimated, calibrated, actual and optimizable power in watts](docs/images/ecomain-solar-power-comparison.jpg)
 
@@ -336,13 +336,17 @@ Wähle **Speichern** und sende das Formular ab. Wähle anschließend unter **Ger
 
 > ![ecoMain: Finish selected in Setup Device to apply the new calculation settings](docs/images/ecomain-settings-finish.jpg)
 
-Öffne **Optimierbare Leistung des ecoSolarMonitor** erneut. Unter **Aktueller Status** siehst du die aktiven Einstellungen, während der Lernphase die Anzahl gültiger Tage und nach der Kalibrierung das letzte Ergebnis. Im Automatikmodus sind `solar_calibrated_power` und `solar_optimizable_power` bis zur ersten Kalibrierung **nicht verfügbar**. Das gilt auch bei fehlenden Ausgangswerten. **0 W** ist ein gültiges Ergebnis.
+Öffne **Optimierbare Leistung des ecoSolarMonitor** erneut, um die aktiven Einstellungen zu prüfen. Wenn unter **Aktueller Status** der Eintrag **Kalibriert** steht, siehst du die Angaben **Gültige Tage**, **Letzte Kalibrierung**, **Steigung** und **Versatz**.
 
-> ![ecoSolarMonitor: Current status while learning, with zero valid days in a 10-day period](docs/images/ecomain-solar-calibration-status.jpg)
+Im Dashboard-Beispiel oben beträgt die kalibrierte Leistung **5.400 W**. Nach Abzug der tatsächlichen Leistung von **4.200 W** bleiben **1.200 W** optimierbare Leistung.
+
+> ![ecoSolarMonitor: Calibrated with 8 valid days out of 10, a slope of 0.9 and an offset of 0 W](docs/images/ecomain-solar-calibration-status.jpg)
 
 ---
 
-> ![ecoSolarMonitor: Calibrated and optimizable power unavailable during initial learning](docs/images/ecomain-solar-learning-entities.jpg)
+> ![ecoSolarMonitor: All 14 device readings plus calibrated power at 5,400 W and optimizable power at 1,200 W](docs/images/ecomain-solar-calibrated-entities.jpg)
+
+Im Automatikmodus sind `solar_calibrated_power` und `solar_optimizable_power` bis zur ersten erfolgreichen Kalibrierung **nicht verfügbar**. Während der Lernphase siehst du unter **Gültige Tage**, für wie viele Tage nutzbare Daten vorliegen. Fehlt einer der beiden aktuellen Leistungswerte, sind beide Sensoren ebenfalls nicht verfügbar. Erreicht oder überschreitet die tatsächliche Leistung den Vergleichswert, sind **0 W** ein gültiges Ergebnis für die optimierbare Leistung.
 
 ### Wirkleistung umrechnen oder eine zusätzliche Entität entfernen
 

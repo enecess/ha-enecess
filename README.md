@@ -307,7 +307,7 @@ Optimizable power shows how far actual power falls below a reference value, in w
 
 The calculation treats negative actual power as 0 W. When actual power meets or exceeds the reference, the gap is 0 W.
 
-This Home Assistant dashboard uses **simulated data**. With actual power at 4,200 W, the 6,000 W estimate gives a gap of **1,800 W**. Calibration lowers the reference to 5,400 W, so the green line ends at **1,200 W**. The dip in actual power around 10:00 still stands out as a peak in the gap. The graph alone cannot identify the cause or predict how much energy you could recover.
+This Home Assistant dashboard uses **simulated data**. At 13:00, actual power is 4,200 W and the estimate is 6,000 W, giving a gap of **1,800 W**. Calibration lowers the reference to 5,400 W, so the green line ends at **1,200 W**. Around 10:00, calibrated power keeps rising while actual power briefly dips. The widening gap shows up as a peak on the green line.
 
 > ![Home Assistant dashboard with simulated data: estimated, calibrated, actual and optimizable power in watts](docs/images/ecomain-solar-power-comparison.jpg)
 
@@ -336,13 +336,17 @@ Select **Save** and click **Submit**. Back in **Setup Device**, select **Finish*
 
 > ![ecoMain: Finish selected in Setup Device to apply the new calculation settings](docs/images/ecomain-settings-finish.jpg)
 
-Reopen **ecoSolarMonitor Optimizable Power** to check **Current status**. It shows the active settings, the number of valid days during learning and the latest calibration when available. In automatic mode, `solar_calibrated_power` and `solar_optimizable_power` are **unavailable** until the first calibration is ready. Missing source readings also make results unavailable. **0 W** is a valid result.
+Reopen **ecoSolarMonitor Optimizable Power** to check the active settings. When **Current status** shows **Calibrated**, you can see **Valid days**, **Last calibration**, **Slope** and **Offset**.
 
-> ![ecoSolarMonitor: Current status while learning, with zero valid days in a 10-day period](docs/images/ecomain-solar-calibration-status.jpg)
+In the dashboard example above, subtracting **4,200 W** of actual power from **5,400 W** of calibrated power gives **1,200 W** of optimizable power.
+
+> ![ecoSolarMonitor: Calibrated with 8 valid days out of 10, a slope of 0.9 and an offset of 0 W](docs/images/ecomain-solar-calibration-status.jpg)
 
 ---
 
-> ![ecoSolarMonitor: Calibrated and optimizable power unavailable during initial learning](docs/images/ecomain-solar-learning-entities.jpg)
+> ![ecoSolarMonitor: All 14 device readings plus calibrated power at 5,400 W and optimizable power at 1,200 W](docs/images/ecomain-solar-calibrated-entities.jpg)
+
+In automatic mode, `solar_calibrated_power` and `solar_optimizable_power` both show **Unavailable** until the first successful calibration. During learning, check **Valid days** to see how many days of usable history you have. Both sensors are also unavailable if either live power reading is missing. When actual power meets or exceeds the reference, **0 W** is a valid result for optimizable power.
 
 ### Transform Active Power or Remove an Extra Entity
 

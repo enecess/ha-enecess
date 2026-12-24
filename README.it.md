@@ -297,7 +297,7 @@ La potenza ottimizzabile indica di quanti watt la potenza effettiva è inferiore
 
 Il calcolo considera pari a 0 W i valori negativi di potenza effettiva. Se la potenza effettiva raggiunge o supera il riferimento, la differenza è di 0 W.
 
-Questa plancia di Home Assistant mostra **dati simulati**. Con una potenza effettiva di 4.200 W e una stima di 6.000 W, la differenza è di **1.800 W**. La calibrazione abbassa il riferimento a 5.400 W e la curva verde termina a **1.200 W**. Il breve calo di potenza effettiva intorno alle 10:00 resta visibile come un picco sulla curva verde. Il grafico da solo non permette di stabilirne la causa né di prevedere quanta energia si potrebbe recuperare.
+Questa plancia di Home Assistant mostra **dati simulati**. Alle 13:00 la potenza effettiva è di 4.200 W e quella stimata di 6.000 W, con una differenza di **1.800 W**. La calibrazione abbassa il riferimento a 5.400 W e la curva verde termina a **1.200 W**. Intorno alle 10:00 la potenza calibrata continua a salire mentre quella effettiva cala per breve tempo. Lo scarto aumenta e forma un picco sulla curva verde.
 
 > ![Home Assistant dashboard with simulated data: estimated, calibrated, actual and optimizable power in watts](docs/images/ecomain-solar-power-comparison.jpg)
 
@@ -326,13 +326,17 @@ Seleziona **Salva** e invia il modulo. Tornato in **Configura dispositivo**, sce
 
 > ![ecoMain: Finish selected in Setup Device to apply the new calculation settings](docs/images/ecomain-settings-finish.jpg)
 
-Riapri **Potenza ottimizzabile di ecoSolarMonitor**. La sezione **Stato attuale** mostra le impostazioni in uso, il numero di giorni validi durante l’apprendimento e l’ultimo risultato appena disponibile. In modalità automatica, `solar_calibrated_power` e `solar_optimizable_power` risultano **non disponibili** fino alla prima calibrazione. Lo stesso accade se manca una misurazione di origine. **0 W** è un risultato valido.
+Riapri **Potenza ottimizzabile di ecoSolarMonitor** per verificare le impostazioni in uso. Quando **Stato attuale** indica **Calibrazione completata**, puoi consultare i campi **Giorni validi**, **Ultima calibrazione**, **Pendenza** e **Scostamento fisso**.
 
-> ![ecoSolarMonitor: Current status while learning, with zero valid days in a 10-day period](docs/images/ecomain-solar-calibration-status.jpg)
+Nell’esempio della plancia qui sopra, sottraendo la potenza effettiva di **4.200 W** dalla potenza calibrata di **5.400 W** si ottiene una potenza ottimizzabile di **1.200 W**.
+
+> ![ecoSolarMonitor: Calibrated with 8 valid days out of 10, a slope of 0.9 and an offset of 0 W](docs/images/ecomain-solar-calibration-status.jpg)
 
 ---
 
-> ![ecoSolarMonitor: Calibrated and optimizable power unavailable during initial learning](docs/images/ecomain-solar-learning-entities.jpg)
+> ![ecoSolarMonitor: All 14 device readings plus calibrated power at 5,400 W and optimizable power at 1,200 W](docs/images/ecomain-solar-calibrated-entities.jpg)
+
+In modalità automatica, `solar_calibrated_power` e `solar_optimizable_power` risultano **non disponibili** fino alla prima calibrazione riuscita. Durante l’apprendimento, il campo **Giorni validi** indica per quanti giorni sono disponibili dati utilizzabili. Entrambi i sensori risultano non disponibili anche se manca una delle due misurazioni di potenza in tempo reale. Quando la potenza effettiva raggiunge o supera il valore di riferimento, **0 W** è un risultato valido per la potenza ottimizzabile.
 
 ### Trasformazione della potenza attiva e rimozione di entità aggiuntive
 

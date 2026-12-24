@@ -307,7 +307,7 @@ Moc możliwa do optymalizacji wskazuje, o ile watów moc rzeczywista jest niższ
 
 W obliczeniach ujemną moc rzeczywistą przyjmuje się jako 0 W. Gdy moc rzeczywista osiąga lub przekracza wartość odniesienia, różnica wynosi 0 W.
 
-Ten panel Home Assistant pokazuje **dane symulowane**. Przy mocy rzeczywistej 4 200 W i szacowanej 6 000 W różnica wynosi **1 800 W**. Kalibracja obniża wartość odniesienia do 5 400 W, więc zielona linia kończy się na poziomie **1 200 W**. Krótki spadek mocy rzeczywistej około 10:00 nadal widać jako szczyt zielonej linii. Sam wykres nie pozwala ustalić przyczyny spadku ani przewidzieć, ile energii można odzyskać.
+Ten panel Home Assistant pokazuje **dane symulowane**. O 13:00 moc rzeczywista wynosi 4 200 W, a szacowana 6 000 W, co daje różnicę **1 800 W**. Kalibracja obniża wartość odniesienia do 5 400 W, więc zielona linia kończy się na poziomie **1 200 W**. Około 10:00 moc skalibrowana nadal rośnie, a moc rzeczywista na krótko spada. Różnica między nimi rośnie, co widać jako wyraźny szczyt na zielonej linii.
 
 > ![Home Assistant dashboard with simulated data: estimated, calibrated, actual and optimizable power in watts](docs/images/ecomain-solar-power-comparison.jpg)
 
@@ -336,13 +336,17 @@ Wybierz **Zapisz** i prześlij formularz. Po powrocie na ekran **Konfiguracja ur
 
 > ![ecoMain: Finish selected in Setup Device to apply the new calculation settings](docs/images/ecomain-settings-finish.jpg)
 
-Otwórz ponownie **Moc możliwa do optymalizacji w ecoSolarMonitor**. Sekcja **Bieżący stan** pokazuje aktywne ustawienia, liczbę dni z prawidłowymi danymi podczas uczenia oraz wynik ostatniej kalibracji, gdy jest już dostępny. W trybie automatycznym czujniki `solar_calibrated_power` i `solar_optimizable_power` są **niedostępne** do zakończenia pierwszej kalibracji. To samo dotyczy braku danych źródłowych. **0 W** to prawidłowy wynik.
+Otwórz ponownie **Moc możliwa do optymalizacji w ecoSolarMonitor**, aby sprawdzić aktywne ustawienia. Gdy w polu **Bieżący stan** widnieje **Skalibrowano**, możesz sprawdzić pola **Dni z prawidłowymi danymi**, **Ostatnia kalibracja**, **Nachylenie** i **Stałe przesunięcie**.
 
-> ![ecoSolarMonitor: Current status while learning, with zero valid days in a 10-day period](docs/images/ecomain-solar-calibration-status.jpg)
+W przykładzie z panelu powyżej różnica między mocą skalibrowaną (**5 400 W**) a mocą rzeczywistą (**4 200 W**) daje **1 200 W** mocy możliwej do optymalizacji.
+
+> ![ecoSolarMonitor: Calibrated with 8 valid days out of 10, a slope of 0.9 and an offset of 0 W](docs/images/ecomain-solar-calibration-status.jpg)
 
 ---
 
-> ![ecoSolarMonitor: Calibrated and optimizable power unavailable during initial learning](docs/images/ecomain-solar-learning-entities.jpg)
+> ![ecoSolarMonitor: All 14 device readings plus calibrated power at 5,400 W and optimizable power at 1,200 W](docs/images/ecomain-solar-calibrated-entities.jpg)
+
+W trybie automatycznym czujniki `solar_calibrated_power` i `solar_optimizable_power` są **niedostępne** do czasu pierwszej udanej kalibracji. Podczas uczenia w polu **Dni z prawidłowymi danymi** sprawdzisz, z ilu dni można wykorzystać dane. Oba czujniki są też niedostępne, jeśli brakuje jednego z dwóch bieżących odczytów mocy. Gdy moc rzeczywista osiąga lub przekracza wartość odniesienia, **0 W** to prawidłowy wynik dla mocy możliwej do optymalizacji.
 
 ### Przekształcanie mocy czynnej i usuwanie dodatkowych encji
 
