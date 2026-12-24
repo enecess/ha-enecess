@@ -116,14 +116,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: EnecessConfigEntry) -> b
                 != ecoplug_devices_at_setup
             )
         )
-        # Returning to earlier limits must not revive a fit from before the change.
-        if applied.period != calibration.period or applied.since != calibration.since:
+        if applied != calibration:
+            scope_changed = applied.scope != calibration.scope
             calibration = applied
-            if solar is None:
+            if solar is not None:
+                await solar.async_reconfigure(applied, refresh=not needs_reload)
+            elif scope_changed:
+                # Returning to earlier limits must not revive an old Auto fit.
                 store = calibration_store(hass, updated_entry)
                 await store.async_remove()
-            else:
-                await solar.async_reconfigure(applied, refresh=not needs_reload)
         if needs_reload:
             entries = hass.config_entries
             await entries.async_reload(updated_entry.entry_id)
@@ -169,7 +170,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: EnecessConfigEntry) -> b
                     entry, data={**entry.data, CONST_ECOMAIN_FIRMWARE_VERSION: firmware}
                 )
             options = eligible_calibration(entry.data, entry.options)
-            if options.mode == "auto":
+            if options.mode in ("auto", "manual"):
                 solar = SolarCalibrationRuntime(hass, entry, options)
         entry.runtime_data = EnecessRuntimeData(coordinator, client, solar)
         _async_remove_unconfigured_registry_entries(hass, entry)

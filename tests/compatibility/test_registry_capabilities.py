@@ -357,7 +357,7 @@ class RegistryCapabilitiesTests(RealHARuntimeFixture):
             },
         )
         records = []
-        for key in ("solar_optimizable_power", "solar_calibrated_power"):
+        for key in ("solar_optimizable_power", "solar_baseline_power"):
             registered = self.registry.async_get_or_create(
                 "sensor", "enecess", f"ecomain:{SERIAL}:sub_4:key_{key}:mode_local",
                 config_entry=entry, suggested_object_id=key,
@@ -370,9 +370,14 @@ class RegistryCapabilitiesTests(RealHARuntimeFixture):
                     disabled_by=entity_registry.RegistryEntryDisabler.USER,
                 )
             )
-        for version in (140, 139, None, 140):
+        for mode, version in (
+            ("auto", 140), ("manual", 140), ("manual", 139), ("manual", None),
+            ("manual", 140), ("auto", 139), ("auto", None), ("auto", 140),
+        ):
+            options = {**entry.options, "solar_calibration": {"mode": mode}}
+            async_remove_deselected_entries(self.hass, entry, entry.data, options)
             manager.async_update_entry(
-                entry, data={**entry.data, "ecomain_firmware_version": version}
+                entry, data={**entry.data, "ecomain_firmware_version": version}, options=options
             )
             async_remove_unconfigured_registry_entries(self.hass, entry)
             for record in records:

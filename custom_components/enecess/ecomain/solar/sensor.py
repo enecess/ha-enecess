@@ -16,7 +16,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from ...const import CONF_SENSOR_DISPLAY_PRECISION, CONST_ADD_MODE_LOCAL
 from ..const import CONF_ECOMAIN_SOLAR_DEVICE_INDEX
 from ..identity import device_info, sensor_unique_id
-from ..selection import SOLAR_CALIBRATED_POWER
+from ..selection import SOLAR_BASELINE_POWER
 from .calibration import Calibration, power_values
 
 if TYPE_CHECKING:
@@ -40,7 +40,7 @@ class SolarPowerSensor(CoordinatorEntity, SensorEntity):
         *,
         via_device_id: str | None,
     ) -> None:
-        """Bind Auto to the entry's runtime and Direct to the raw estimate."""
+        """Bind calibrated modes to the entry's runtime and Direct to the raw estimate."""
         super().__init__(coordinator)
         self._runtime = runtime
         self.entity_description = SensorEntityDescription(
@@ -75,6 +75,6 @@ class SolarPowerSensor(CoordinatorEntity, SensorEntity):
         if estimated is None or actual is None or line is None:
             return None
         baseline, gap = power_values(estimated, actual, line)
-        if self.entity_description.key == SOLAR_CALIBRATED_POWER:
+        if self.entity_description.key == SOLAR_BASELINE_POWER:
             return baseline
         return gap

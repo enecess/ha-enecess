@@ -27,6 +27,7 @@ from .model import (
 
 _MAX_AGE = timedelta(days=7)
 
+type _Status = Literal["learning", "ready", "frozen", "unavailable", "pending"]
 type _Reason = Literal[
     "insufficient_history", "downward_shift", "history_unavailable", "expired"
 ]
@@ -59,14 +60,17 @@ class SolarCalibrationRuntime:
         self._task: asyncio.Task[None] | None = None
         self.active_result: CalibrationResult | None = None
         self.line: Calibration | None = None
-        self.status: Literal["learning", "ready", "frozen", "unavailable"] = "learning"
+        self.status: _Status = "learning"
         self.reason: _Reason | None = "insufficient_history"
         self.valid_days = 0
         self.effective_days: int | None = None
         self.updated_at: datetime | None = None
 
     async def async_start(self) -> None:
-        """Restore the last compatible fit and schedule work after registration."""
+        """Publish a fixed result or resume Auto after platform registration."""
+        if self._options.mode == "manual":
+            self._publish_manual()
+            return
         stored = await self._store.async_load()
         if stored is not None and not self._restore(stored):
             await self.async_remove()
@@ -74,6 +78,18 @@ class SolarCalibrationRuntime:
             self._hass, self._schedule, hour=0, minute=10, second=0
         )
         self._schedule()
+
+    def _publish_manual(self) -> None:
+        """Keep the saved result independent of the limits for the next fit."""
+        result = self._options.manual_result
+        changed = result != self.active_result
+        self.active_result = result
+        self.updated_at = result.updated_at if result else None
+        self.valid_days = result.valid_days if result else 0
+        self.effective_days = result.effective_days if result else None
+        self.status = "ready" if result else "pending"
+        self.reason = None
+        self._publish(result.line if result else None, result_changed=changed)
 
     def _restore(self, stored: object) -> bool:
         """Restore a valid result only within the current Auto history scope."""
@@ -114,18 +130,30 @@ class SolarCalibrationRuntime:
     async def async_reconfigure(
         self, options: CalibrationOptions, *, refresh: bool = True
     ) -> None:
-        """Invalidate a changed scope and leave any reload to start its own fit."""
+        """Apply a manual replacement and invalidate Auto only for changed limits."""
         if options == self._options:
+            return
+        scope_changed = options.scope != self._options.scope
+        if self._options.mode == "manual":
+            if options.mode == "manual":
+                self._options = options
+                self._publish_manual()
+            if scope_changed:
+                await self._store.async_remove()
+            return
+        if not scope_changed:
             return
         await self._async_cancel_refresh()
         self._options = options
         await self.async_remove()
-        if refresh:
+        if refresh and options.mode == "auto":
             await self.async_refresh()
 
-    def _publish(self, line: Calibration | None) -> None:
+    def _publish(
+        self, line: Calibration | None, *, result_changed: bool = False
+    ) -> None:
         """Refresh listeners without touching coordinator data or polling."""
-        if self.line != line:
+        if result_changed or self.line != line:
             self.line = line
             coordinator = self._entry.runtime_data.coordinator
             coordinator.async_update_listeners()

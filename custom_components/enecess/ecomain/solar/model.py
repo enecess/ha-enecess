@@ -31,7 +31,7 @@ _SOLAR_LAYOUT = {
 SOLAR_MEASUREMENTS = tuple(_SOLAR_LAYOUT)
 DEFAULT_SOLAR_MEASUREMENTS = SOLAR_MEASUREMENTS[:5]
 
-type CalibrationMode = Literal["off", "direct", "auto"]
+type CalibrationMode = Literal["off", "direct", "auto", "manual"]
 type CalibrationPeriod = Literal["3", "7", "14", "system"]
 
 
@@ -94,7 +94,8 @@ def result_from_storage(value: object, *, now: datetime) -> CalibrationResult | 
         or error < 0
         or type(valid) is not int
         or type(days) is not int
-        or not 0 < valid <= days
+        or days <= 0
+        or not min(3, days) <= valid <= days
         or period not in ("3", "7", "14", "system")
         or (period != "system" and days > int(period))
         or updated is None
@@ -144,6 +145,13 @@ class CalibrationOptions:
     mode: CalibrationMode = "off"
     period: CalibrationPeriod | None = None
     since: datetime | None = None
+    manual_result: CalibrationResult | None = None
+    needs_recalibration: bool = False
+
+    @property
+    def scope(self) -> tuple[CalibrationPeriod | None, datetime | None]:
+        """Return the history limits that determine whether Auto can reuse a fit."""
+        return self.period, self.since
 
 
 def calibration_options(options: Mapping[str, object]) -> CalibrationOptions:
@@ -163,12 +171,20 @@ def calibration_options(options: Mapping[str, object]) -> CalibrationOptions:
                 since = parsed.astimezone(UTC)
 
     valid_period = period in (None, "3", "7", "14", "system")
-    if mode not in ("direct", "auto") or (
+    if mode not in ("direct", "auto", "manual") or (
         mode == "auto"
         and (not valid_period or (raw_since is not None and since is None))
     ):
         mode = "off"
-    return CalibrationOptions(mode, period if valid_period else None, since)
+    return CalibrationOptions(
+        mode=mode,
+        period=period if valid_period else None,
+        since=since,
+        manual_result=result_from_storage(
+            saved.get("manual_result"), now=datetime.now(UTC)
+        ),
+        needs_recalibration=saved.get("needs_recalibration") is True,
+    )
 
 
 def build_solar_specs(solar_measurement_types: list[str] | None) -> list[RegisterSpec]:

@@ -106,18 +106,18 @@ class SolarRuntimeTests(runtime_fixture.RealHARuntimeFixture):
             [desc.key for desc in build_entry_descriptions(entry.data, entry.options)],
             sources,
         )
-        runtime = SolarCalibrationRuntime(
-            self.hass, entry, eligible_calibration(entry.data, entry.options)
-        )
-        self.addAsyncCleanup(runtime.async_shutdown)
+        runtimes = {}
         by_mode = {}
-        for mode in ("off", "direct", "auto"):
+        for mode in ("off", "direct", "auto", "manual"):
             manager.async_update_entry(
                 entry, options={**entry.options, "solar_calibration": {"mode": mode}}
             )
-            entry.runtime_data = EnecessRuntimeData(
-                coordinator, solar=runtime if mode == "auto" else None
-            )
+            if mode in ("auto", "manual"):
+                runtimes[mode] = SolarCalibrationRuntime(
+                    self.hass, entry, eligible_calibration(entry.data, entry.options)
+                )
+                self.addAsyncCleanup(runtimes[mode].async_shutdown)
+            entry.runtime_data = EnecessRuntimeData(coordinator, solar=runtimes.get(mode))
             added = []
             await sensor_platform.async_setup_entry(self.hass, entry, added.extend)
             by_mode[mode] = {entity.entity_description.key: entity for entity in added}
@@ -129,13 +129,19 @@ class SolarRuntimeTests(runtime_fixture.RealHARuntimeFixture):
             {
                 "off": (),
                 "direct": ("solar_optimizable_power",),
-                "auto": ("solar_optimizable_power", "solar_calibrated_power"),
+                "auto": ("solar_optimizable_power", "solar_baseline_power"),
+                "manual": ("solar_optimizable_power", "solar_baseline_power"),
             },
         )
         direct = by_mode["direct"]["solar_optimizable_power"]
         auto = by_mode["auto"]
+        manual = by_mode["manual"]
         gap = auto["solar_optimizable_power"]
-        baseline = auto["solar_calibrated_power"]
+        baseline = auto["solar_baseline_power"]
+        self.assertEqual(
+            manual["solar_baseline_power"].unique_id, auto["solar_baseline_power"].unique_id
+        )
+        self.assertEqual(manual["solar_optimizable_power"].unique_id, gap.unique_id)
         self.assertEqual(direct.unique_id, gap.unique_id)
         self.assertEqual(direct.native_value, 1800)
         platform = self.solar_platform(entry)
@@ -144,7 +150,7 @@ class SolarRuntimeTests(runtime_fixture.RealHARuntimeFixture):
         child_id = registry.async_get(auto["solar_actual_power"].entity_id).device_id
         self.assertIsNotNone(child_id)
         states = self.hass.states
-        for key in ("solar_optimizable_power", "solar_calibrated_power"):
+        for key in ("solar_optimizable_power", "solar_baseline_power"):
             entity = auto[key]
             self.assertEqual(
                 entity.unique_id,
@@ -157,6 +163,7 @@ class SolarRuntimeTests(runtime_fixture.RealHARuntimeFixture):
             self.assertEqual(entity.state_class, SensorStateClass.MEASUREMENT)
             self.assertEqual(states.get(entity.entity_id).state, STATE_UNAVAILABLE)
 
+        runtime = runtimes["auto"]
         for slope, expected in ((0.9, (1300, 3500)), (0.95, (1500, 3700))):
             runtime._publish(Calibration(slope, -100))
             self.assertEqual(
@@ -189,6 +196,18 @@ class SolarRuntimeTests(runtime_fixture.RealHARuntimeFixture):
         runtime._publish(None)
         self.assertEqual(states.get(gap.entity_id).state, STATE_UNAVAILABLE)
         self.assertEqual(states.get(baseline.entity_id).state, STATE_UNAVAILABLE)
+
+        await platform.async_reset()
+        await platform.async_add_entities(list(manual.values()))
+        for key in ("solar_optimizable_power", "solar_baseline_power"):
+            entity = manual[key]
+            self.assertEqual(entity.entity_id, auto[key].entity_id)
+            self.assertEqual(registry.async_get(entity.entity_id).device_id, child_id)
+            self.assertEqual(entity.name, key)
+            self.assertEqual(entity.native_unit_of_measurement, "W")
+            self.assertEqual(entity.device_class, SensorDeviceClass.POWER)
+            self.assertEqual(entity.state_class, SensorStateClass.MEASUREMENT)
+            self.assertEqual(states.get(entity.entity_id).state, STATE_UNAVAILABLE)
 
     async def test_solar_only_platform_creates_real_master_parent_and_preserves_custom_names(
         self,

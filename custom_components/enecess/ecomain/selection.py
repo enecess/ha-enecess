@@ -36,7 +36,7 @@ from .solar.model import (
 )
 
 SOLAR_OPTIMIZABLE_POWER = "solar_optimizable_power"
-SOLAR_CALIBRATED_POWER = "solar_calibrated_power"
+SOLAR_BASELINE_POWER = "solar_baseline_power"
 
 
 def get_entry_slaves(
@@ -108,8 +108,8 @@ def calibration_keys(
     options = eligible_calibration(
         entry_data, entry_options, include_unsupported=include_unsupported
     )
-    if options.mode == "auto":
-        return SOLAR_OPTIMIZABLE_POWER, SOLAR_CALIBRATED_POWER
+    if options.mode in ("auto", "manual"):
+        return SOLAR_OPTIMIZABLE_POWER, SOLAR_BASELINE_POWER
     if options.mode == "direct":
         return (SOLAR_OPTIMIZABLE_POWER,)
     return ()

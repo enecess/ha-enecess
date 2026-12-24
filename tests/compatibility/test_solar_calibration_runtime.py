@@ -10,8 +10,9 @@ from homeassistant.config_entries import current_entry
 from homeassistant.helpers.storage import Store
 
 from custom_components import enecess
-from custom_components.enecess.ecomain.solar import history, runtime as solar
+from custom_components.enecess.ecomain import sensor as sensor_platform
 from custom_components.enecess.ecomain.selection import calibration_keys
+from custom_components.enecess.ecomain.solar import history, model, runtime as solar
 from custom_components.enecess.ecomain.solar.calibration import Calibration, Sample, fit_power
 from custom_components.enecess.ecomain.solar.history import Retention
 from custom_components.enecess.ecomain.solar.model import CalibrationOptions
@@ -21,6 +22,12 @@ from test_runtime import RealHARuntimeFixture
 NOW = datetime(2026, 6, 4, 12, tzinfo=timezone(timedelta(hours=2)))
 LINE = Calibration(0.9, -100)
 AUTO = {"mode": "auto", "period": "7"}
+MANUAL = {"mode": "manual", "period": "7"}
+SAVED = {
+    "slope": 0.9, "offset_w": 0, "updated_at": "2026-06-04T10:00:00+00:00",
+    "valid_days": 3, "period": "7", "effective_days": 7, "since": None,
+    "reference_w": 4000, "error_w": 0,
+}
 
 
 def trace(slope=0.9, offset=-100):
@@ -45,6 +52,7 @@ class SolarCalibrationRuntimeTests(RealHARuntimeFixture):
         self.manager.async_update_entry(self.entry, options=self.options)
         self.store = Store(self.hass, 1, f"enecess.{self.entry.entry_id}.solar_calibration")
         self.clock = self.enterContext(patch.object(solar, "dt_util"))
+        self.option_clock = self.enterContext(patch.object(model, "datetime", wraps=datetime))
         self.set_time(NOW)
         self.policy = self.enterContext(
             patch.object(solar, "recorder_retention", return_value=Retention(10, True))
@@ -60,11 +68,14 @@ class SolarCalibrationRuntimeTests(RealHARuntimeFixture):
         )
         self.reader = self.mocks["read_holding_registers"]
         self.legacy_reader = self.reader.side_effect
-        self.reader.side_effect = SolarClient().read_holding_registers
+        client = SolarClient()
+        client.power_w = {4006: 4000, 4008: 2200}
+        self.reader.side_effect = client.read_holding_registers
 
     def set_time(self, now):
         self.clock.now.return_value = now
         self.clock.utcnow.return_value = now.astimezone(UTC)
+        self.option_clock.now.return_value = now.astimezone(UTC)
 
     async def start(self):
         self.assertTrue(await enecess.async_setup_entry(self.hass, self.entry))
@@ -74,6 +85,154 @@ class SolarCalibrationRuntimeTests(RealHARuntimeFixture):
     async def unload_entry(self):
         self.assertTrue(await enecess.async_unload_entry(self.hass, self.entry))
         await self.entry._async_process_on_unload(self.hass)
+
+    async def power_entities(self):
+        entities = []
+        await sensor_platform.async_setup_entry(self.hass, self.entry, entities.extend)
+        by_key = {entity.entity_description.key: entity for entity in entities}
+        self.assertIn("solar_baseline_power", by_key)
+        return by_key["solar_baseline_power"], by_key["solar_optimizable_power"]
+
+    async def apply_calibration(self, calibration):
+        self.manager.async_update_entry(
+            self.entry, options={**self.options, "solar_calibration": calibration}
+        )
+        await self.hass.async_block_till_done(wait_background_tasks=True)
+
+    async def test_manual_restores_without_recorder_after_30_days(self):
+        self.read.return_value = trace(0.9, 0)
+        auto = await self.start()
+        saved = auto.active_result.as_dict()
+        self.assertEqual(saved, SAVED)
+        await self.unload_entry()
+        for mock in (self.read, self.daily, self.expiry, self.policy):
+            mock.reset_mock()
+        self.set_time(NOW + timedelta(days=30))
+        self.policy.return_value = None
+        manual = {
+            **MANUAL, "manual_result": saved, "period": "3",
+            "since": self.clock.utcnow().isoformat(), "needs_recalibration": True,
+        }
+        await self.apply_calibration(manual)
+        with patch.object(solar, "calibration_store") as store:
+            runtime = await self.start()
+            store.return_value.async_load.assert_not_called()
+        self.assertIsNotNone(runtime)
+        self.assertEqual((runtime.status, runtime.reason), ("ready", None))
+        self.assertEqual(runtime.active_result.as_dict(), saved)
+        self.assertEqual((runtime.valid_days, runtime.effective_days), (3, 7))
+        self.assertEqual(runtime.updated_at, NOW.astimezone(UTC))
+        self.assertTrue(model.calibration_options(self.entry.options).needs_recalibration)
+        baseline, gap = await self.power_entities()
+        self.assertEqual([baseline.native_value, gap.native_value], [3600, 1400])
+        coordinator = self.entry.runtime_data.coordinator
+        for source in ("solar_estimated_power", "solar_actual_power"):
+            coordinator.async_set_updated_data({source: 6000})
+            self.assertFalse(baseline.available)
+            self.assertFalse(gap.available)
+        for estimated, actual, expected in (
+            (0, 0, (0, 0)),
+            (-1, 200, (0, 0)),
+            (4000, -20, (3600, 3600)),
+            (6000, 4200, (5400, 1200)),
+            (6000, 4000, (5400, 1400)),
+        ):
+            coordinator.async_set_updated_data(
+                {"solar_estimated_power": estimated, "solar_actual_power": actual}
+            )
+            self.assertEqual((baseline.native_value, gap.native_value), expected)
+        self.policy.assert_not_called()
+        self.read.assert_not_awaited()
+        self.daily.assert_not_called()
+        self.expiry.assert_not_called()
+        await self.unload_entry()
+
+    async def test_manual_invalid_result_waits(self):
+        await self.store.async_save(SAVED)
+        for result in (
+            None, {}, {**SAVED, "slope": 0}, {**SAVED, "valid_days": 2},
+            {**SAVED, "updated_at": "2026-06-05T10:00:00+00:00"},
+        ):
+            with self.subTest(result=result):
+                manual = MANUAL if result is None else {**MANUAL, "manual_result": result}
+                await self.apply_calibration(manual)
+                runtime = await self.start()
+                self.assertIsNotNone(runtime)
+                baseline, gap = await self.power_entities()
+                self.assertEqual(
+                    (runtime.status, baseline.native_value, gap.native_value), ("pending", None, None)
+                )
+                self.assertIsNone(runtime.active_result)
+                self.assertFalse(baseline.available)
+                self.assertFalse(gap.available)
+                await self.unload_entry()
+        self.assertEqual(await self.store.async_load(), SAVED)
+        self.read.assert_not_awaited()
+        self.daily.assert_not_called()
+        self.expiry.assert_not_called()
+
+    async def test_manual_replacement_updates_both_entities(self):
+        await self.apply_calibration(MANUAL)
+        runtime = await self.start()
+        self.assertIsNotNone(runtime)
+        baseline, gap = await self.power_entities()
+        self.assertEqual(
+            (runtime.status, baseline.native_value, gap.native_value), ("pending", None, None)
+        )
+        self.reader.reset_mock()
+        notify = Mock()
+        self.addCleanup(self.entry.runtime_data.coordinator.async_add_listener(notify))
+        with patch.object(self.manager, "async_reload") as reload:
+            for result, expected in (
+                (SAVED, [3600, 1400]),
+                (
+                    {**SAVED, "period": "system", "effective_days": 2, "valid_days": 2},
+                    [3600, 1400],
+                ),
+                ({**SAVED, "slope": 0.95}, [3800, 1600]),
+            ):
+                await self.apply_calibration({**MANUAL, "manual_result": result})
+                self.assertEqual(runtime.status, "ready")
+                self.assertEqual(runtime.active_result.as_dict(), result)
+                self.assertEqual([baseline.native_value, gap.native_value], expected)
+                notify.assert_called_once_with()
+                notify.reset_mock()
+            reload.assert_not_awaited()
+        self.reader.assert_not_awaited()
+        self.read.assert_not_awaited()
+        self.daily.assert_not_called()
+        self.expiry.assert_not_called()
+        await self.unload_entry()
+
+    async def test_manual_preserves_auto_cache_until_limits_change(self):
+        await self.start()
+        saved = await self.store.async_load()
+        self.read.reset_mock()
+        manual = {**MANUAL, "manual_result": SAVED}
+        with patch.object(self.manager, "async_reload") as reload:
+            await self.apply_calibration(manual)
+            reload.assert_awaited_once_with(self.entry.entry_id)
+        await self.unload_entry()
+        runtime = await self.start()
+        self.assertIsNotNone(runtime)
+        self.assertEqual(runtime.line, Calibration(0.9, 0))
+        self.assertEqual(await self.store.async_load(), saved)
+        with patch.object(self.manager, "async_reload") as reload:
+            manual = {**manual, "period": "3"}
+            await self.apply_calibration(manual)
+            reload.assert_not_awaited()
+            self.assertIsNone(await self.store.async_load())
+            self.assertEqual(runtime.active_result.as_dict(), SAVED)
+            self.assertEqual(runtime.line, Calibration(0.9, 0))
+            await self.apply_calibration({**manual, "mode": "auto"})
+            reload.assert_awaited_once_with(self.entry.entry_id)
+        self.read.assert_not_awaited()
+        await self.unload_entry()
+        self.read.return_value = []
+        auto = await self.start()
+        self.assertEqual((auto.status, auto.effective_days, auto.line), ("learning", 3, None))
+        self.read.assert_awaited_once()
+        await self.unload_entry()
 
     async def test_fit_restore_freeze_and_expiry(self):
         loop_thread = get_ident()
@@ -391,6 +550,7 @@ class SolarCalibrationRuntimeTests(RealHARuntimeFixture):
             ("period", "system"),
             ("effective_days", 14),
             ("valid_days", -1),
+            ("valid_days", 2),
             ("slope", 0),
             ("offset_w", "invalid"),
             ("reference_w", 0),
@@ -428,7 +588,7 @@ class SolarCalibrationRuntimeTests(RealHARuntimeFixture):
 
     async def test_only_eligible_auto_entries_load_history_and_storage(self):
         local = {**self.entry.data, "ecomain_firmware_version": 140}
-        keys = ("solar_optimizable_power", "solar_calibrated_power")
+        keys = ("solar_optimizable_power", "solar_baseline_power")
         legacy = {key: value for key, value in local.items() if key != "mode"}
         self.assertEqual(calibration_keys(legacy, self.options), keys)
         direct = {**self.options, "solar_calibration": {"mode": "direct"}}
