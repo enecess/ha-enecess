@@ -193,7 +193,7 @@ Les données cloud s’actualisent environ toutes les **60 secondes**. L’inter
 
 ---
 
-> ![Option Terminer sélectionnée dans Entités supplémentaires lors de la configuration cloud](docs/images/ecomain-solar-finish.jpg)
+> ![ecoMain: Extra Entities with Finish selected](docs/images/ecomain-solar-finish.jpg)
 
 ---
 
@@ -205,10 +205,10 @@ Les données cloud s’actualisent environ toutes les **60 secondes**. L’inter
 
 ecoPlug prend uniquement en charge le **cloud enecess**, sans configuration locale ni entités supplémentaires.
 
-1. Ouvrez **Paramètres → Appareils et services → Ajouter une intégration** et choisissez **enecess**.
-2. Sélectionnez **ecoPlug**.
-3. Saisissez le nom d’utilisateur et le mot de passe de l’application enecess.
-4. Dans **Sélectionner les prises à ajouter**, cochez au moins une prise. Chaque ligne affiche le nom et le numéro de série.
+1. Ouvrez **Paramètres → Appareils et services → Ajouter une intégration** et choisissez **enecess**. Si Home Assistant affiche des appareils découverts, choisissez **Set up another instance of enecess**.
+2. Sous **Type d'appareil**, sélectionnez **ecoPlug** et validez.
+3. Saisissez le nom d’utilisateur et le mot de passe de l’application enecess. Laissez **Continuer** sélectionné et validez.
+4. Sous **Sélectionner les prises à ajouter**, cochez au moins une prise. Chaque ligne affiche le numéro de série et le nom de la prise, si elle en a un.
 5. Choisissez **Enregistrer**, puis validez le formulaire. Home Assistant crée pour ce compte une entrée ecoPlug regroupant toutes les prises sélectionnées.
 6. Pour modifier la sélection, ouvrez **Paramètres → Appareils et services → enecess** et choisissez **Configurer** à côté de l’entrée ecoPlug. Dans **Modifier ecoPlug → Sélectionner les prises à conserver**, gardez au moins une prise cochée. Choisissez **Enregistrer**, puis validez. Les prises décochées seront retirées de l’intégration.
 
@@ -220,7 +220,7 @@ ecoPlug prend uniquement en charge le **cloud enecess**, sans configuration loca
 
 ---
 
-> ![Desk lamp cochée dans la liste des prises à ajouter, avec Enregistrer sélectionné](docs/images/ecoplug-select.jpg)
+> ![Desk lamp checked under Select Plugs to Add with Save selected](docs/images/ecoplug-select.jpg)
 
 ---
 
@@ -232,7 +232,7 @@ ecoPlug prend uniquement en charge le **cloud enecess**, sans configuration loca
 
 ---
 
-> ![Desk lamp cochée dans la liste des prises à conserver sur la page Modifier ecoPlug](docs/images/ecoplug-selection-options.jpg)
+> ![Adjust ecoPlug with Desk lamp checked under Select Plugs to Keep](docs/images/ecoplug-selection-options.jpg)
 
 Chaque prise sélectionnée fournit :
 
@@ -242,7 +242,7 @@ Chaque prise sélectionnée fournit :
 
 Actualisation environ toutes les **60 secondes**. Après une commande réussie, l’état demandé apparaît immédiatement ; les mises à jour cloud suivantes déterminent l’état courant.
 
-> ![Desk lamp allumée avec une consommation cumulée de 1,400 kWh et une puissance de 15,000 W](docs/images/ecoplug-entities.jpg)
+> ![Desk lamp switched on with energy_total at 1.400 kWh and power_rt at 15.000 W](docs/images/ecoplug-entities.jpg)
 
 ---
 
@@ -254,27 +254,27 @@ Ouvrez **Paramètres → Appareils et services → enecess** et cliquez sur la r
 
 > ![Home Assistant: Configure gear next to the local ecoMain entry](docs/images/ecomain-integration-entry.jpg)
 
-- ecoMain : sous-appareils ecoSub/ecoSolarMonitor, mesures, entités supplémentaires et réglages d’installation locaux.
+- Pour ecoMain, vous pouvez modifier les ecoSub sélectionnés, les types de mesures et les entités supplémentaires. En local, les réglages d’installation et la prise en charge d’ecoSolarMonitor dépendent du firmware.
 - Pour une entrée ecoMain locale, choisissez **1, 5, 10, 30 ou 60 secondes** dans **Configurer l'appareil → Intervalle d’interrogation Modbus**. Le champ affiche la valeur enregistrée ou **5 secondes** si aucun intervalle n’a été enregistré. Sous **Action suivante**, sélectionnez **Terminer** pour appliquer la modification.
 - ecoPlug : prises sélectionnées.
-- Pour changer le type d’appareil, la méthode de connexion ou l’ecoMain principal, supprimez l’entrée et ajoutez-la à nouveau.
+- Pour changer de type d’appareil, utiliser un autre ecoMain ou passer de la connexion locale au cloud ou inversement, ajoutez une nouvelle entrée.
 
 Pour ajouter ou modifier les types de mesures ecoSolarMonitor d’une entrée locale existante :
 
 1. Dans **Configurer l'appareil → Sélectionner les modules esclaves à ajouter**, choisissez **ecoSolarMonitor** et les ecoSub souhaités, puis **Types de mesures**.
-2. Choisissez les types de mesures pour **ecoSolarMonitor** et **ecoMain / ecoSub**, puis **Enregistrer**.
+2. Sélectionnez au moins une mesure au total dans **ecoSolarMonitor** et **ecoMain / ecoSub**. Vous pouvez laisser l’un des groupes vide. Choisissez **Enregistrer** et validez.
 3. Ouvrez au besoin **Configuration des canaux** ou **Configuration ecoSolarMonitor**. Revenez au menu et choisissez **Terminer**.
 
 > ![Modbus polling interval options in seconds](docs/images/ecomain-polling-interval.jpg)
 
 ### Types de mesures
 
-Choisissez les types de mesures après avoir ajouté les appareils. Pour les modifier ensuite : **Configurer → Action suivante → Types de mesures**.
+Choisissez les types de mesures après avoir ajouté les appareils. Pour les modifier, cliquez sur **Configurer**, sélectionnez **Types de mesures** sous **Action suivante**, puis validez.
 
 - Les types de mesures pour **ecoSolarMonitor** et **ecoMain / ecoSub** se sélectionnent séparément. Gardez au moins un type de mesure au total ; vous pouvez sélectionner uniquement les types de mesures ecoSolarMonitor.
-- Choisissez **Enregistrer**, puis **Terminer** dans le menu.
-- Supprimez les entités supplémentaires dépendantes avant de désélectionner appareils ou mesures.
-- Avant de décocher ecoSolarMonitor ou l’une des deux mesures de puissance, réglez la [puissance optimisable](#solar-power) sur **Désactivé** et enregistrez.
+- Sélectionnez **Enregistrer** et validez. Poursuivez les autres réglages si nécessaire. Une fois les réglages terminés, choisissez **Terminer** et validez.
+- Avant de désélectionner un appareil ou une mesure, modifiez les formules qui l’utilisent et retirez les autres entités supplémentaires qui en dépendent.
+- Avant de décocher ecoSolarMonitor ou l’une des deux mesures de puissance, réglez la [puissance optimisable](#solar-power) sur **Désactivé** et enregistrez. Si seules des mesures solaires sont sélectionnées, activez et enregistrez au moins une mesure **ecoMain / ecoSub** avant de décocher ecoSolarMonitor.
 - L’invite de mise à jour du firmware s’affiche ici uniquement pour les ecoMain locaux dont la version est inférieure à 139.
 
 Les types de mesures locales pour ecoMain / ecoSub sont présentés ci-dessous. Pour les types de mesures ecoSolarMonitor, voir [ecoSolarMonitor](#solar-entities).
@@ -294,71 +294,81 @@ Les types de mesures locales pour ecoMain / ecoSub sont présentés ci-dessous. 
 | Facteur De Puissance | Rapport entre puissances active et apparente, sans unité | Non |
 | Fréquence | Fréquence du réseau (Hz), ecoMain uniquement | Non |
 
-Les tableaux d’entités précisent les phases, totaux et canaux disponibles. Le cloud propose seulement **Puissance Active** et **Énergie Active (Cumul Et Incrément Par Minute)**, sélectionnés par défaut. ecoPlug fournit des entités fixes pour l’interrupteur, la puissance active et l’énergie active cumulée.
+Les tableaux d’entités précisent les phases, totaux et canaux disponibles. Pour ecoMain, le cloud propose seulement **Puissance Active** et **Énergie Active (Cumul Et Incrément Par Minute)**, sélectionnés par défaut. ecoPlug fournit des entités fixes pour l’interrupteur, la puissance active et l’énergie active cumulée.
 
 <a id="solar-power"></a>
 
 ### Puissance optimisable de l’ecoSolarMonitor
 
-La puissance optimisable indique de combien de watts la puissance réelle est inférieure à la valeur de comparaison. Il s’agit de la puissance estimée en calcul direct et de la puissance de référence après étalonnage. Le réglage par défaut est **Désactivé**. Cette fonction nécessite un ecoMain en local avec le firmware **140 ou ultérieur** et **ecoSolarMonitor** sélectionné.
+La puissance optimisable indique de combien de watts la puissance réelle est inférieure à la valeur de comparaison. Le réglage par défaut est **Désactivé**. Cette fonction nécessite un ecoMain en local avec le firmware **140 ou ultérieur** et **ecoSolarMonitor** sélectionné.
 
-- **Calcul direct** soustrait la puissance réelle de la puissance estimée à cet instant. Il ne nécessite ni étalonnage ni historique. Laissez les réglages d’historique tels quels.
-- **Étalonnage automatique** estime la production normale dans les conditions actuelles (**puissance de référence**) à partir de l’historique. Home Assistant tente de mettre à jour le résultat au démarrage et chaque jour à 00:10, heure locale. Le résultat expire après sept jours.
-- **Étalonnage manuel** conserve le résultat choisi sans mise à jour automatique ni expiration. La puissance de référence suit toujours l’estimation en temps réel.
+La **puissance de référence** correspond à la puissance estimée corrigée à partir de l’historique de production. Elle indique la puissance normalement attendue dans les conditions actuelles.
+
+| Méthode de calcul | Puissance optimisable | Étalonnage |
+| --- | --- | --- |
+| **Calcul direct** | Puissance estimée − puissance réelle | Aucun étalonnage ni historique nécessaire. |
+| **Étalonnage automatique** | Puissance de référence − puissance réelle | Home Assistant tente un étalonnage à l’activation ou au rechargement de l’intégration et chaque jour à **00:10**, heure locale. À réglages d’historique inchangés, le résultat n’expire qu’après sept jours sans nouvel étalonnage réussi. |
+| **Étalonnage manuel** | Puissance de référence − puissance réelle | Le résultat accepté ne change pas automatiquement et n’expire pas. La puissance de référence varie toujours avec l’estimation en temps réel. |
 
 Les trois méthodes ramènent toute puissance réelle négative à **0 W**. Si la puissance réelle atteint ou dépasse la valeur de comparaison, la puissance optimisable est de **0 W**.
 
-Ce tableau de bord affiche des **données simulées**. À 13:00, la puissance réelle est de 4 200 W. L’estimation de 6 000 W donne un écart de **1 800 W** en calcul direct. Avec une référence de 5 400 W, la courbe verte se termine à **1 200 W**. Le pic vers 10:00 correspond à une brève baisse de la production réelle.
+À 13:00, la puissance réelle est de 4 200 W. L’estimation de 6 000 W donne un écart de **1 800 W** en calcul direct. Avec une référence de 5 400 W, la courbe verte se termine à **1 200 W**. Le pic vers 10:00 correspond à une brève baisse de la production réelle.
 
-> ![Comparaison simulée des puissances estimée, de référence, réelle et optimisable en watts](docs/images/ecomain-solar-power-comparison.jpg)
+> ![Dashboard comparing estimated, baseline, actual and optimizable power in watts](docs/images/ecomain-solar-power-comparison.jpg)
 
 #### Configurer le calcul
 
 1. Une fois l’ecoMain ajouté en local, cliquez sur **Configurer** à côté de son entrée. Dans **Types de mesures**, cochez **Puissance Estimée** et **Puissance Réelle** pour ecoSolarMonitor, puis enregistrez.
-2. Sous **Action suivante**, choisissez **Puissance optimisable de l’ecoSolarMonitor** et validez. Sélectionnez la **Méthode de calcul**.
+2. Sous **Action suivante**, choisissez **Puissance optimisable de l’ecoSolarMonitor** et validez. Sous **Méthode de calcul**, sélectionnez l’une des trois méthodes décrites ci-dessus.
 
-> ![Puissance optimisable de l’ecoSolarMonitor sélectionnée sous Action suivante](docs/images/ecomain-configuration-actions.jpg)
-
----
-
-> ![Calcul direct sélectionné, état actuel Désactivé et réglages d’historique visibles](docs/images/ecomain-solar-direct.jpg)
+> ![ecoSolarMonitor Optimizable Power selected under Next Action](docs/images/ecomain-configuration-actions.jpg)
 
 ---
 
-> ![Étalonnage automatique sélectionné alors que l’état actuel reste Désactivé](docs/images/ecomain-solar-calibration.jpg)
+> ![Direct Calculation selected with Current status still Off and history settings visible](docs/images/ecomain-solar-direct.jpg)
 
-Un nouvel étalonnage utilise l’historique des puissances estimée et réelle dans Home Assistant. **Période d’historique** propose le maximum du système et les durées de **3, 7 ou 14 jours** inférieures à ce maximum. Seules comptent les paires de mesures par tranches de cinq minutes antérieures à aujourd’hui dans le fuseau horaire de Home Assistant. Renseignez **Début** pour exclure les données plus anciennes ou cochez **Effacer le début à l’enregistrement** pour lever cette limite. En mode manuel, ces réglages concernent le prochain étalonnage.
+---
 
-> ![Périodes de 3 et 7 jours et maximum du système de 10 jours](docs/images/ecomain-solar-history-period.jpg)
+> ![Automatic Calibration selected while Current status still shows Off](docs/images/ecomain-solar-calibration.jpg)
 
-#### Conserver un résultat ou en examiner un nouveau
+Si vous venez d’activer les mesures de puissance, terminez la configuration pour que Home Assistant les enregistre. Un nouvel étalonnage nécessite généralement au moins trois jours de production exploitables. En attendant, choisissez **Calcul direct**.
+
+Sous **Période d’historique**, choisissez le maximum du système ou une durée inférieure parmi **3, 7 ou 14 jours**. L’étalonnage utilise les puissances estimée et réelle du même intervalle de cinq minutes, avant minuit au début de la journée en cours, selon le fuseau horaire de Home Assistant.
+
+Renseignez **Début** pour exclure les données antérieures. **Effacer le début à l’enregistrement** supprime cette limite. Toute modification de la période ou du début efface le résultat automatique et relance l’étalonnage. En mode manuel, elle s’applique au prochain étalonnage.
+
+> ![History Period with 3 days, 7 days and the 10-day system maximum](docs/images/ecomain-solar-history-period.jpg)
+
+#### Enregistrer les réglages ou prévisualiser un étalonnage manuel
 
 - Choisissez **Enregistrer** et validez. En passant en mode manuel, vous conservez le résultat automatique s’il est encore valide. Sinon, vous retrouvez le dernier résultat manuel, s’il existe. Aucun historique n’est nécessaire pour conserver un résultat.
-- Pour un aperçu, validez **Étalonnage manuel → Lancer l’étalonnage**. La période par défaut est ici de **10 jours**. Sans résultat antérieur, seules les nouvelles valeurs apparaissent.
+- Pour afficher un aperçu, sélectionnez **Étalonnage manuel**, choisissez **Lancer l’étalonnage** sous **Action**, puis validez. Vous pouvez le faire sans enregistrer au préalable. L’exemple utilise le maximum du système de **10 jours**.
 
-> ![Étalonnage manuel sur 10 jours avec Lancer l’étalonnage sélectionné](docs/images/ecomain-solar-calibration-save.jpg)
+> ![Manual Calibration with a 10-day history period and Run Calibration selected](docs/images/ecomain-solar-calibration-save.jpg)
 
-L’aperçu ci-dessous provient d’un autre étalonnage sur **7 jours**. L’**Erreur typique** est la médiane des écarts absolus entre puissance de référence et puissance réelle. Sur les mêmes **6 jours valides**, elle est de **60 W** pour l’étalonnage actuel et de **12 W** pour le nouveau. Si la référence baisse fortement, vérifiez les ombrages et les limitations de puissance.
+Sans résultat antérieur, l’aperçu n’affiche que les nouvelles valeurs. L’aperçu ci-dessous provient d’un autre étalonnage sur **7 jours**. L’**Erreur typique** est la médiane des écarts absolus entre puissance de référence et puissance réelle. Sur les mêmes **6 jours valides**, elle est de **60 W** pour l’étalonnage actuel et de **12 W** pour le nouveau. Si la référence baisse fortement, vérifiez les ombrages et les limitations de puissance.
 
-> ![Variations de la puissance de référence de −120 W, −60 W et +60 W avec Utiliser ce résultat sélectionné](docs/images/ecomain-solar-calibration-result.jpg)
+> ![Calibration Result with baseline changes of −120 W, −60 W and +60 W and Use This Result selected](docs/images/ecomain-solar-calibration-result.jpg)
 
-Validez **Utiliser ce résultat** ou choisissez **Retour** pour modifier les paramètres. Si un nouvel essai échoue, votre choix précédent est conservé.
+Sélectionnez **Utiliser ce résultat** pour accepter le résultat ou **Retour** pour modifier les paramètres, puis validez. Si un nouvel essai échoue, votre choix précédent est conservé.
 
 Après **Enregistrer** ou **Utiliser ce résultat**, la page **Configurer l'appareil** s’ouvre avec **Terminer** déjà sélectionné. Validez pour appliquer les modifications. **Annuler** laisse l’étalonnage actif inchangé.
 
-> ![Terminer sélectionné dans Configurer l’appareil](docs/images/ecomain-settings-finish.jpg)
+> ![Finish selected in Setup Device](docs/images/ecomain-settings-finish.jpg)
 
 #### Vérifier les mesures
 
-Rouvrez les réglages pour vérifier le résultat actif. Ici, l’étalonnage automatique reste en vigueur. Son erreur typique de **24 W** provient des **8 jours valides sur 10** de la période initiale. Après modification des paramètres photovoltaïques ou des canaux de l’onduleur, le résultat manuel reste actif et un message recommande un nouvel étalonnage.
+Rouvrez les réglages pour vérifier la méthode active. L’étalonnage automatique ci-dessous repose sur **8 jours valides sur 10**. Son erreur typique de **24 W** porte sur une période différente de celle de l’aperçu manuel sur 7 jours.
 
-> ![Étalonnage automatique avec 8 jours valides sur 10, référence de 5 400 W pour une estimation de 6 000 W et erreur typique de 24 W](docs/images/ecomain-solar-calibration-status.jpg)
+Si vous modifiez les paramètres photovoltaïques ou les canaux de l’onduleur dans l’intégration, le champ **Début** prend la date et l’heure de la modification. L’étalonnage automatique reprend avec les nouvelles données. En mode manuel, le résultat reste actif et un message recommande un nouvel étalonnage.
 
-Ouvrez la fiche de l’**ecoSolarMonitor** pour consulter la puissance optimisable. Les deux modes d’étalonnage affichent aussi la puissance de référence.
+> ![Automatic Calibration with 8 valid days out of 10, a 5,400 W baseline at 6,000 W estimated and 24 W typical error](docs/images/ecomain-solar-calibration-status.jpg)
 
-> ![Les 14 mesures, une puissance de référence de 5 400 W et une puissance optimisable de 1 200 W](docs/images/ecomain-solar-baseline-entities.jpg)
+Sur la fiche de l’**ecoSolarMonitor**, **Calcul direct** ajoute uniquement la puissance optimisable. Avec **Étalonnage automatique** ou **Étalonnage manuel**, la puissance de référence s’affiche aussi.
 
-Dans les deux modes d’étalonnage, les capteurs calculés sont **indisponibles** s’il manque une mesure en temps réel ou un résultat valide. Si l’état indique **En attente d’un étalonnage manuel**, lancez l’étalonnage et acceptez le résultat.
+> ![All 14 device readings plus 5,400 W baseline power and 1,200 W optimizable power](docs/images/ecomain-solar-baseline-entities.jpg)
+
+Si la puissance estimée ou réelle manque, les capteurs calculés sont **indisponibles**. L’étalonnage automatique ou manuel nécessite aussi un résultat valide. Si l’état indique **En attente d’un étalonnage manuel**, lancez l’étalonnage et acceptez le résultat.
 
 ### Transformer une mesure de puissance active ou supprimer une entité supplémentaire
 
@@ -368,18 +378,18 @@ Sous **Action suivante**, choisissez **Ajouter une entité de puissance active (
 
 Pour supprimer une entité, choisissez **Supprimer une entité supplémentaire**, sélectionnez l’entité et validez avec **Continuer**. **Retour** ou **Annuler** efface la sélection en attente. Dans le menu, choisissez **Terminer** pour appliquer les changements.
 
-> ![L1 power magnitude dans la liste des entités à supprimer](docs/images/ecomain-remove-entity.jpg)
+> ![Remove Extra Entity dropdown listing L1 power magnitude](docs/images/ecomain-remove-entity.jpg)
 
 ### Entités de formule personnalisées
 
-Créez des capteurs à partir de vos mesures, par exemple la différence ou la moyenne de deux mesures de puissance active. L’exemple ci-dessous crée un capteur distinct à l’aide d’une formule. La [puissance optimisable](#solar-power) intégrée ne nécessite aucune formule.
+Les capteurs de formule apparaissent sous **ecoMain**. Les sources sont les mesures activées, à l’exclusion de la puissance de référence, de la puissance optimisable et des entités supplémentaires. La [puissance optimisable](#solar-power) intégrée ne nécessite aucune formule.
 
 1. Activez les types de mesures nécessaires dans **Types de mesures**, puis choisissez **Ajouter une entité de formule**.
-2. Dans **Paramètres de l’entité de formule**, indiquez un nom et choisissez **Type de résultat / unité**.
+2. Dans **Paramètres de l’entité de formule**, indiquez un nom et choisissez **Type de résultat / unité**. Les choix dépendent des mesures activées.
 3. Dans **Sélectionner les entités sources**, choisissez au moins une source. Les sources sont groupées par mesure et peuvent être combinées entre groupes.
-4. Saisissez l’**Expression** avec les variables affichées `a`, `b`, etc., puis vérifiez l’unité du résultat.
+4. Saisissez l’**Expression** avec les variables affichées (`a`, `b`, etc.). Vérifiez l’unité, sélectionnez **Enregistrer** et validez. De retour au menu, sélectionnez **Terminer** et validez.
 
-Les mesures de puissance d’ecoSolarMonitor figurent dans **Puissance Active (W)**. Le cumul d’énergie et les totaux d’hier et d’aujourd’hui figurent dans **Énergie Active (Cumulée, Wh)**. Irradiance, température du module, inclinaison et ratio de performance ont leurs propres groupes. Les options indiquent noms réels et unités, par exemple `solar_today_actual_energy (Wh)`.
+Pour ecoSolarMonitor, les sources de formule sous **Puissance Active (W)** sont les puissances estimée et réelle. **Énergie Active (Cumulée, Wh)** regroupe le cumul d’énergie et les totaux d’hier et d’aujourd’hui, par exemple `solar_today_actual_energy (Wh)`. L’irradiance, la température du module, l’inclinaison et le ratio de performance ont leurs propres groupes.
 
 Après la sélection des sources, vérifiez la correspondance des variables et saisissez à nouveau l’expression, même lors d’une modification. Pour un résultat sans unité, choisissez **Nombre (Sans Unité)**.
 
@@ -387,7 +397,7 @@ Après la sélection des sources, vérifiez la correspondance des variables et s
 
 ---
 
-> ![Paramètres de l’entité de formule avec le nom Solar power difference et le type Puissance active (W)](docs/images/ecomain-formula-setup.jpg)
+> ![Formula Entity Settings with Solar power difference and Active Power (W)](docs/images/ecomain-formula-setup.jpg)
 
 ---
 
@@ -404,16 +414,16 @@ Après la sélection des sources, vérifiez la correspondance des variables et s
 
 - Opérations admises : `+`, `-`, `*`, `/`, parenthèses, `abs`, `min`, `max` et `round`.
 - Avec **Modifier une entité de formule**, modifiez nom, sources ou expression. Créez une nouvelle entité pour changer le type ou l’unité du résultat.
-- Supprimez une formule avec **Supprimer une entité supplémentaire** avant de désélectionner ses mesures.
+- Avant de désactiver une mesure, changez les sources de la formule ou supprimez la formule avec **Supprimer une entité supplémentaire**.
 - Des données manquantes ou une erreur de calcul rendent le résultat indisponible.
 
 ### Réglages d’installation (firmware local 139 ou ultérieur)
 
-Ouvrez **Configurer → Configurer l'appareil**, puis choisissez **Configuration des canaux** dans **Action suivante**.
+Cliquez sur **Configurer** à côté de l’entrée ecoMain locale. Les réglages d’installation figurent sous **Action suivante** sur la page **Configurer l'appareil**.
 
 #### Configuration des canaux
 
-1. Dans **Appareil**, choisissez ecoMain ou un ecoSub sélectionné et en ligne.
+1. Choisissez **Configuration des canaux** et validez. Sous **Appareil**, choisissez ecoMain ou un ecoSub sélectionné et en ligne. Laissez **Continuer** sélectionné et validez.
 2. Développez **Canal 1** à **Canal 10** et réglez la **Phase** (**L1, L2 ou L3**). À partir du firmware 140, le champ **Transformateur de courant** (**30 A** ou **100 A**) s’affiche aussi.
 3. Choisissez **Enregistrer**, puis **Terminer** au retour au menu.
 
@@ -421,28 +431,29 @@ Ouvrez **Configurer → Configurer l'appareil**, puis choisissez **Configuration
 
 ---
 
-> ![Canal 1 de l’ecoMain réglé sur la phase L1 avec un transformateur de courant de 100 A](docs/images/ecomain-channel-configuration.jpg)
+> ![ecoMain Channel 1 set to phase L1 with a 100 A current transformer](docs/images/ecomain-channel-configuration.jpg)
 
 #### Configuration ecoSolarMonitor
 
-Cette page nécessite le firmware 140 ou ultérieur et s’affiche lorsque vous sélectionnez **ecoSolarMonitor**.
+Avec le firmware **140 ou ultérieur** et **ecoSolarMonitor** sélectionné, choisissez **Configuration ecoSolarMonitor** et validez.
 
 1. Renseignez **Puissance maximale totale aux STC** en **W**, avec un entier.
 2. Reportez le **Coefficient de température de Pmax** de la fiche technique du module en **%/°C**, avec trois décimales au maximum.
-3. Choisissez les canaux de l’onduleur, de **Canal 1** à **Canal 10**, dans les listes **ecoMain, ecoSub 1, ecoSub 2, ecoSub 3**.
-4. Une liste vide efface les canaux d’onduleur de ce groupe.
+3. Pour **ecoMain** et chaque **ecoSub** affiché, cochez uniquement les canaux qui mesurent la sortie de l’onduleur, de **Canal 1** à **Canal 10**.
+4. Une liste vide efface la sélection des canaux de ce compteur. Les compteurs non affichés conservent leurs réglages.
 5. Choisissez **Enregistrer**, puis **Terminer** au retour au menu.
 
-> ![ecoSolarMonitor configuré avec 10 000 W, −0,35 %/°C et les canaux 1 à 3 de l’ecoMain](docs/images/ecomain-solar-configuration.jpg)
+> ![ecoSolarMonitor set to 10,000 W and −0.35 %/°C with ecoMain channels 1–3 selected](docs/images/ecomain-solar-configuration.jpg)
 
 > **Les réglages des canaux et de l’installation photovoltaïque prennent effet dès l’enregistrement. Les options Retour et Annuler ne rétablissent pas les valeurs précédentes.**
 
-## Noms des appareils
+## Noms des entrées d’intégration
 
-Les titres par défaut des entrées sont :
+Home Assistant utilise par défaut les noms suivants pour les entrées enecess.
 
 - **Local :** `ecoMain <serial> (Local)`
 - **Cloud :** `ecoMain <serial> (Cloud)`
+- **ecoPlug** — `ecoPlug (<nom d’utilisateur>)`
 
 Par exemple : `ecoMain 12345678 (Local)` ou `ecoMain 12345678 (Cloud)`.
 
@@ -450,7 +461,7 @@ Par exemple : `ecoMain 12345678 (Local)` ou `ecoMain 12345678 (Cloud)`.
 
 ## Noms des entités et signification
 
-Les tableaux associent la signification des mesures aux noms réels des entités HA. Pour les automatisations, copiez l’ID complet `sensor.…` depuis la page de l’entité dans HA. Les entités supplémentaires utilisent le nom saisi à la configuration ; vous pouvez aussi les renommer dans HA.
+Pour les automatisations, copiez l’identifiant complet depuis la fiche de l’entité dans Home Assistant. Il commence par `sensor.` pour les capteurs et par `switch.` pour les interrupteurs ecoPlug. Les entités supplémentaires portent le nom saisi lors de la configuration et peuvent être renommées.
 
 ### Points de mesure et noms
 
@@ -467,7 +478,7 @@ ecoSub n’a pas d’entités L1/L2/L3, total triphasé ou fréquence distinctes
 
 ### Catalogue complet des mesures locales (Modbus)
 
-Le firmware **136–138** prend en charge les trois premières mesures ; **139 ou ultérieur**, les douze. Seules les trois premières sont sélectionnées par défaut ; activez les autres dans **Types de mesures**. Les mesures non sélectionnées ne créent pas de capteurs.
+Les firmwares **136 à 138** prennent en charge la puissance active et l’énergie active directe et inverse. Ces trois mesures sont sélectionnées par défaut. À partir du firmware **139**, les douze mesures sont disponibles dans **Types de mesures**.
 
 | Type de mesure | Suffixe / nom complet HA | Unité | Phases ecoMain | Total ecoMain | Canaux | Sélection par défaut |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -572,47 +583,47 @@ Vérifiez qu’ecoMain et HA partagent le même sous-réseau / VLAN et que route
 ### Q2 : Aucun appareil compatible trouvé
 
 - **Local :** vérifiez alimentation et réseau local ; essayez **Configuration manuelle (local)** si la découverte échoue.
-- **Cloud :** vérifiez l’association d’ecoMain au compte enecess actuel.
+- Pour une connexion au cloud, vérifiez que l’ecoMain ou l’ecoPlug à ajouter est associé au compte utilisé dans l’application enecess.
 
-### Q3 : Connexion à l’appareil impossible
+### Q3 : Impossible de se connecter à l’appareil
 
-Vérifiez IP / nom d’hôte, réseau et pare-feu. HA doit atteindre le **port TCP 502**. Réessayez après le redémarrage de l’appareil ; un firmware antérieur à **136** doit être mis à jour avec les outils officiels.
+Vérifiez l’adresse IP ou le nom d’hôte, le réseau et le pare-feu. Home Assistant doit pouvoir joindre l’appareil sur le **port TCP 502**. Si l’appareil redémarre, attendez la fin du redémarrage avant de réessayer. Si le firmware est antérieur à **136**, mettez-le à jour avec les outils officiels.
 
 ### Q4 : Quel firmware faut-il pour la connexion locale ?
 
 Au minimum **136**. Le récapitulatif initial précise les autres mesures et fonctions d’installation. Mettez à jour avec les outils officiels enecess ou l’application ; contactez votre installateur ou l’assistance officielle si nécessaire.
 
-### Q5 : Connexion au service cloud impossible
+### Q5 : Impossible de se connecter au service cloud
 
 Vérifiez Internet et DNS sur Home Assistant. Si le cloud enecess est temporairement indisponible, réessayez plus tard.
 
-### Q6 : Nom d’utilisateur ou mot de passe incorrect
+### Q6 : Nom d'utilisateur ou mot de passe invalide
 
 Utilisez les identifiants de l’application enecess et essayez d’abord de vous y connecter. Récupérez le compte ou réinitialisez le mot de passe dans l’application si nécessaire, puis renseignez-le dans l’intégration.
 
-### Q7 : Appareil déjà configuré
+### Q7 : Cet appareil a déjà été configuré
 
-Un même ecoMain ne peut être ajouté deux fois avec la même méthode de connexion. Retrouvez l’entrée sous **Paramètres → Appareils et services**, puis **Configurer**. Pour changer d’appareil ou de méthode, supprimez l’entrée et ajoutez-la à nouveau.
+Chaque ecoMain peut avoir une entrée locale et une entrée cloud. La découverte automatique et la configuration manuelle créent toutes deux une entrée locale. Pour ajouter des ecoPlug du même compte, cliquez sur **Configurer** à côté de l’entrée ecoPlug existante.
 
 ### Q8 : Que peut-on modifier après l’ajout ?
 
-ecoMain : sous-appareils, mesures, entités supplémentaires et réglages d’installation locaux. ecoPlug : prises choisies. Voir « Configuration et options ». Un autre type, une autre méthode ou un autre ecoMain principal nécessite un nouvel ajout.
+Pour ecoMain, vous pouvez modifier les ecoSub sélectionnés, les mesures et les entités supplémentaires. En local, avec un firmware compatible, vous pouvez aussi configurer les canaux et ecoSolarMonitor. Pour ecoPlug, vous pouvez ajouter ou retirer des prises du même compte.
 
 ### Q9 : Une entrée ne fonctionne plus après une mise à jour
 
-Consultez les notes de version et suivez les instructions de mise à niveau. Si une reconfiguration est nécessaire, supprimez l’ancienne entrée et ajoutez-la à nouveau.
+Consultez les instructions de mise à jour dans les notes de version. Si Home Assistant demande une nouvelle authentification, utilisez le compte enecess associé à l’entrée existante.
 
 ### Q10 : Pourquoi manque-t-il des sous-appareils ou des canaux ?
 
 Vérifiez alimentation et câblage. Dans **Configurer**, sélectionnez les appareils, activez les **Types de mesures** souhaités, puis **Terminer**.
 
-Les nouveaux sous-appareils doivent être en ligne. Ceux déjà sélectionnés sont conservés hors ligne, avec des capteurs indisponibles. Supprimez les entités supplémentaires dépendantes avant de désélectionner appareils ou mesures.
+La découverte locale détecte uniquement les appareils en ligne. Un appareil déjà sélectionné le reste hors ligne, mais ses capteurs deviennent indisponibles. Retirez les entités supplémentaires dépendantes avant de désélectionner un appareil ou une mesure.
 
 ### Q11 : Pourquoi des valeurs restent-elles nulles ou négatives ?
 
 - **Sens du CT :** vérifiez la flèche par rapport au courant attendu ; un CT inversé peut produire une puissance négative ou une énergie inverse croissante.
 - **Absence de charge :** sans consommation, puissance et variation d’énergie restent proches de zéro.
-- **Délai cloud :** moyennes de puissance et énergie par minute évoluent plus lentement qu’en local.
+- Dans le cloud, ecoMain indique la puissance moyenne par minute. Les variations brèves peuvent être moins visibles.
 
 `*_energy_fwd_total` désigne l’énergie directe cumulée, `*_energy_rev_total` l’énergie inverse cumulée.
 
@@ -622,7 +633,7 @@ Les mesures par phase sont uniquement locales. Le cloud fournit le total ecoMain
 
 ### Q13 : À quelle fréquence les données sont-elles actualisées ?
 
-Par défaut, ecoMain est interrogé toutes les **5 secondes** en mode local. Dans **Configurer → Configurer l'appareil → Intervalle d’interrogation Modbus**, vous pouvez choisir **1, 5, 10, 30 ou 60 secondes**. Les données cloud s’actualisent environ toutes les **60 secondes**. Puissance et énergie cloud sont elles-mêmes calculées par minute et évoluent donc plus lentement.
+En local, ecoMain est interrogé toutes les **5 secondes** par défaut. Sous **Intervalle d’interrogation Modbus**, choisissez **1, 5, 10, 30 ou 60 secondes**. Les données cloud d’ecoMain et d’ecoPlug s’actualisent environ toutes les **60 secondes**. ecoMain fournit la puissance moyenne et l’incrément d’énergie par minute. ecoPlug indique la puissance actuelle et l’énergie cumulée.
 
 ### Q14 : Comment les identifiants cloud sont-ils enregistrés ?
 

@@ -125,7 +125,7 @@ ecoMain 目前支持三种添加方式：
 适用于 ecoMain 与 Home Assistant 处于同一局域网，且网络允许 mDNS 发现的情况。
 
 1. 从 **添加集成 → enecess → ecoMain → 自动发现（本地）** 开始，或点击已发现 ecoMain 卡片上的**添加**。
-2. 若出现设备列表，按序列号和地址选择 ecoMain，提交**下一步**。在**确认设备**页面核对信息后点击**提交**。
+2. 若出现设备列表，按序列号和 IP 地址选中 ecoMain，保持选中**下一步**并点击**提交**。在**确认设备**页面核对信息后点击**提交**。
 3. 在**设备设置**中选择要添加的在线 ecoSub 或 **ecoSolarMonitor**。在 **Modbus 轮询间隔**中选择 **1、5、10、30 或 60 秒**（默认 **5 秒**），然后选择**下一步**。没有在线子设备时也可设置间隔。
 4. 在**测量类型**中，**ecoSolarMonitor**（选中后显示）和 **ecoMain / ecoSub** 两组合计至少选一项，再选择**保存**。
 5. 按需配置**额外实体**，例如对有功功率取反或取绝对值，也可以对多个源实体求和或求平均值。最后选择**完成**。
@@ -227,7 +227,7 @@ ecoMain 目前支持三种添加方式：
 
 ---
 
-> ![云端添加时在额外实体中选中完成](docs/images/ecomain-solar-finish.jpg)
+> ![ecoMain: Extra Entities with Finish selected](docs/images/ecomain-solar-finish.jpg)
 
 ---
 
@@ -241,10 +241,10 @@ ecoPlug **仅支持通过 enecess Cloud 添加**。本集成不提供 ecoPlug �
 
 添加步骤：
 
-1. 进入 **设置 → 设备与服务 → 添加集成**，选择 **enecess**。
-2. 设备类型选择 **ecoPlug**。
-3. 输入 enecess App 云端账号的用户名和密码。
-4. 在**选择要添加的插座**中至少勾选一个插座。每个选项都显示名称和序列号。
+1. 进入 **设置 → 设备与服务 → 添加集成**，选择 **enecess**。如果显示已发现的设备，选择 **Set up another instance of enecess**。
+2. 在**设备类型**下选择 **ecoPlug**，点击**提交**。
+3. 输入 enecess App 的用户名和密码，保持选中**下一步**，点击**提交**。
+4. 在**选择要添加的插座**下至少勾选一个插座。列表显示每个插座的序列号和已设置的名称。
 5. 选择**保存**，点击**提交**。Home Assistant 会为该账号创建一个 ecoPlug 集成条目，包含所有选中的插座。
 6. 如需调整，打开**设置 → 设备与服务 → enecess**，点击 ecoPlug 条目旁的**配置**。在**调整 ecoPlug → 选择要保留的插座**中至少勾选一个插座。选择**保存**并点击**提交**。取消勾选的插座将从集成中移除。
 
@@ -256,7 +256,7 @@ ecoPlug **仅支持通过 enecess Cloud 添加**。本集成不提供 ecoPlug �
 
 ---
 
-> ![选择要添加的插座时已勾选 Desk lamp，操作为保存](docs/images/ecoplug-select.jpg)
+> ![Desk lamp checked under Select Plugs to Add with Save selected](docs/images/ecoplug-select.jpg)
 
 ---
 
@@ -268,17 +268,17 @@ ecoPlug **仅支持通过 enecess Cloud 添加**。本集成不提供 ecoPlug �
 
 ---
 
-> ![调整 ecoPlug 时在选择要保留的插座中勾选了 Desk lamp](docs/images/ecoplug-selection-options.jpg)
+> ![Adjust ecoPlug with Desk lamp checked under Select Plugs to Keep](docs/images/ecoplug-selection-options.jpg)
 
 每个已选择的 ecoPlug 只创建以下实体：
 
-- 一个用于通过云端开关插座的**开关实体**。
-- `power_rt`：一个以 **W（瓦）**为单位的有功功率传感器。
-- `energy_total`：一个以 **kWh（千瓦时）**为单位的累计有功电能传感器。
+- 开关实体控制插座通断。
+- `power_rt` 显示当前有功功率，单位为 **W**（瓦）。
+- `energy_total` 显示插座累计记录的有功电能，单位为 **kWh**（千瓦时）。
 
 ecoPlug 数据约每 **60 秒**更新。开关操作成功后会立即显示目标状态，后续以云端更新的状态为准。
 
-> ![Desk lamp 已开启，energy_total 为 1.400 kWh，power_rt 为 15.000 W](docs/images/ecoplug-entities.jpg)
+> ![Desk lamp switched on with energy_total at 1.400 kWh and power_rt at 15.000 W](docs/images/ecoplug-entities.jpg)
 
 ---
 
@@ -290,27 +290,27 @@ ecoPlug 数据约每 **60 秒**更新。开关操作成功后会立即显示目�
 
 > ![Home Assistant: Configure gear next to the local ecoMain entry](docs/images/ecomain-integration-entry.jpg)
 
-- ecoMain 可调整已选择的 ecoSub/ecoSolarMonitor、测量类型、额外实体和本地安装设置。
+- ecoMain 可调整已选的 ecoSub、测量类型和额外实体。本地连接还可根据固件版本调整安装设置、添加 ecoSolarMonitor。
 - 在本地 ecoMain 条目的**设备设置 → Modbus 轮询间隔**中选择 **1、5、10、30 或 60 秒**。表单预选已保存的间隔，未设置时默认为 **5 秒**。在**下一步操作**中选择**完成**，提交后应用更改。
 - ecoPlug 可调整已选择的插座。
-- 设备类型、添加方式和 ecoMain 主设备不能直接更改；如需更换，请移除条目后重新添加。
+- 更换设备类型、改用另一台 ecoMain，或在本地与云端连接之间切换时，请添加新条目。
 
 为已有本地条目添加或调整 ecoSolarMonitor 测量类型：
 
 1. 在**设备设置 → 选择要添加的从机**中选择 **ecoSolarMonitor** 及需要的 ecoSub，进入**测量类型**。
-2. 分别选择 **ecoSolarMonitor** 和 **ecoMain / ecoSub** 的测量类型，选择**保存**。
+2. 在 **ecoSolarMonitor** 和 **ecoMain / ecoSub** 两组合计至少勾选一项，任一组均可留空。选择**保存**并提交。
 3. 按需进入**通道配置**或 **ecoSolarMonitor 配置**；返回菜单后选择**完成**。
 
 > ![Modbus polling interval options in seconds](docs/images/ecomain-polling-interval.jpg)
 
 ### 测量类型
 
-添加设备后选择测量类型；后续可在**配置 → 下一步操作 → 测量类型**中修改。
+添加设备后即可选择测量类型。以后如需修改，点击条目旁的**配置**，在**下一步操作**中选择**测量类型**，点击**提交**。
 
 - **ecoSolarMonitor** 和 **ecoMain / ecoSub** 的测量类型分别选择，两组合计至少保留一项；支持只选择 ecoSolarMonitor 的测量类型。
-- 选择**保存**后，最后在菜单选择**完成**。
-- 取消设备或测量前，请先移除依赖它们的额外实体。
-- 取消勾选 ecoSolarMonitor、理论功率或实际功率前，请先将[可优化功率](#solar-power)的计算方式设为**关闭**并保存。
+- 选择**保存**并提交。如需设置可优化功率或额外实体，可在返回的菜单中继续选择。全部设置完毕后，再选择**完成**并提交。
+- 取消设备或读数前，请先修改引用它的公式，并移除仍依赖它的其他额外实体。
+- 取消勾选 ecoSolarMonitor、理论功率或实际功率前，请先将[可优化功率](#solar-power)的计算方式设为**关闭**并保存。如果只选了辐照计读数，取消勾选整个 ecoSolarMonitor 前，须先启用并保存至少一项 **ecoMain / ecoSub** 读数。
 - 仅当本地 ecoMain 的固件版本低于 139 时，此页面才会显示固件升级提示。
 
 以下列出 ecoMain / ecoSub 的本地测量类型；ecoSolarMonitor 的测量类型见 [ecoSolarMonitor](#solar-entities)。
@@ -330,71 +330,81 @@ ecoPlug 数据约每 **60 秒**更新。开关操作成功后会立即显示目�
 | 功率因数   | 有功功率与视在功率之比，无单位       | 否    |
 | 频率     | 电网频率（Hz），仅 ecoMain 提供 | 否    |
 
-各测量类型适用的相位、合计和通道见下文实体表。云端仅提供**有功功率**和**有功电能（累计及每分钟增量）**，默认均选中。ecoPlug 固定提供开关、有功功率和累计有功电能实体。
+各测量类型适用的相位、合计和通道见下文实体表。ecoMain 云端仅提供**有功功率**和**有功电能（累计及每分钟增量）**，默认均选中。ecoPlug 固定提供开关、有功功率和累计有功电能实体。
 
 <a id="solar-power"></a>
 
 ### ecoSolarMonitor 可优化功率
 
-可优化功率表示实际功率比参考值低多少瓦。直接计算以理论功率为参考值，两种校准方式都以基准功率为参考值。此功能默认**关闭**，仅适用于固件 **140 及以上**、已选择 **ecoSolarMonitor** 的本地 ecoMain。
+可优化功率表示实际功率比参考值低多少瓦。此功能默认**关闭**，仅适用于固件 **140 及以上**、已选择 **ecoSolarMonitor** 的本地 ecoMain。
 
-- **直接计算**用当前理论功率减去实际功率，无需校准或积累历史。页面上的历史设置可跳过。
-- **自动校准**根据历史读数估算当前条件下的正常发电功率，即**基准功率**。启动时和每天本地时间 00:10 尝试更新，自动校准结果七天后过期。
-- **手动校准**保留选定的结果，不会自动更新或过期。基准功率仍随实时理论功率变化。
+**基准功率**是根据历史发电数据校准后的理论功率，表示这套系统在当前条件下预计能达到的正常输出。
+
+| 计算方式 | 可优化功率 | 校准结果如何更新 |
+| --- | --- | --- |
+| **直接计算** | 理论功率 − 实际功率 | 无需校准或历史数据。 |
+| **自动校准** | 基准功率 − 实际功率 | 启用自动校准时、集成加载时和每天本地时间 **00:10** 都会尝试校准。历史设置不变时，只有连续七天未能成功更新，旧结果才会过期。 |
+| **手动校准** | 基准功率 − 实际功率 | 采用的校准结果不会自动更新，也不会过期。基准功率仍随实时理论功率变化。 |
 
 三种方式都将负的实际功率按 **0 W** 处理。实际功率达到或超过参考值时，可优化功率为 **0 W**。
 
-下图使用**模拟数据**。13:00 时，实际功率为 4,200 W，按理论功率 6,000 W 直接计算，可优化功率为 **1,800 W**。按基准功率 5,400 W 计算，绿线末端为 **1,200 W**。10:00 左右，实际功率短暂下降，绿线出现峰值。
+以图中 13:00 的读数为例，实际功率为 4,200 W，按理论功率 6,000 W 直接计算，可优化功率为 **1,800 W**。按基准功率 5,400 W 计算，绿线末端为 **1,200 W**。10:00 左右，实际功率短暂下降，绿线出现峰值。
 
-> ![模拟仪表盘以瓦为单位对比理论功率、基准功率、实际功率和可优化功率](docs/images/ecomain-solar-power-comparison.jpg)
+> ![Dashboard comparing estimated, baseline, actual and optimizable power in watts](docs/images/ecomain-solar-power-comparison.jpg)
 
 #### 设置计算方式
 
 1. 添加设备后，打开本地 ecoMain 条目的**配置**。在**测量类型**中勾选 ecoSolarMonitor 的**理论功率**和**实际功率**，然后保存。
-2. 在**下一步操作**中选择 **ecoSolarMonitor 可优化功率**并提交，再选择**计算方式**。
+2. 在**下一步操作**中选择 **ecoSolarMonitor 可优化功率**并提交。在**计算方式**下选择上述三种方式之一。
 
-> ![在下一步操作中选中 ecoSolarMonitor 可优化功率](docs/images/ecomain-configuration-actions.jpg)
-
----
-
-> ![已选中直接计算，当前状态仍为已关闭，下方可见历史设置](docs/images/ecomain-solar-direct.jpg)
+> ![ecoSolarMonitor Optimizable Power selected under Next Action](docs/images/ecomain-configuration-actions.jpg)
 
 ---
 
-> ![已选择自动校准，当前状态仍为已关闭](docs/images/ecomain-solar-calibration.jpg)
+> ![Direct Calculation selected with Current status still Off and history settings visible](docs/images/ecomain-solar-direct.jpg)
 
-新的校准使用 Home Assistant 已记录的理论功率和实际功率历史。**历史数据周期**可选系统上限，以及 **3、7、14 天**中短于上限的周期。按 Home Assistant 时区，只使用今天零点前配对的五分钟统计数据。可设置**起始时间**排除更早的记录，或勾选**保存时清空起始时间**取消限制。手动模式下，修改范围只影响下次校准。
+---
 
-> ![历史数据周期可选 3 天、7 天及系统上限 10 天](docs/images/ecomain-solar-history-period.jpg)
+> ![Automatic Calibration selected while Current status still shows Off](docs/images/ecomain-solar-calibration.jpg)
 
-#### 沿用结果或预览新结果
+刚启用理论功率和实际功率时，请先完成配置，让 Home Assistant 开始记录。新校准通常至少需要三个有效发电日，积累数据期间可先使用**直接计算**。
+
+**历史数据周期**可选系统上限，以及 **3、7、14 天**中短于上限的周期。校准只使用今天零点之前、同一五分钟时段内配对的理论功率和实际功率，时间以 Home Assistant 设置的时区为准。
+
+设置**起始时间**可排除更早的记录，勾选**保存时清空起始时间**可取消此限制。更改周期或起始时间后，自动校准会清除旧结果并重新计算。手动校准保留原结果，新范围在下次执行时使用。
+
+> ![History Period with 3 days, 7 days and the 10-day system maximum](docs/images/ecomain-solar-history-period.jpg)
+
+#### 保存设置或预览手动校准结果
 
 - 选择**保存**并提交。切换到**手动校准**时，优先沿用当前有效的自动校准结果，否则恢复上次手动结果（如有）。沿用结果无需读取历史。
-- 要预览新结果，选择**手动校准 → 执行校准**并提交。下图为该系统默认的 **10 天**周期。首次校准没有对照时，只显示本次结果。
+- 要预览新结果，选择**手动校准**，在**操作**下选择**执行校准**，点击**提交**。首次切换时可直接执行，无需先保存。下图选择了系统上限 **10 天**。
 
-> ![已选中手动校准和执行校准，历史数据周期为 10 天](docs/images/ecomain-solar-calibration-save.jpg)
+> ![Manual Calibration with a 10-day history period and Run Calibration selected](docs/images/ecomain-solar-calibration-save.jpg)
 
-下图是另一次 **7 天**校准预览。**典型误差**是基准功率与实际功率之差的绝对值的中位数。用同一组 **6 天**的有效数据计算，当前结果的典型误差为 **60 W**，本次结果为 **12 W**。若基准功率明显降低，请检查是否存在遮挡或限流。
+没有旧结果时，预览只显示本次结果。下图是另一次 **7 天**校准预览。**典型误差**是基准功率与实际功率之差的绝对值的中位数。用同一组 **6 天**的有效数据计算，当前结果的典型误差为 **60 W**，本次结果为 **12 W**。若基准功率明显降低，请检查是否存在遮挡或限流。
 
-> ![三组基准功率的变化量为 −120 W、−60 W 和 +60 W，已选中使用本次结果](docs/images/ecomain-solar-calibration-result.jpg)
+> ![Calibration Result with baseline changes of −120 W, −60 W and +60 W and Use This Result selected](docs/images/ecomain-solar-calibration-result.jpg)
 
-选择**使用本次结果**并提交，或选择**返回上一步**修改输入。再次执行失败时，之前的选择仍保留。
+选择**使用本次结果**并提交，或选择**返回上一步**修改输入并重新校准。校准失败时仍保留之前的选择。
 
 提交**保存**或**使用本次结果**后会回到**设备设置**，默认选中**完成**。点击**提交**后更改才会生效。选择**取消**不会改变已生效的校准结果。
 
-> ![在设备设置中选中完成](docs/images/ecomain-settings-finish.jpg)
+> ![Finish selected in Setup Device](docs/images/ecomain-settings-finish.jpg)
 
 #### 查看读数
 
-重新打开设置可查看生效中的结果。下图仍沿用原来的自动校准结果，典型误差 **24 W** 来自原来 **10 天中的 8 个有效日**。更改光伏参数或逆变器通道后，已有的手动结果继续生效，页面会提示重新校准。
+重新打开设置可查看当前生效的计算方式。下图是**自动校准**示例，10 天中有 **8 个有效日**，典型误差为 **24 W**。它与前面的 7 天手动校准预览使用了不同的时间范围。
 
-> ![自动校准在 10 天中有 8 个有效日，理论功率 6,000 W 时基准功率为 5,400 W，典型误差为 24 W](docs/images/ecomain-solar-calibration-status.jpg)
+通过集成更改光伏参数或逆变器通道后，**起始时间**自动设为变更时刻。自动校准会用变更后的数据重新计算。手动校准保留原结果，并提示重新校准。
 
-在 **ecoSolarMonitor** 设备页查看可优化功率。两种校准方式还会显示基准功率。
+> ![Automatic Calibration with 8 valid days out of 10, a 5,400 W baseline at 6,000 W estimated and 24 W typical error](docs/images/ecomain-solar-calibration-status.jpg)
 
-> ![全部 14 项设备读数及基准功率 5,400 W、可优化功率 1,200 W](docs/images/ecomain-solar-baseline-entities.jpg)
+在 **ecoSolarMonitor** 设备页，**直接计算**只新增可优化功率。选择**自动校准**或**手动校准**时，还会显示基准功率。
 
-校准模式下，缺少任一实时功率读数或没有有效校准结果时，两个计算传感器均**不可用**。若显示**待手动校准**，请执行校准并采用结果。
+> ![All 14 device readings plus 5,400 W baseline power and 1,200 W optimizable power](docs/images/ecomain-solar-baseline-entities.jpg)
+
+缺少理论功率或实际功率时，已启用的计算传感器显示**不可用**。自动校准和手动校准还需要有效的校准结果。若显示**待手动校准**，请执行校准并采用结果。
 
 ### 有功功率转换与移除额外实体
 
@@ -404,18 +414,18 @@ ecoPlug 数据约每 **60 秒**更新。开关操作成功后会立即显示目�
 
 如需删除，选择**移除额外实体**，选中目标实体后选择**下一步**并提交。选择**返回上一步**或**取消**会清空本次选择。最后在菜单中选择**完成**并提交，应用更改。
 
-> ![移除额外实体的下拉列表中显示 L1 power magnitude](docs/images/ecomain-remove-entity.jpg)
+> ![Remove Extra Entity dropdown listing L1 power magnitude](docs/images/ecomain-remove-entity.jpg)
 
 ### 自定义公式实体
 
-用测量数据创建新传感器，例如两路有功功率的差值或平均值。下方示例会创建独立的公式传感器。使用内置的[可优化功率](#solar-power)功能无需添加公式。
+公式传感器显示在 **ecoMain** 设备下。来源可选已启用的测量读数，不包括基准功率、可优化功率和额外实体。使用内置的[可优化功率](#solar-power)功能无需添加公式。
 
 1. 先在**测量类型**中启用需要的测量类型，再选择**添加公式实体**。
-2. 在**公式实体设置**中填写名称，选择**结果类型 / 单位**。
+2. 在**公式实体设置**中填写名称，选择**结果类型 / 单位**。可选结果类型取决于已启用的测量。
 3. 在**选择源实体**中选择至少一个来源。来源按测量类型分组，可跨组选择。
-4. 按页面显示的 `a`、`b` 等变量填写**公式表达式**，并检查计算结果的单位。
+4. 按页面显示的 `a`、`b` 等变量填写**公式表达式**，核对结果单位。选择**保存**并提交，返回菜单后选择**完成**并提交。
 
-ecoSolarMonitor 的功率读数位于**有功功率 (W)**，累计和昨日/今日电量位于**有功电能（累计量，Wh）**；辐照度、组件温度、倾角和性能比各有分组。选项会显示实际名称和单位，例如 `solar_today_actual_energy (Wh)`。
+在 **有功功率 (W)** 分组中，可选 ecoSolarMonitor 的理论功率和实际功率。**有功电能（累计量，Wh）** 分组列出累计电量、昨日电量和今日电量，例如 `solar_today_actual_energy (Wh)`。辐照度、组件温度、倾角和性能比各有分组。
 
 从来源页继续后，请核对变量对应的实体并重新填写表达式，编辑时也一样。没有单位的结果可选择**数值（无单位）**。
 
@@ -423,7 +433,7 @@ ecoSolarMonitor 的功率读数位于**有功功率 (W)**，累计和昨日/今�
 
 ---
 
-> ![公式实体设置中的名称为 Solar power difference，结果类型为有功功率（W）](docs/images/ecomain-formula-setup.jpg)
+> ![Formula Entity Settings with Solar power difference and Active Power (W)](docs/images/ecomain-formula-setup.jpg)
 
 ---
 
@@ -440,16 +450,16 @@ ecoSolarMonitor 的功率读数位于**有功功率 (W)**，累计和昨日/今�
 
 - 支持 `+`、`-`、`*`、`/`、括号及 `abs`、`min`、`max`、`round`。
 - 用**编辑公式实体**修改名称、来源或公式；更换结果类型或单位需新建实体。
-- 用**移除额外实体**删除公式。取消某类测量前，先删除使用它的公式。
+- 停用测量前，可将公式改用其他来源，或通过**移除额外实体**删除该公式。
 - 数据缺失或无法计算时，结果显示为不可用。
 
 ### 安装设置（本地固件 139 及以上）
 
-打开**配置 → 设备设置**，在**下一步操作**中选择**通道配置**。
+点击本地 ecoMain 条目旁的**配置**，在**设备设置**页的**下一步操作**下查看可用的安装设置。
 
 #### 通道配置
 
-1. 在**设备**中选择 ecoMain 或已选择且在线的 ecoSub。
+1. 选择**通道配置**并提交。在**设备**下选择 ecoMain 或已勾选且在线的 ecoSub，保持选中**下一步**并点击**提交**。
 2. 展开**通道 1**至**通道 10**，分别选择**相位**（**L1、L2 或 L3**）。固件 140 及以上还会显示**电流互感器**（**30 A** 或 **100 A**）。
 3. 选择**保存**，返回菜单后选择**完成**。
 
@@ -457,28 +467,29 @@ ecoSolarMonitor 的功率读数位于**有功功率 (W)**，累计和昨日/今�
 
 ---
 
-> ![ecoMain 通道 1 的相位为 L1，电流互感器为 100 A](docs/images/ecomain-channel-configuration.jpg)
+> ![ecoMain Channel 1 set to phase L1 with a 100 A current transformer](docs/images/ecomain-channel-configuration.jpg)
 
 #### ecoSolarMonitor 配置
 
-此页面需要固件 140 及以上，在选择 **ecoSolarMonitor** 后显示。
+固件为 **140 或更高版本**且已勾选 **ecoSolarMonitor** 时，选择 **ecoSolarMonitor 配置**并提交。
 
 1. 填写**STC 下总最大功率**，单位 **W**，使用整数。
 2. 参考组件数据表填写 **Pmax 温度系数**，单位 **%/°C**，最多三位小数。
-3. 在 **ecoMain、ecoSub 1、ecoSub 2、ecoSub 3** 列表中选择逆变器对应的**通道 1**至**通道 10**。
-4. 列表留空会清除该组逆变器通道。
+3. 在 **ecoMain** 和页面列出的各个 **ecoSub** 下，从**通道 1**至**通道 10** 中只勾选实际测量逆变器输出的通道。
+4. 列表留空会清除该电表的逆变器通道选择。未列出的电表保留原设置。
 5. 选择**保存**，返回菜单后选择**完成**。
 
-> ![ecoSolarMonitor 设置为 10,000 W 和 −0.35 %/°C，已勾选 ecoMain 通道 1 至 3](docs/images/ecomain-solar-configuration.jpg)
+> ![ecoSolarMonitor set to 10,000 W and −0.35 %/°C with ecoMain channels 1–3 selected](docs/images/ecomain-solar-configuration.jpg)
 
 > **通道和光伏参数一经保存便在设备上立即生效。返回上一步或取消都不会撤销已保存的更改。**
 
-## 设备命名规则
+## 集成条目名称
 
-集成条目创建后，默认标题格式如下：
+Home Assistant 默认使用以下集成条目名称。
 
 - **本地模式：** `ecoMain <序列号> (Local)`
 - **云端模式：** `ecoMain <序列号> (Cloud)`
+- **ecoPlug** — `ecoPlug (<用户名>)`
 
 示例：
 
@@ -489,7 +500,7 @@ ecoSolarMonitor 的功率读数位于**有功功率 (W)**，累计和昨日/今�
 
 ## 实体命名规则与含义
 
-下表同时列出测量含义和实际 HA 实体名称。自动化中请从 HA 实体页面复制完整的 `sensor.…` 实体 ID。额外实体使用配置时填写的名称，也可在 HA 中重命名。
+在自动化中使用实体时，请从 Home Assistant 的实体详情页复制完整的实体 ID。传感器以 `sensor.` 开头，ecoPlug 开关以 `switch.` 开头。额外实体使用配置时填写的名称，之后也可以重命名。
 
 ### 测点与实体名称
 
@@ -506,7 +517,7 @@ ecoMain / ecoSub 的实体名称由下表的测点前缀和测量后缀组成：
 
 ### 本地模式（Modbus）完整测量清单
 
-固件 **136–138** 仅支持前三类；固件 **139 及以上**支持全部十二类。默认只选择前三类，其余需在**测量类型**中启用。这里的默认值指测量类型的选择状态；未选择的测量类型不会创建传感器。
+固件 **136–138** 支持有功功率、正向有功电能和反向有功电能，这三项默认选中。固件 **139 及以上**支持全部十二类，可在**测量类型**中按需启用其余项目。
 
 | 测量类型   | HA 名称后缀 / 完整名称                   | 单位 | 主机分相 | 主机合计 | 支路  | 默认选择    |
 | ------ | --------------------------- | ---- | ---- | ---- | --- | ------- |
@@ -562,7 +573,7 @@ ecoSolarMonitor 属于当前 ecoMain，提供以下十四种测量类型。前�
 
 ### 云端模式完整测量清单
 
-云端的**有功功率**和**有功电能（累计及每分钟增量）**默认均选中，适用于主机合计及所选设备的通道。云端不提供分相测量。
+云端 ecoMain 默认选中 **有功功率** 和 **有功电能（累计及每分钟增量）**，提供主机合计和各通道的读数，不提供分相测量。
 
 | 测量类型 | 含义 | HA 名称后缀 | 单位 |
 | --- | --- | --- | --- |
@@ -622,7 +633,7 @@ ecoPlug 电能单位为 kWh，ecoMain 为 Wh。
 ### Q2：提示“未找到兼容的设备”
 
 - **本地**：检查 ecoMain 是否上电、接入局域网；自动发现失败时改用**手动设置（本地）**。
-- **云端**：检查 ecoMain 是否已绑定到当前 enecess App 账号。
+- 从云端添加时，确认要添加的 ecoMain 或 ecoPlug 已绑定到当前登录的 enecess App 账号。
 
 ---
 
@@ -652,19 +663,19 @@ ecoPlug 电能单位为 kWh，ecoMain 为 Wh。
 
 ### Q7：提示“该设备已配置”
 
-同一 ecoMain 不能以相同连接方式重复添加。进入**设置 → 设备与服务**找到已有条目，通过**配置**调整；如需更换设备或连接方式，再移除并重新添加。
+同一台 ecoMain 可分别添加一个本地条目和一个云端条目。自动发现和手动设置都属于本地连接。同一账号下要添加更多 ecoPlug，请点击已有 ecoPlug 条目旁的**配置**。
 
 ---
 
 ### Q8：添加后还能修改哪些配置？
 
-ecoMain 可调整所选子设备、测量类型、额外实体及本地安装设置；ecoPlug 可调整所选插座。详见上文“配置与调整”。更换设备类型、添加方式或 ecoMain 主设备时，需要重新添加条目。
+ecoMain 可调整所选 ecoSub、测量类型和额外实体。本地连接且固件支持时，还能配置通道和 ecoSolarMonitor。ecoPlug 可增减同一账号下的插座。
 
 ---
 
 ### Q9：更新集成后，原有条目不工作了
 
-先查看对应版本的发布说明并按升级指引处理；如需重新配置，再移除旧条目并重新添加。
+先查看对应版本的发布说明，按升级指引处理。如果 Home Assistant 提示重新验证，请使用原条目绑定的 enecess 账号登录。
 
 ---
 
@@ -672,7 +683,7 @@ ecoMain 可调整所选子设备、测量类型、额外实体及本地安装设
 
 检查子设备的供电和接线，并在**配置**中选择设备、启用所需**测量类型**，最后选择**完成**。
 
-新添加的子设备需要在线；已选择的设备离线后会保留，传感器显示不可用。取消设备或测量前，先移除依赖的额外实体。
+本地添加时只能发现在线的子设备。已选择的子设备离线后仍会保留，其传感器显示不可用。取消设备或测量前，先移除依赖它们的额外实体。
 
 ---
 
@@ -680,7 +691,7 @@ ecoMain 可调整所选子设备、测量类型、额外实体及本地安装设
 
 - **CT 方向**：检查箭头是否与预期电流方向一致；方向反了可能导致负功率或反向电能增加。
 - **没有负载**：设备未用电时，功率和电量变化会接近 0。
-- **云端延迟**：云端提供分钟平均功率和分钟电量，变化比本地读数慢。
+- ecoMain 云端提供分钟平均功率，短时变化在平均值中可能不明显。
 
 `*_energy_fwd_total` 表示正向累计电能，`*_energy_rev_total` 表示反向累计电能。
 
@@ -694,7 +705,7 @@ ecoMain 可调整所选子设备、测量类型、额外实体及本地安装设
 
 ### Q13：数据多久更新一次？
 
-本地 ecoMain 默认每 **5 秒**轮询一次。可在 **配置 → 设备设置 → Modbus 轮询间隔** 中选择 **1、5、10、30 或 60 秒**。云端数据约每 **60 秒**更新。云端功率和电量本身按分钟统计，实际变化会较慢。
+本地 ecoMain 默认每 **5 秒**轮询一次，可在 **Modbus 轮询间隔**中选择 **1、5、10、30 或 60 秒**。云端 ecoMain 和 ecoPlug 约每 **60 秒**更新一次。ecoMain 云端提供分钟平均功率和每分钟电量增量，ecoPlug 提供当前功率和累计电量。
 
 ---
 

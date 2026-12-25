@@ -114,7 +114,7 @@ ecoMain supports **Automatic Discovery (Local)**, **Manual Setup (Local)** and *
 Use this when ecoMain and Home Assistant share a LAN that allows mDNS discovery.
 
 1. Start from **Add Integration → enecess → ecoMain → Automatic Discovery (Local)**, or select **Add** on a discovered ecoMain card.
-2. If a list appears, select your ecoMain by serial number and IP address or hostname, then submit **Continue**. On **Confirm Device**, check the details and submit the form.
+2. If a list appears, select your ecoMain by serial number and IP address, leave **Continue** selected and click **Submit**. On **Confirm Device**, check the details and submit the form.
 3. In **Setup Device**, select any online ecoSub devices or **ecoSolarMonitor** you want to add. Set **Modbus Polling Interval** to **1, 5, 10, 30 or 60 seconds** (default **5 seconds**), then select **Continue**. You can set the interval even if no sub-devices are online.
 4. In **Measurement Types**, select at least one reading across the **ecoSolarMonitor** (if selected) and **ecoMain / ecoSub** groups, then choose **Save**.
 5. If needed, use **Extra Entities** to invert the sign of active power, take its absolute value or calculate sums and averages. Select **Finish** when done.
@@ -193,7 +193,7 @@ Cloud data updates about every **60 seconds**. The default local polling interva
 
 ---
 
-> ![Extra Entities with Finish selected during cloud setup](docs/images/ecomain-solar-finish.jpg)
+> ![ecoMain: Extra Entities with Finish selected](docs/images/ecomain-solar-finish.jpg)
 
 ---
 
@@ -205,10 +205,10 @@ Cloud data updates about every **60 seconds**. The default local polling interva
 
 ecoPlug supports **enecess cloud only**, without local setup or extra entity configuration.
 
-1. Open **Settings → Devices & services → Add Integration** and select **enecess**.
-2. Select **ecoPlug**.
-3. Enter your enecess app username and password.
-4. Under **Select Plugs to Add**, check at least one plug. Each option shows the name and serial number.
+1. Open **Settings → Devices & services → Add Integration** and select **enecess**. If Home Assistant lists discovered devices, choose **Set up another instance of enecess**.
+2. Under **Device Type**, select **ecoPlug** and click **Submit**.
+3. Enter your enecess app username and password. Leave **Continue** selected and click **Submit**.
+4. Under **Select Plugs to Add**, check at least one plug. Each entry shows the serial number and the plug’s name, if set.
 5. Select **Save**, then **Submit**. Home Assistant creates one ecoPlug entry for this account with all selected plugs.
 6. To change the selection, open **Settings → Devices & services → enecess → Configure** for the ecoPlug entry. In **Adjust ecoPlug → Select Plugs to Keep**, keep at least one plug checked. Choose **Save**, then **Submit**. Unchecked plugs are removed from the integration.
 
@@ -254,27 +254,27 @@ Open **Settings → Devices & services → enecess** and select the **Configure*
 
 > ![Home Assistant: Configure gear next to the local ecoMain entry](docs/images/ecomain-integration-entry.jpg)
 
-- For ecoMain, adjust selected ecoSub/ecoSolarMonitor devices, measurements, extra entities and local installation settings.
+- For ecoMain, you can change the selected ecoSub devices, measurement types and extra entities. Local entries also offer installation settings and ecoSolarMonitor support on compatible firmware.
 - For local ecoMain, choose **1, 5, 10, 30 or 60 seconds** under **Setup Device → Modbus Polling Interval**. The field shows the saved interval or **5 seconds** if none is saved. Choose **Finish** under **Next Action** to apply the change.
 - For ecoPlug, change the selected plugs.
-- To change device type, connection method or the main ecoMain device, remove the entry and add it again.
+- To use a different device type, a different ecoMain or a different connection (local or cloud), add a new entry.
 
 To add or adjust ecoSolarMonitor measurement types on an existing local entry:
 
 1. In **Setup Device → Select Slaves to Add**, select **ecoSolarMonitor** and the ecoSub devices you want, then open **Measurement Types**.
-2. Choose measurement types for **ecoSolarMonitor** and **ecoMain / ecoSub**, then select **Save**.
+2. Select at least one reading across **ecoSolarMonitor** and **ecoMain / ecoSub**. You may leave either group empty. Select **Save** and click **Submit**.
 3. Open **Channel Configuration** or **ecoSolarMonitor Configuration** if needed. Return to the menu and select **Finish**.
 
 > ![Modbus polling interval options in seconds](docs/images/ecomain-polling-interval.jpg)
 
 ### Measurement Types
 
-Choose measurement types after adding devices. To change them later, open **Configure → Next Action → Measurement Types**.
+Choose measurement types after adding devices. To change them later, click **Configure** for the entry. Under **Next Action**, select **Measurement Types** and click **Submit**.
 
 - Select measurement types for **ecoSolarMonitor** and **ecoMain / ecoSub** separately. Keep at least one measurement type across the two groups; you can select only ecoSolarMonitor measurement types.
-- Select **Save**, then **Finish** in the menu when done.
-- Before deselecting devices or measurements, remove extra entities that depend on them.
-- To deselect ecoSolarMonitor or either of its power readings, first set [optimizable power](#solar-power) to **Off** and save.
+- Select **Save** and click **Submit**. Continue with other settings if needed. When you’re done, select **Finish** and click **Submit**.
+- Before deselecting a device or reading, update any formulas that use it and remove any other dependent extra entities.
+- To deselect ecoSolarMonitor or either of its power readings, first set [optimizable power](#solar-power) to **Off** and save. If you selected only solar readings, enable and save at least one **ecoMain / ecoSub** reading before deselecting the monitor.
 - Only local ecoMain devices running firmware below 139 show a firmware upgrade hint on this page.
 
 Local measurement types for ecoMain / ecoSub are listed below. For ecoSolarMonitor measurement types, see [ecoSolarMonitor](#solar-entities).
@@ -294,28 +294,32 @@ Local measurement types for ecoMain / ecoSub are listed below. For ecoSolarMonit
 | Power Factor | Ratio of active power to apparent power, without a unit | No |
 | Frequency | Grid frequency (Hz), ecoMain only | No |
 
-See the entity tables below for supported phases, totals and channels. Cloud mode offers only **Active Power** and **Active Energy (Accumulated And 1-Minute Increment)**, both selected by default. ecoPlug has fixed entities for the switch, active power and cumulative active energy.
+See the entity tables below for supported phases, totals and channels. For ecoMain, cloud mode offers only **Active Power** and **Active Energy (Accumulated And 1-Minute Increment)**, both selected by default. ecoPlug has fixed entities for the switch, active power and cumulative active energy.
 
 <a id="solar-power"></a>
 
 ### ecoSolarMonitor Optimizable Power
 
-Optimizable power shows how far actual power falls below a reference value, in watts. The reference is estimated power for direct calculation and baseline power for either calibration method. The feature is **Off** by default. It requires a local ecoMain running firmware **140 or later** with **ecoSolarMonitor** selected.
+Optimizable power is the shortfall in actual output, measured in watts. This feature defaults to **Off**. It requires a local ecoMain running firmware **140 or later** with **ecoSolarMonitor** selected.
 
-- **Direct Calculation** subtracts actual power from the current estimate. It needs no calibration or history. Leave the history settings unchanged.
-- **Automatic Calibration** estimates normal output (**Baseline Power**) from past readings. Home Assistant tries to update the result at startup and daily at 00:10 local time. It expires after seven days.
-- **Manual Calibration** keeps your chosen result without automatic updates or expiry. Baseline power still follows the live estimate.
+**Baseline power** is the current power estimate adjusted using historical production data. It reflects the output you would normally expect from your system under current conditions.
+
+| Calculation method | Optimizable power | Calibration |
+| --- | --- | --- |
+| **Direct Calculation** | Estimated power − actual power | No calibration or history required. |
+| **Automatic Calibration** | Baseline power − actual power | Home Assistant tries to calibrate when you enable this method, when the integration loads and daily at **00:10** local time. With unchanged history settings, the result expires only after seven days without a successful update. |
+| **Manual Calibration** | Baseline power − actual power | The result you accept stays in use until you replace it. It never expires. Baseline power still follows the live estimate. |
 
 All three methods count negative actual power as **0 W**. Optimizable power is **0 W** when actual power reaches or exceeds the reference.
 
-This dashboard uses **simulated data**. At 13:00, actual power is 4,200 W. The 6,000 W estimate gives **1,800 W** with Direct Calculation. With a baseline of 5,400 W, the green line ends at **1,200 W**. Its peak around 10:00 shows a brief dip in actual output.
+At 13:00, actual power is 4,200 W. The 6,000 W estimate gives **1,800 W** with Direct Calculation. With a baseline of 5,400 W, the green line ends at **1,200 W**. Its peak around 10:00 shows a brief dip in actual output.
 
-> ![Simulated solar power comparison in watts with estimated, baseline, actual and optimizable power](docs/images/ecomain-solar-power-comparison.jpg)
+> ![Dashboard comparing estimated, baseline, actual and optimizable power in watts](docs/images/ecomain-solar-power-comparison.jpg)
 
 #### Configure the calculation
 
 1. After setup, open **Configure** for the local ecoMain entry. Under **Measurement Types**, select **Estimated Power** and **Actual Power** for ecoSolarMonitor, then save.
-2. Under **Next Action**, select **ecoSolarMonitor Optimizable Power** and submit. Choose a **Calculation Method**.
+2. Under **Next Action**, select **ecoSolarMonitor Optimizable Power** and click **Submit**. Under **Calculation Method**, select one of the three methods above.
 
 > ![ecoSolarMonitor Optimizable Power selected under Next Action](docs/images/ecomain-configuration-actions.jpg)
 
@@ -327,22 +331,26 @@ This dashboard uses **simulated data**. At 13:00, actual power is 4,200 W. The 6
 
 > ![Automatic Calibration selected while Current status still shows Off](docs/images/ecomain-solar-calibration.jpg)
 
-New calibrations use the history of estimated and actual power in Home Assistant. **History Period** offers the system maximum and any shorter options from **3, 7 or 14 days**. Only paired five-minute readings from before today in Home Assistant’s time zone count. Set **Start Time** to exclude older readings or use **Clear Start Time on Save** to remove the limit. In manual mode, changes affect the next run.
+If you just enabled the power readings, finish setup so Home Assistant can start recording them. You can use **Direct Calculation** while history builds up. A new calibration usually needs at least three days of usable production data.
+
+**History Period** offers the system maximum and any shorter options from **3, 7 or 14 days**. Calibration uses paired five-minute statistics for estimated and actual power from before today in Home Assistant’s time zone.
+
+Set **Start Time** to exclude earlier data. **Clear Start Time on Save** removes this limit. Changing the period or start time discards the automatic result and starts a new calibration. In manual mode, the change applies to the next run.
 
 > ![History Period with 3 days, 7 days and the 10-day system maximum](docs/images/ecomain-solar-history-period.jpg)
 
-#### Keep a result or preview a new one
+#### Save settings or preview a manual calibration
 
 - Choose **Save** and click **Submit** to keep your settings. Switching to **Manual Calibration** keeps a valid automatic result or restores the last manual result, if available. Keeping a result needs no history.
-- To preview a new result, submit **Manual Calibration → Run Calibration**. The example below uses the default **10 days**. Without a previous result, only the new values appear.
+- To preview a result, choose **Manual Calibration**, select **Run Calibration** under **Action** and click **Submit**. You can run it before saving. The example shows the system maximum of **10 days**.
 
 > ![Manual Calibration with a 10-day history period and Run Calibration selected](docs/images/ecomain-solar-calibration-save.jpg)
 
-**Typical Error** is the median absolute difference between baseline and actual power. This separate **7-day** preview compares both results on the same **6 valid days**. The error is **60 W** for the current result and **12 W** for the new one. If baseline power drops sharply, check for shading or power limits.
+If there is no previous result, the preview shows only the new values. **Typical Error** is the median absolute difference between baseline and actual power. This separate **7-day** preview compares both results on the same **6 valid days**. The error is **60 W** for the current result and **12 W** for the new one. If baseline power drops sharply, check for shading or power limits.
 
 > ![Calibration Result with baseline changes of −120 W, −60 W and +60 W and Use This Result selected](docs/images/ecomain-solar-calibration-result.jpg)
 
-Submit **Use This Result** to accept the preview or **Back** to revise the inputs. A failed run leaves the previous choice intact.
+Select **Use This Result** to accept the preview or **Back** to revise the inputs, then click **Submit**. A failed run leaves the previous choice intact.
 
 After **Save** or **Use This Result**, **Setup Device** opens with **Finish** selected. Click **Submit** to apply the change. **Cancel** leaves the active calibration unchanged.
 
@@ -350,15 +358,17 @@ After **Save** or **Use This Result**, **Setup Device** opens with **Finish** se
 
 #### Check the readings
 
-Reopen the settings to check the active result. This example keeps the automatic calibration. Its **24 W** typical error comes from the original **8 valid days out of 10**. If you change PV settings or inverter channels, an existing manual result stays active with a reminder to recalibrate.
+Reopen the settings to see the active method. The automatic calibration below used **8 valid days out of 10**. Its **24 W** typical error covers a different period from the 7-day manual preview.
+
+Changing photovoltaic settings or inverter channels through the integration sets **Start Time** to the time of the change. Automatic calibration starts again using the new data. Manual calibration keeps the previous result and prompts you to recalibrate.
 
 > ![Automatic Calibration with 8 valid days out of 10, a 5,400 W baseline at 6,000 W estimated and 24 W typical error](docs/images/ecomain-solar-calibration-status.jpg)
 
-Open the **ecoSolarMonitor** device to see optimizable power. Both calibration methods also show baseline power.
+On the **ecoSolarMonitor** device page, **Direct Calculation** adds only optimizable power. **Automatic Calibration** and **Manual Calibration** also show baseline power.
 
 > ![All 14 device readings plus 5,400 W baseline power and 1,200 W optimizable power](docs/images/ecomain-solar-baseline-entities.jpg)
 
-In either calibration mode, both calculated sensors are **Unavailable** if either live reading is missing or there is no valid result. If you see **Awaiting manual calibration**, run and accept a result.
+If estimated or actual power is missing, the calculated sensors show **Unavailable**. Automatic and manual calibration also require a valid result. If you see **Awaiting manual calibration**, run a calibration and accept the result.
 
 ### Transform Active Power or Remove an Extra Entity
 
@@ -372,14 +382,14 @@ To delete an extra entity, choose **Remove Extra Entity**, select the entity and
 
 ### Custom Formula Entities
 
-Create sensors from your measurements, such as the difference or average of two active power readings. The example below creates a separate formula sensor. The built-in [optimizable power](#solar-power) feature works without a formula.
+Create a formula sensor from enabled measurements. It appears under **ecoMain**. Calculated baseline power, optimizable power and extra entities cannot be used as inputs. The built-in [optimizable power](#solar-power) feature needs no formula.
 
 1. Enable the required measurement types in **Measurement Types**, then choose **Add Formula Entity**.
-2. In **Formula Entity Settings**, enter a name and select **Result Type / Unit**.
+2. In **Formula Entity Settings**, enter a name and select **Result Type / Unit**. The options depend on the enabled measurements.
 3. In **Select Source Entities**, choose at least one source. Sources are grouped by measurement type, and you can select across groups.
-4. Enter the **Expression** using the displayed `a`, `b`, etc. variables, and check the result's unit.
+4. Enter the **Expression** using the displayed variables (`a`, `b`, etc.). Check the result unit, select **Save** and click **Submit**. Back in the menu, select **Finish** and click **Submit**.
 
-ecoSolarMonitor power readings are under **Active Power (W)**. Cumulative energy and the totals for yesterday and today are under **Active Energy (Cumulative, Wh)**. Irradiance, module temperature, tilt angle and performance ratio have their own groups. Options show actual names and units, such as `solar_today_actual_energy (Wh)`.
+Under **Active Power (W)**, ecoSolarMonitor offers estimated and actual power as formula inputs. **Active Energy (Cumulative, Wh)** lists cumulative, yesterday’s and today’s energy readings, such as `solar_today_actual_energy (Wh)`. Irradiance, module temperature, tilt angle and performance ratio have their own groups.
 
 Each time you continue from the source page, check the variable mapping and re-enter the expression, even when editing. For a unitless result, choose **Number (No Unit)**.
 
@@ -404,16 +414,16 @@ Each time you continue from the source page, check the variable mapping and re-e
 
 - Supports `+`, `-`, `*`, `/`, parentheses, `abs`, `min`, `max` and `round`.
 - Use **Edit Formula Entity** to change the name, sources or expression. Create a new entity to change result type or unit.
-- Delete formulas with **Remove Extra Entity** before deselecting measurements they use.
+- To stop using a measurement, change the formula’s sources or delete the formula with **Remove Extra Entity**.
 - Missing data or a calculation error makes the result unavailable.
 
 ### Installation Settings (Local Firmware 139 or Later)
 
-Open **Configure → Setup Device** and choose **Channel Configuration** under **Next Action**.
+Click **Configure** for the local ecoMain entry. The installation options are listed under **Next Action** on **Setup Device**.
 
 #### Channel Configuration
 
-1. Under **Device**, select ecoMain or a selected, online ecoSub.
+1. Select **Channel Configuration** and click **Submit**. Under **Device**, choose ecoMain or a selected, online ecoSub. Leave **Continue** selected and click **Submit**.
 2. Expand **Channel 1** through **Channel 10** and assign **Phase** (**L1, L2 or L3**) for each channel. Firmware 140 or later also shows **Current Transformer** (**30 A** or **100 A**).
 3. Select **Save**, then **Finish** when back in the menu.
 
@@ -425,24 +435,25 @@ Open **Configure → Setup Device** and choose **Channel Configuration** under *
 
 #### ecoSolarMonitor Configuration
 
-This page requires firmware 140 or later and appears after you select **ecoSolarMonitor**.
+On firmware **140 or later**, with **ecoSolarMonitor** selected, choose **ecoSolarMonitor Configuration** and click **Submit**.
 
 1. Enter **Total Max Power at STC** in **W**, as a whole number.
 2. Enter the **Temperature Coefficient of Pmax** from the module datasheet in **%/°C**, with up to three decimal places.
-3. Select the inverter's **Channel 1** through **Channel 10** in the **ecoMain, ecoSub 1, ecoSub 2, ecoSub 3** lists.
-4. Leaving a list empty clears that group's inverter channels.
+3. In the **ecoMain** list and each displayed **ecoSub** list, select only the channels that measure inverter output (**Channel 1** to **Channel 10**).
+4. Leaving a list empty clears that meter’s inverter channel selection. Meters that are not listed keep their settings.
 5. Select **Save**, then **Finish** when back in the menu.
 
 > ![ecoSolarMonitor set to 10,000 W and −0.35 %/°C with ecoMain channels 1–3 selected](docs/images/ecomain-solar-configuration.jpg)
 
 > **Saving channel or PV settings updates the device immediately. Back and Cancel cannot undo saved changes.**
 
-## Device Naming
+## Integration Entry Titles
 
-Default integration entry titles are:
+Home Assistant uses these default titles for enecess entries.
 
 - **Local:** `ecoMain <serial> (Local)`
 - **Cloud:** `ecoMain <serial> (Cloud)`
+- **ecoPlug** — `ecoPlug (<username>)`
 
 For example: `ecoMain 12345678 (Local)` or `ecoMain 12345678 (Cloud)`.
 
@@ -450,7 +461,7 @@ For example: `ecoMain 12345678 (Local)` or `ecoMain 12345678 (Cloud)`.
 
 ## Entity Names and Meanings
 
-The tables pair measurement meanings with actual HA entity names. For automations, copy the complete `sensor.…` entity ID from its HA entity page. Extra entities use the name you enter during configuration; you can also rename them in HA.
+For automations, copy the full entity ID from the entity page in Home Assistant. A sensor ID starts with `sensor.` and an ecoPlug switch ID starts with `switch.`. Extra entities use the names you enter during setup. You can rename them later.
 
 ### Measurement Locations and Entity Names
 
@@ -467,7 +478,7 @@ ecoSub has no separate L1/L2/L3, three-phase total or frequency entities. “Cha
 
 ### Complete Local Measurement Catalog (Modbus)
 
-Firmware **136–138** supports the first three types; **139 or later** supports all twelve. Only the first three are selected by default; enable the others in **Measurement Types**. Unselected measurement types do not create sensors.
+Firmware **136–138** supports active power and forward and reverse active energy. These are the three defaults. Firmware **139 or later** supports all twelve types. Enable additional sensors in **Measurement Types**.
 
 | Measurement type | HA name suffix / full name | Unit | ecoMain phases | ecoMain total | Channels | Selected by default |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -572,7 +583,7 @@ Check that ecoMain and Home Assistant share a subnet / VLAN and that your router
 ### Q2: “No compatible devices found”
 
 - **Local:** check power and LAN access; try **Manual Setup (Local)** if discovery fails.
-- **Cloud:** check that ecoMain is linked to the current enecess app account.
+- For cloud setup, check that the ecoMain or ecoPlug you want to add is linked to the enecess app account you used to sign in.
 
 ### Q3: “Unable to connect to device”
 
@@ -592,27 +603,27 @@ Use the same credentials as the enecess app. Try logging into the app first. If 
 
 ### Q7: “This device has already been configured”
 
-The same ecoMain cannot be added twice with the same connection method. Find the existing entry under **Settings → Devices & services** and use **Configure**. To change device or connection method, remove it and add it again.
+Each ecoMain can have one local entry and one cloud entry. Automatic discovery and manual setup both create a local entry. For ecoPlug, use **Configure** on the existing account entry to add more plugs.
 
 ### Q8: What can I change after setup?
 
-ecoMain supports changes to selected sub-devices, measurements, extra entities and local installation settings; ecoPlug supports changes to selected plugs. See “Configuration and Options” above. A different device type, connection method or main ecoMain device requires a new entry.
+For ecoMain, you can change the selected ecoSub devices, measurements and extra entities. With a local connection and compatible firmware, you can also configure channels and ecoSolarMonitor. For ecoPlug, you can add or remove plugs on the same account.
 
 ### Q9: An existing entry stops working after an integration update
 
-Read the release notes and follow the upgrade instructions. If reconfiguration is needed, remove the old entry and add it again.
+Check the release notes for upgrade instructions. If Home Assistant asks you to sign in again, use the same enecess account as the existing entry.
 
 ### Q10: Why do I only see some sub-devices or channels?
 
 Check power and wiring. Under **Configure**, select devices, enable the required **Measurement Types** and select **Finish**.
 
-New sub-devices must be online. Already selected devices are kept when offline, with unavailable sensors. Remove dependent extra entities before deselecting devices or measurements.
+Local discovery lists online devices. A previously selected device stays selected when offline, but its sensors become unavailable. Before deselecting a device or measurement, remove any extra entities that depend on it.
 
 ### Q11: Why are some values always zero or negative?
 
 - **CT direction:** check the arrow against the intended current direction. A reversed CT can cause negative power or increasing reverse energy.
 - **No load:** without consumption, power and energy changes stay close to zero.
-- **Cloud delay:** minute-average power and minute energy change more slowly than local readings.
+- In the cloud, ecoMain reports one-minute power averages. A brief change may be less visible in the average.
 
 `*_energy_fwd_total` means cumulative forward energy; `*_energy_rev_total` means cumulative reverse energy.
 
@@ -622,7 +633,7 @@ Per-phase measurements are local only. Cloud mode provides the ecoMain total and
 
 ### Q13: How often does data update?
 
-Local ecoMain polls every **5 seconds** by default. Under **Configure → Setup Device → Modbus Polling Interval**, you can choose **1, 5, 10, 30 or 60 seconds**. Cloud data updates about every **60 seconds**. Cloud power and energy are themselves minute-based, so changes appear more slowly.
+Local ecoMain polls every **5 seconds** by default. Under **Modbus Polling Interval**, choose **1, 5, 10, 30 or 60 seconds**. Cloud updates for ecoMain and ecoPlug arrive about every **60 seconds**. Cloud ecoMain reports one-minute power averages and energy increments. ecoPlug reports current power and cumulative energy.
 
 ### Q14: How are cloud credentials stored?
 
