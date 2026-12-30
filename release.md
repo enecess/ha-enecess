@@ -2,25 +2,29 @@
 
 ## v1.3.0
 
-Release date:
+Release date: 2026-12-30
 
-v1.3.0 adds optimizable power for ecoSolarMonitor on local ecoMain devices running firmware 140 or later.
+v1.3.0 adds an **Optimizable Power** sensor for ecoSolarMonitor. It measures the shortfall in solar output in watts, with a minimum of 0 W.
 
 ### Highlights
 
-- **Direct Calculation** shows the shortfall against estimated power in watts, with a minimum of 0 W. It needs no history.
-- **Automatic Calibration** estimates baseline power from past estimated and actual power readings. It tries to update the calibration at startup and daily.
-- **Manual Calibration** keeps your chosen result without automatic updates or expiry.
+- **Direct Calculation** subtracts actual power from estimated power. It requires no calibration or history.
+- **Automatic Calibration** and **Manual Calibration** subtract actual power from baseline power. The new **Baseline Power** sensor shows the current estimate adjusted using historical production data.
+- **Automatic Calibration** attempts to update the result when the integration loads and daily at **00:10** local time.
+- **Manual Calibration** lets you keep an existing result or compare baseline power and typical error before accepting a new one. Manual results never update automatically or expire.
 
 ### Changes
 
-- Use dropdown menus to select the local Modbus polling interval, the cloud ecoMain master, or the source for an active power transform.
-- **Measurement Types** now shows the firmware upgrade hint only for local ecoMain devices running firmware below 139.
-- In **Remove Extra Entity**, **Back** and **Cancel** now clear the pending selection.
+- Local discovery now offers **Retry** if no ecoMain is found. When adding ecoPlug, the form prompts you to select at least one plug if none is checked.
+- The local Modbus polling interval, cloud ecoMain master and source for an active power transform now use dropdown lists.
+- **Measurement Types** shows the firmware upgrade prompt only for local ecoMain devices running firmware below 139.
+- In **Remove Extra Entity**, **Back** and **Cancel** clear the pending selection.
+- Updated interface text and setup guides in all six languages, refreshed screenshots and added an example comparing solar power readings.
 
 ### Upgrade Notes
 
-- Restart Home Assistant after upgrading. Optimizable power is off by default.
+- Restart Home Assistant after upgrading. Optimizable power is off by default and requires a local ecoMain running firmware 140 or later.
+- Before enabling it, select **Estimated Power** and **Actual Power** for ecoSolarMonitor under **Measurement Types**.
 
 ---
 
