@@ -2,6 +2,7 @@
   "domain": "enecess",
   "name": "enecess",
   "after_dependencies": [
+    "http",
     "recorder"
   ],
   "categories": [
